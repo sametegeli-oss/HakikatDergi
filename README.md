@@ -22,14 +22,17 @@
 
 `hakikat.com` sunucusu tarayıcı güvenlik kuralı (CORS) nedeniyle doğrudan tarayıcıdan veri çekilmesine izin vermez. Bu yüzden aşağıdaki **3 kolay yöntemden birini** kullanabilirsiniz:
 
-### Yöntem 1 — Ücretsiz internete yükle (Hiç sunucu/Node.js gerekmez, telefon için en iyisi)
-1. Tarayıcıdan [app.netlify.com/drop](https://app.netlify.com/drop) (veya Vercel) sayfasını açın.
-2. Bu klasörün (`hakikat-okuyucu`) tamamını sürükleyip bırakın (`_redirects` ve `vercel.json` hazır olduğu için CORS yönlendirmesi otomatik çalışır).
-3. Verilen HTTPS linkini telefonunuzda açın:
-   - **Android (Chrome):** Sağ üst menü `⋮` → **"Ana ekrana ekle / Uygulamayı yükle"**
+### Yöntem 1 — Doğrudan GitHub Pages (Ek site gerekmez — Önerilen)
+Bu repoda yer alan **GitHub Actions** görevi (`.github/workflows/pages.yml`), her gün otomatik olarak `hakikat.com`'u kontrol edip yeni sayıları `gh-pages` dalında statik JSON olarak hazırlar.
+1. GitHub reposunda **Settings → Pages → Build and deployment** kısmında **Branch: `gh-pages` / `(root)`** seçip **Save** deyin.
+2. Telefonunuzda **`https://sametegeli-oss.github.io/HakikatDergi/`** adresini açın:
+   - **Android (Chrome):** Sağ üst menü `⋮` → **"Uygulamayı yükle / Ana ekrana ekle"**
    - **iPhone (Safari):** Paylaş tuşu → **"Ana Ekrana Ekle"**
 
-### Yöntem 2 — Bilgisayarda Node.js olmadan hemen çalıştırma
+### Yöntem 2 — Ücretsiz Netlify / Vercel (Alternatif)
+1. [app.netlify.com/drop](https://app.netlify.com/drop) veya Vercel'e bu klasörü yükleyin (`_redirects` ve `vercel.json` hazır).
+
+### Yöntem 3 — Bilgisayarda Node.js olmadan hemen çalıştırma
 1. Klasördeki `BASLAT.bat` dosyasına **çift tıklayın** (sistemdeki Python'u, yoksa Windows PowerShell'i kullanır; Node.js gerekmez).
 2. Tarayıcı otomatik olarak `http://localhost:8080` adresini açar. Aynı Wi-Fi'deki telefondan pencerede yazan `http://BILGISAYAR-IP:8080` adresini açabilirsiniz.
 

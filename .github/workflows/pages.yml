@@ -1,0 +1,61 @@
+name: Hakikat Dergisi Senkronize Et ve Yayınla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Her gün Türkiye saatiyle 09:00'da yeni sayı kontrolü yapar
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  sync-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Mevcut gh-pages dalını al (veya oluştur)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git clone --branch gh-pages --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site 2>/dev/null; then
+            echo "Mevcut gh-pages dalı yüklendi."
+          else
+            echo "Yeni gh-pages dalı oluşturuluyor."
+            mkdir -p site
+            cd site
+            git init -b gh-pages
+            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+
+      - name: Uygulama dosyalarını kopyala
+        run: |
+          cp src/index.html src/sw.js src/manifest.webmanifest src/icon.svg src/icon-192.png src/icon-512.png site/
+          touch site/.nojekyll
+
+      - name: Hakikat Dergisi sayılarını senkronize et
+        run: |
+          python3 src/sync.py site/data --budget 900
+
+      - name: GitHub Pages (gh-pages) dalına yayınla
+        run: |
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+          else
+            git commit -m "Otomatik güncelleme: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            git push origin gh-pages
+          fi

@@ -382,6 +382,23 @@ async function nativeGet(url) {
   throw new Error('HTTP ' + r.status);
 }
 const validPage = t => t && t.includes('SectionPage');
+async function fetchStaticJson(relPath) {
+  if (!/^https?:$/.test(location.protocol) || settings.proxy.trim()) return null;
+  const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const u = new URL(relPath, location.href);
+    u.searchParams.set('_t', Date.now());
+    const r = await fetch(u.href, { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) return null;
+    const ct = r.headers.get('content-type') || '';
+    if (!ct.includes('json')) {
+      const txt = await r.text();
+      if (!txt.trim().startsWith('{') && !txt.trim().startsWith('[')) return null;
+      return JSON.parse(txt);
+    }
+    return await r.json();
+  } catch (e) { return null; } finally { clearTimeout(tm); }
+}
 async function fetchText(url) {
   try { const n = await nativeGet(url); if (validPage(n)) return n; } catch (e) {}
   let lastErr;
@@ -493,6 +510,20 @@ function downloadIssue(no) {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const iss = (await DB.get('issues', no)) || { no, title: no + '.SAYI', path: `/hakikat-dergisi/${no}-sayi` };
     setCardProgress(no, 0);
+    // 1) GitHub Pages statik JSON arşivi varsa tek istekte indirip yazı yazı IndexedDB'ye kaydet
+    const jData = await fetchStaticJson(`data/issues/${no}.json`);
+    if (jData && Array.isArray(jData.articles) && jData.articles.length) {
+      localStorage.setItem('hk_working', '{github-pages}');
+      for (let i = 0; i < jData.articles.length; i++) {
+        await DB.put('articles', jData.articles[i]);
+        setCardProgress(no, (i + 1) / jData.articles.length);
+      }
+      Object.assign(iss, { cover: jData.cover || iss.cover, toc: jData.toc, downloaded: true, downloadedAt: Date.now() });
+      await DB.put('issues', iss);
+      const ix = issues.findIndex(x => x.no === no); if (ix >= 0) issues[ix] = iss;
+      return iss;
+    }
+    // 2) Aksi halde hakikat.com üzerinden canlı çek
     const info = parseIssue(await retry(() => fetchText(SITE + iss.path)), no);
     if (!info.links.length && !info.intro) throw new Error('Sayı içeriği bulunamadı');
     const toc = [];
@@ -533,7 +564,12 @@ async function checkUpdates(manual) {
   try {
     if (!navigator.onLine) { banner('Çevrimdışısınız — indirilen sayıları okuyabilirsiniz.', 'err', 5000); return; }
     banner('Yeni sayılar kontrol ediliyor…', '', 0, true);
-    const list = parseList(await retry(() => fetchText(LIST_URL), 1));
+    let list = await fetchStaticJson('data/list.json');
+    if (Array.isArray(list) && list.length) {
+      localStorage.setItem('hk_working', '{github-pages}');
+    } else {
+      list = parseList(await retry(() => fetchText(LIST_URL), 1));
+    }
     if (!list.length) throw new Error('Sayı listesi okunamadı');
     const old = new Map((await DB.all('issues')).map(i => [i.no, i]));
     await DB.putMany('issues', list.map(x => { const e = old.get(x.no); return e ? Object.assign(e, { title: x.title, path: x.path, cover: e.cover || x.cover }) : x; }));
