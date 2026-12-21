@@ -1,6 +1,6 @@
 // Uygulama kabuğunu önbelleğe alır -> internet yokken de açılır.
 // Dergi verileri IndexedDB'de tutulur (burada değil).
-const CACHE = 'hk-shell-v3';
+const CACHE = 'hk-shell-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

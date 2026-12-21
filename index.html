@@ -61,13 +61,26 @@ select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px sol
 .pb{height:4px;background:#8884;border-radius:2px;margin-top:4px;overflow:hidden}
 .pb i{display:block;height:100%;background:var(--g2)}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;line-height:1.5}
-.sres{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.sres{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
+.shead b{color:var(--g2)}
 .sitem{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-align:left;width:100%}
+.sitem .sh{display:flex;align-items:flex-start;gap:8px}
+.sitem .sck{width:18px;height:18px;margin-top:2px;accent-color:var(--g2);flex:none}
+.sitem .st{flex:1;min-width:0;cursor:pointer}
 .sitem small{color:var(--g2);font-weight:700;font-size:12px}
-.sitem b{display:block;font-size:15px;margin:2px 0 4px}
-.sitem p{margin:0;font-size:13px;color:var(--mut);line-height:1.45}
+.sitem b{display:block;font-size:14.5px;margin:2px 0 5px}
+.sitem p{margin:0;font-size:13.5px;color:var(--tx);line-height:1.5;cursor:pointer}
+.sact{display:flex;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.sact button{border:0;background:var(--bg);color:var(--tx);padding:6px 10px;border-radius:8px;font-size:12.5px}
+.sact button.pri{background:var(--g2);color:#fff;font-weight:600}
 .sitem mark,mark.srch{background:#ffdf5d;color:#111;padding:0 2px;border-radius:3px}
 mark.srch.cur{background:#ff8c00;color:#fff}
+#dlBar{margin:0 12px 8px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+#dlBar .dli{flex:1;min-width:140px}
+#dlBar .dli b{display:block;font-size:13.5px}
+#dlBar .dli small{color:var(--mut);font-size:12px}
+#dlBar .pb{width:100%;margin-top:5px}
 #reader{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--rbg);color:var(--rtx);z-index:10}
 #reader.focus .top,#reader.focus .rbar,#reader.focus #findBar{display:none!important}
 #exitFocus{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;border:0;background:#0009;color:#fff;padding:8px 13px;border-radius:20px;font-size:13px;box-shadow:0 2px 8px #0004}
@@ -181,6 +194,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
       <button data-f="txt">Metin Ara</button>
     </div>
   </div>
+  <div id="dlBar" hidden></div>
   <div id="grid"></div>
 </div>
 
@@ -199,6 +213,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
     <span id="findCount"></span>
     <button id="findPrev" title="Önceki">▲</button>
     <button id="findNext" title="Sonraki">▼</button>
+    <button id="findShare" title="Bulunan metni paylaş">📤</button>
     <button id="findClose" title="Kapat">✕</button>
   </div>
   <div class="rwrap">
@@ -263,6 +278,19 @@ const LIST_URL = SITE + '/hakikat-dergisi';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean = s => (s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
+const normTr = s => (s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr').replace(/[âÂ]/g, 'a').replace(/[îÎ]/g, 'i').replace(/[ûÛ]/g, 'u');
+function buildAccentRegex(term) {
+  const escRe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pat = [...escRe].map(ch => {
+    const l = normTr(ch);
+    if (l === 'a') return '[aAâÂ]';
+    if (l === 'i') return '[iİîÎ]';
+    if (l === 'ı') return '[ıI]';
+    if (l === 'u') return '[uUûÛ]';
+    return ch;
+  }).join('');
+  return new RegExp('(' + pat + ')', 'gi');
+}
 
 /* ---------------- Ayarlar ---------------- */
 let settings = Object.assign({
@@ -321,23 +349,44 @@ const DB = {
       c.onsuccess = () => { const k = c.result; if (k) { s.delete(k.primaryKey); k.continue(); } };
     });
   },
-  // Bellek dostu akış araması: yazıları tek tek cursor ile tarar
-  searchArticles(term, limit = 40) {
-    const q = term.toLocaleLowerCase('tr');
+  // Bellek dostu akış araması: tüm indirilen yazıları tek tek cursor ile tarar, eşleşen tam paragrafları döndürür
+  searchArticles(term, maxHits = 300) {
+    const q = normTr(term.trim());
     return new Promise((res, rej) => {
-      const out = [], t = this.db.transaction('articles', 'readonly'), s = t.objectStore('articles');
+      const hits = [], issueSet = new Set();
+      let totalMatches = 0, scannedArticles = 0;
+      const t = this.db.transaction('articles', 'readonly'), s = t.objectStore('articles');
       const req = s.openCursor();
       req.onsuccess = () => {
         const c = req.result;
-        if (!c || out.length >= limit) { res(out); return; }
+        if (!c) {
+          hits.sort((a, b) => b.no - a.no);
+          res({ hits, totalMatches, totalIssues: issueSet.size, scannedArticles });
+          return;
+        }
+        scannedArticles++;
         const a = c.value;
-        const plain = (a.title + ' ' + (a.subtitle || '') + ' ' + (a.html || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
-        const low = plain.toLocaleLowerCase('tr');
-        const pos = low.indexOf(q);
-        if (pos >= 0) {
-          const st = Math.max(0, pos - 60), en = Math.min(plain.length, pos + q.length + 90);
-          const snip = (st > 0 ? '…' : '') + plain.slice(st, en) + (en < plain.length ? '…' : '');
-          out.push({ id: a.id, no: a.no, title: a.title, subtitle: a.subtitle || '', snip });
+        const blocks = (a.html || '')
+          .split(/(?:<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>)+/i)
+          .map(x => clean(x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ')))
+          .filter(x => x.length > 2);
+        let artHits = 0;
+        for (const para of blocks) {
+          if (normTr(para).includes(q)) {
+            totalMatches++;
+            issueSet.add(a.no);
+            if (hits.length < maxHits && artHits < 5) {
+              hits.push({ id: a.id, no: a.no, title: a.title, subtitle: a.subtitle || '', date: a.date || '', para });
+              artHits++;
+            }
+          }
+        }
+        if (!artHits && normTr(a.title + ' ' + (a.subtitle || '')).includes(q)) {
+          totalMatches++;
+          issueSet.add(a.no);
+          if (hits.length < maxHits) {
+            hits.push({ id: a.id, no: a.no, title: a.title, subtitle: a.subtitle || '', date: a.date || '', para: blocks[0] || a.title });
+          }
         }
         c.continue();
       };
@@ -572,7 +621,7 @@ async function checkUpdates(manual) {
     }
     if (!list.length) throw new Error('Sayı listesi okunamadı');
     const old = new Map((await DB.all('issues')).map(i => [i.no, i]));
-    await DB.putMany('issues', list.map(x => { const e = old.get(x.no); return e ? Object.assign(e, { title: x.title, path: x.path, cover: e.cover || x.cover }) : x; }));
+    await DB.putMany('issues', list.map(x => { const e = old.get(x.no); return e ? Object.assign(e, { title: x.title, path: x.path, cover: e.cover || x.cover, ready: x.ready }) : x; }));
     const max = Math.max(...list.map(x => x.no));
     const lastMax = (await DB.get('meta', 'maxNo')) || 0;
     let pending = (await DB.get('meta', 'pending')) || [];
@@ -601,12 +650,59 @@ async function checkUpdates(manual) {
   } finally { checking = false; }
 }
 
-/* ---------------- Kütüphane ekranı & Tam Metin Arama ---------------- */
+/* ---------------- Kütüphane ekranı, Paylaşım & Tam Metin Arama ---------------- */
 let issues = [], progressMap = new Map(), filter = 'all', query = '', srchT = 0;
+let lastSearch = { term: '', hits: [], totalMatches: 0, totalIssues: 0, scannedArticles: 0, shown: 30, selected: new Set() };
 async function refreshLibrary() {
   issues = (await DB.all('issues')).sort((a, b) => b.no - a.no);
   progressMap = new Map((await DB.all('progress')).map(p => [p.no, p]));
-  renderLibrary(); renderContinue();
+  renderDlBar(); renderLibrary(); renderContinue();
+}
+function renderDlBar(done = 0, total = 0, curNo = 0) {
+  const bar = $('#dlBar');
+  if (!issues.length) { bar.hidden = true; return; }
+  const dlCount = issues.filter(i => i.downloaded).length;
+  const avail = issues.filter(i => i.ready !== false);
+  const remCount = avail.filter(i => !i.downloaded).length;
+  bar.hidden = false;
+  if (allRunning) {
+    const pct = total ? Math.round(done / total * 100) : 0;
+    bar.innerHTML = `<div class="dli"><b>Tüm sayılar indiriliyor: ${done} / ${total} (%${pct})</b>
+      <small>${curNo ? curNo + '. sayı işleniyor…' : 'Hazırlanıyor…'} (İndirilen: ${dlCount}/${avail.length})</small>
+      <div class="pb"><i style="width:${pct}%"></i></div></div>
+      <button class="btn sm red" data-dl="stop">Durdur</button>`;
+  } else if (remCount > 0) {
+    bar.innerHTML = `<div class="dli"><b>📥 ${dlCount} / ${avail.length} sayı cihazda</b>
+      <small>Tüm sayılarda arama ve çevrimdışı okuma için indirin</small></div>
+      <button class="btn sm" data-dl="start">⬇ Tümünü İndir (${remCount})</button>`;
+  } else {
+    bar.innerHTML = `<div class="dli"><b>✓ Tüm sayılar cihazda (${dlCount} / ${issues.length})</b>
+      <small>Tüm arşivde çevrimdışı okuma ve metin arama hazır</small></div>`;
+  }
+}
+function formatCitation(no, title, artId, para, dateStr = '') {
+  const iss = issues.find(x => x.no === no);
+  const d = dateStr || (iss ? dateOf(iss) : '');
+  const link = artId && !artId.endsWith('/_sunus') ? `\n${SITE}/hakikat-dergisi/${artId}` : (iss ? `\n${SITE}${iss.path}` : '');
+  return `“${para}”\n\n— Hakikat Dergisi, ${no}. Sayı${d ? ' (' + d + ')' : ''}\n${title}${link}`;
+}
+let shareDraft = { title: '', text: '' };
+function shareText(title, text) { openShareSheet(title, text); }
+function openShareSheet(title, text) {
+  shareDraft = { title, text };
+  const enc = encodeURIComponent(text);
+  openSheet(`<h3><span>Metni Paylaş</span><button class="ib" data-act="close">✕</button></h3>
+    <p class="note" style="background:var(--bg);padding:10px;border-radius:8px;max-height:180px;overflow:auto;white-space:pre-wrap;color:var(--tx)">${esc(text)}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      ${navigator.share ? '<button class="btn" data-act="natshare">📤 Telefonla Paylaş</button>' : ''}
+      <a class="btn" style="text-decoration:none;background:#25D366" target="_blank" rel="noopener" href="https://wa.me/?text=${enc}">💬 WhatsApp</a>
+      <a class="btn" style="text-decoration:none;background:#229ED9" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(SITE)}&text=${enc}">✈️ Telegram</a>
+      <button class="btn gray" data-act="copyshare">📋 Kopyala</button>
+    </div>`);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('Panoya kopyalandı 📋'); }
+  catch (e) { openShareSheet('Kopyala', text); }
 }
 function pctOf(i) {
   const p = progressMap.get(i.no);
@@ -623,30 +719,70 @@ function cardInner(i) {
 }
 function highlightTerm(text, term) {
   if (!term) return esc(text);
-  const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-  return esc(text).replace(re, '<mark>$1</mark>');
+  const re = buildAccentRegex(term);
+  let out = '', last = 0, m;
+  while ((m = re.exec(text))) {
+    out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+    last = m.index + m[0].length;
+    if (!m[0].length) break;
+  }
+  return out + esc(text.slice(last));
+}
+function drawSearchResults() {
+  const { term, hits, totalMatches, totalIssues, shown, selected } = lastSearch;
+  const dlCount = issues.filter(i => i.downloaded).length;
+  const availCount = issues.filter(i => i.ready !== false).length;
+  if (!hits.length) {
+    $('#grid').innerHTML = `<p class="empty">"${esc(term)}" indirilen ${dlCount} sayıda bulunamadı.${dlCount < availCount ? '<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir ve Hepsinde Ara</button>' : ''}</p>`;
+    return;
+  }
+  const slice = hits.slice(0, shown);
+  const selCount = selected.size;
+  $('#grid').innerHTML = `<div class="sres">
+    <div class="shead">
+      <span><b>${totalMatches}</b> eşleşme · <b>${totalIssues}</b> sayıda <small style="color:var(--mut)">(${dlCount}/${availCount} sayı tarandı)</small></span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm" data-sbulk="share">${selCount ? `📤 Seçilenleri Paylaş (${selCount})` : '📤 İlk 5 Sonucu Paylaş'}</button>
+        ${selCount ? '<button class="btn sm gray" data-sbulk="clear">Temizle</button>' : ''}
+      </div>
+    </div>
+    ${slice.map((h, i) => `
+      <div class="sitem">
+        <div class="sh">
+          <input type="checkbox" class="sck" data-sck="${i}" ${selected.has(i) ? 'checked' : ''} aria-label="Seç">
+          <div class="st" data-sopen="${i}">
+            <small>${h.no}. Sayı${h.date ? ' · ' + esc(h.date) : ''}${h.subtitle ? ' · ' + esc(h.subtitle) : ''}</small>
+            <b>${highlightTerm(h.title, term)}</b>
+          </div>
+        </div>
+        <p data-sopen="${i}">${highlightTerm(h.para, term)}</p>
+        <div class="sact">
+          <button class="pri" data-sshare="${i}">📤 Paylaş</button>
+          <button data-scopy="${i}">📋 Kopyala</button>
+          <button data-sopen="${i}">📖 Yazıda Aç</button>
+        </div>
+      </div>`).join('')}
+    ${hits.length > shown ? `<button class="btn gray" style="width:100%" data-sbulk="more">Daha fazla göster (${hits.length - shown} sonuç daha)</button>` : ''}
+  </div>`;
 }
 async function renderLibrary() {
   if (filter === 'txt') {
     const term = query.trim();
+    const dlCount = issues.filter(i => i.downloaded).length;
+    const availCount = issues.filter(i => i.ready !== false).length;
     if (term.length < 2) {
-      $('#grid').innerHTML = '<p class="empty">İndirilen tüm yazıların içinde aramak için<br>yukarıdaki kutuya en az 2 harf yazın.</p>';
+      $('#grid').innerHTML = `<p class="empty">İndirilen <b>${dlCount}</b> sayının tüm yazılarında aramak için<br>yukarıdaki kutuya aramak istediğiniz kelimeyi yazın.<br><small>Şapkalı harfleri (â, î, û) yazmanıza gerek yoktur (ör. "islam" → "İslâm").</small>${dlCount < availCount ? '<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir (' + (availCount - dlCount) + ')</button>' : ''}</p>`;
       return;
     }
-    $('#grid').innerHTML = '<p class="empty">Aranıyor…</p>';
-    const hits = await DB.searchArticles(term, 50);
+    $('#grid').innerHTML = `<p class="empty">${dlCount} sayıdaki tüm yazılar taranıyor…</p>`;
+    const r = await DB.searchArticles(term, 300);
     if (filter !== 'txt' || query.trim() !== term) return;
-    if (!hits.length) { $('#grid').innerHTML = `<p class="empty">"${esc(term)}" indirilen yazılarda bulunamadı.</p>`; return; }
-    $('#grid').innerHTML = `<div class="sres">${hits.map(h => `
-      <button class="sitem" data-sno="${h.no}" data-sid="${esc(h.id)}" data-sterm="${esc(term)}">
-        <small>${h.no}. Sayı${h.subtitle ? ' · ' + esc(h.subtitle) : ''}</small>
-        <b>${highlightTerm(h.title, term)}</b>
-        <p>${highlightTerm(h.snip, term)}</p>
-      </button>`).join('')}</div>`;
+    lastSearch = { term, hits: r.hits, totalMatches: r.totalMatches, totalIssues: r.totalIssues, scannedArticles: r.scannedArticles, shown: 30, selected: new Set() };
+    drawSearchResults();
     return;
   }
-  const q = query.trim().toLocaleLowerCase('tr');
-  const list = issues.filter(i => (filter === 'all' || i.downloaded) && (!q || String(i.no).includes(q) || (i.title || '').toLocaleLowerCase('tr').includes(q)));
+  const q = normTr(query.trim());
+  const list = issues.filter(i => (filter === 'all' || i.downloaded) && (!q || String(i.no).includes(q) || normTr(i.title).includes(q)));
   $('#grid').innerHTML = list.map(i => `<button class="card" data-no="${i.no}">${cardInner(i)}</button>`).join('')
     || `<p class="empty">${issues.length ? 'Sonuç yok.' : 'Sayı listesi henüz yüklenmedi.<br>İnternet bağlantınızı kontrol edip ⟳ tuşuna basın.'}</p>`;
 }
@@ -1126,7 +1262,7 @@ function runFind(term) {
   const q = term.trim();
   if (q.length < 2) { $('#findCount').textContent = ''; return; }
   const root = $('#rbody .a-body'); if (!root) return;
-  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  const re = buildAccentRegex(q);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = []; let n;
   while ((n = walker.nextNode())) { if (n.nodeValue && re.test(n.nodeValue)) { nodes.push(n); re.lastIndex = 0; } }
@@ -1283,19 +1419,27 @@ async function openSettings() {
     <p class="note" style="margin-top:14px">Hakikat Dergisi Okuyucu · içerik © Hakikat Yayıncılık — www.hakikat.com</p>`);
 }
 
-/* ---------------- Tümünü indir ---------------- */
+/* ---------------- Tümünü indir (4 paralel, bellek dostu, kaldığı yerden devam) ---------------- */
 let stopAll = false, allRunning = false;
 async function downloadAll() {
-  if (allRunning) return; allRunning = true; stopAll = false; closeSheet();
-  const todo = issues.filter(i => !i.downloaded); let k = 0, fail = 0;
-  for (const i of todo) {
-    if (stopAll || !navigator.onLine) break;
-    banner(`Tüm sayılar indiriliyor: ${++k}/${todo.length} (${i.no}. sayı)`, 'new', 0, true, ['Durdur', () => { stopAll = true; }]);
+  if (allRunning) return;
+  if (!navigator.onLine) return toast('İnternet bağlantısı gerekli.');
+  const todo = issues.filter(i => !i.downloaded && i.ready !== false);
+  if (!todo.length) return toast('Hazır olan tüm sayılar zaten cihazda ✓');
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  allRunning = true; stopAll = false; closeSheet();
+  let done = 0, fail = 0;
+  renderDlBar(0, todo.length, todo[0].no);
+  const conc = localStorage.getItem('hk_working') === '{github-pages}' ? 4 : 2;
+  await pool(todo, conc, async (i) => {
+    if (stopAll || !navigator.onLine) return;
     try { await downloadIssue(i.no); } catch (e) { fail++; }
-  }
+    done++;
+    renderDlBar(done, todo.length, i.no);
+  });
   allRunning = false;
-  banner(stopAll ? 'İndirme durduruldu.' : `İndirme tamamlandı ✓${fail ? ` (${fail} sayı alınamadı)` : ''}`, 'ok', 5000);
-  refreshLibrary();
+  banner(stopAll ? `İndirme durduruldu (${done}/${todo.length} indirildi).` : `Tüm sayılar indirildi ✓ (${done - fail} sayı)${fail ? ` · ${fail} alınamadı` : ''}`, 'ok', 6000);
+  await refreshLibrary();
 }
 
 /* ---------------- Bildirim alanları ---------------- */
@@ -1312,11 +1456,53 @@ let tTimer = 0;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => { el.hidden = true; }, 2600); }
 
 /* ---------------- Olaylar ---------------- */
+$('#dlBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-dl]'); if (!b) return;
+  if (b.dataset.dl === 'start') downloadAll();
+  else if (b.dataset.dl === 'stop') { stopAll = true; toast('Durduruluyor…'); }
+});
 $('#grid').addEventListener('click', e => {
+  const dl = e.target.closest('[data-dl]');
+  if (dl) { if (dl.dataset.dl === 'start') downloadAll(); return; }
+  const ck = e.target.closest('[data-sck]');
+  if (ck) {
+    const i = +ck.dataset.sck;
+    if (ck.checked) lastSearch.selected.add(i); else lastSearch.selected.delete(i);
+    drawSearchResults();
+    return;
+  }
+  const sb = e.target.closest('[data-sbulk]');
+  if (sb) {
+    const act = sb.dataset.sbulk;
+    if (act === 'more') { lastSearch.shown += 30; drawSearchResults(); return; }
+    if (act === 'clear') { lastSearch.selected.clear(); drawSearchResults(); return; }
+    if (act === 'share') {
+      const idxs = lastSearch.selected.size ? [...lastSearch.selected].sort((a, b) => a - b) : lastSearch.hits.slice(0, 5).map((_, i) => i);
+      const body = idxs.map(i => { const h = lastSearch.hits[i]; return h ? formatCitation(h.no, h.title, h.id, h.para, h.date) : ''; }).filter(Boolean).join('\n\n──────────\n\n');
+      shareText(`Hakikat Dergisi — "${lastSearch.term}" araması`, `🔎 Hakikat Dergisi "${lastSearch.term}" araması (${idxs.length} alıntı):\n\n` + body);
+      return;
+    }
+  }
+  const sh = e.target.closest('[data-sshare]');
+  if (sh) {
+    const h = lastSearch.hits[+sh.dataset.sshare];
+    if (h) shareText(h.title, formatCitation(h.no, h.title, h.id, h.para, h.date));
+    return;
+  }
+  const cp = e.target.closest('[data-scopy]');
+  if (cp) {
+    const h = lastSearch.hits[+cp.dataset.scopy];
+    if (h) copyText(formatCitation(h.no, h.title, h.id, h.para, h.date));
+    return;
+  }
+  const op = e.target.closest('[data-sopen]');
+  if (op) {
+    const h = lastSearch.hits[+op.dataset.sopen];
+    if (h) openIssue(h.no, { artId: h.id, findTerm: lastSearch.term });
+    return;
+  }
   const c = e.target.closest('.card');
   if (c) return openIssue(+c.dataset.no);
-  const s = e.target.closest('.sitem');
-  if (s) openIssue(+s.dataset.sno, { artId: s.dataset.sid, findTerm: s.dataset.sterm });
 });
 $('#cont').addEventListener('click', () => openIssue(+$('#cont').dataset.no));
 $('#q').addEventListener('input', e => {
@@ -1347,6 +1533,15 @@ $('#findIn').addEventListener('input', e => runFind(e.target.value));
 $('#findIn').addEventListener('keydown', e => { if (e.key === 'Enter') jumpFind(findIdx + (e.shiftKey ? -1 : 1)); if (e.key === 'Escape') closeFind(); });
 $('#findPrev').addEventListener('click', () => jumpFind(findIdx - 1));
 $('#findNext').addEventListener('click', () => jumpFind(findIdx + 1));
+$('#findShare').addEventListener('click', () => {
+  if (!cur) return;
+  const mk = findMarks[findIdx];
+  const p = mk ? mk.closest('[data-pi]') || mk.parentElement : null;
+  const txt = p ? clean(p.textContent) : '';
+  if (!txt) return toast('Önce paylaşılacak bir eşleşme bulun');
+  const t = cur.iss.toc[cur.idx];
+  shareText(t.title, formatCitation(cur.iss.no, t.title, t.id, txt));
+});
 $('#findClose').addEventListener('click', closeFind);
 
 /* TTS bar events */
@@ -1377,16 +1572,10 @@ $('#pbar').addEventListener('click', async e => {
     hidePbar(); await renderArticleAnnotations(); toast('Yer imi eklendi 🔖');
     return;
   }
-  const cite = `“${text}”\n\n— Hakikat Dergisi, ${cur.iss.no}. Sayı (${cur.iss.toc[cur.idx].title})`;
-  if (act === 'copy') {
-    try { await navigator.clipboard.writeText(cite); toast('Alıntı kopyalandı 📋'); } catch (err) { toast('Kopyalanamadı'); }
-    hidePbar(); return;
-  }
-  if (act === 'share') {
-    hidePbar();
-    if (navigator.share) { navigator.share({ title: cur.iss.toc[cur.idx].title, text: cite }).catch(() => {}); }
-    else { try { await navigator.clipboard.writeText(cite); toast('Paylaşım için kopyalandı'); } catch (err) {} }
-  }
+  const t = cur.iss.toc[cur.idx];
+  const cite = formatCitation(cur.iss.no, t.title, t.id, text);
+  if (act === 'copy') { hidePbar(); return copyText(cite); }
+  if (act === 'share') { hidePbar(); return shareText(t.title, cite); }
 });
 
 /* Okuyucu alanı etkileşimleri (kaydırma, paragraf seçimi, yatay kaydırma) */
@@ -1471,6 +1660,8 @@ $('#sheet').addEventListener('click', async e => {
 
   const act = t.dataset.act;
   if (act === 'close') closeSheet();
+  else if (act === 'natshare') { if (navigator.share) navigator.share({ title: shareDraft.title, text: shareDraft.text }).catch(() => {}); closeSheet(); }
+  else if (act === 'copyshare') { copyText(shareDraft.text); closeSheet(); }
   else if (act === 'fs+' || act === 'fs-') { settings.fs = Math.max(13, Math.min(32, settings.fs + (act === 'fs+' ? 1 : -1))); keepPos(); saveSettings(); $('#fsv').textContent = settings.fs; }
   else if (act === 'ttsopts') openTtsSettings();
   else if (act === 'startas') { closeSheet(); AutoScroll.start(); }
