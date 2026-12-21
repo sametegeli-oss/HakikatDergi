@@ -101,7 +101,8 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 .a-end{margin:2em 0 1em;text-align:center}
 .nextbtn{width:100%;border:0;background:var(--g2);color:#fff;border-radius:12px;padding:14px;font-size:15px;font-family:system-ui,sans-serif;line-height:1.4}
 .fin{opacity:.6;font-size:.85em}
-.tts-active{background:var(--ttsbg)!important;border-left:4px solid var(--g2);padding:4px 8px;border-radius:6px;transition:background .2s}
+.tts-seg{border-radius:4px;transition:background .15s}
+.tts-active{background:var(--ttsbg)!important;border-bottom:2px solid var(--g2);padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .hl-y{background:var(--hly);padding:3px 6px;border-radius:5px}
 .hl-g{background:var(--hlg);padding:3px 6px;border-radius:5px}
 .hl-b{background:var(--hlb);padding:3px 6px;border-radius:5px}
@@ -245,9 +246,9 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
       <button class="ib" id="ttsClose" style="font-size:15px;padding:3px 7px" title="Kapat">✕</button>
     </div>
     <div class="tts-ctl">
-      <button id="ttsPrev" title="Önceki paragraf">⏮</button>
+      <button id="ttsPrev" title="Önceki satır">⏮</button>
       <button id="ttsPlay" class="play" title="Oynat / Duraklat">▶</button>
-      <button id="ttsNext" title="Sonraki paragraf">⏭</button>
+      <button id="ttsNext" title="Sonraki satır">⏭</button>
       <button id="ttsRate" class="tts-pill" title="Okuma hızı">1.0x</button>
       <button id="ttsSleep" class="tts-pill" title="Uyku zamanlayıcısı">🌙</button>
     </div>
@@ -881,6 +882,7 @@ function articleHtml(a, idx, mins) {
 }
 async function showArticle(idx, p, keepTts = false) {
   if (!keepTts) TTS.stop(false);
+  TTS.lines = [];
   AutoScroll.stop();
   closeFind();
   hidePbar();
@@ -943,15 +945,15 @@ async function saveProgress() {
 function go(d) { if (!cur) return; const n = cur.idx + d; if (n >= 0 && n < cur.iss.toc.length) { saveProgress(); showArticle(n); } }
 
 /* =========================================================
-   SESLİ OKUMA (TTS - Metinden Sese)
-   - Paragraf ve cümle bazlı okuma (mobil Chrome zaman aşımını önler)
-   - Canlı paragraf vurgulama + otomatik takip kaydırması
+   SESLİ OKUMA (TTS - Metinden Sese, Satır Satır)
+   - Her cümle / satır ayrı <span class="tts-seg"> olarak vurgulanır
+   - İleri (⏭) ve Geri (⏮) tuşları satır bazında çalışır
    - Hız, ses tonu, Türkçe ses seçimi, uyku zamanlayıcısı, otomatik sonraki yazı
    ========================================================= */
 const RATES = [0.75, 0.9, 1.0, 1.15, 1.25, 1.5, 1.75, 2.0];
 const TTS = {
   open: false, playing: false, paused: false,
-  blocks: [], bIdx: 0, cIdx: 0, runId: 0, voices: [],
+  lines: [], lIdx: 0, runId: 0, voices: [],
   sleepMode: 0, sleepEnd: 0, sleepInt: 0,
 
   supported() { return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window; },
@@ -969,56 +971,130 @@ const TTS = {
     return vs.find(v => /^tr\b/i.test(v.lang) && /natural|google|yelda|emel|tolga|ahmet/i.test(v.name))
       || vs.find(v => /^tr\b/i.test(v.lang)) || null;
   },
-  splitChunks(txt) {
-    const t = clean(txt);
-    if (!t || !/[a-zA-ZçğıöşüÇĞİÖŞÜ0-9]/.test(t)) return [];
-    if (t.length <= 320) return [t];
-    const parts = t.match(/[^.!?…]+[.!?…]*\s*/g) || [t];
-    const out = []; let buf = '';
-    for (const p of parts) {
-      if ((buf + p).length > 320 && buf) { out.push(buf.trim()); buf = p; }
-      else buf += p;
+  unwrapLines() {
+    const rb = $('#rbody');
+    if (!rb) return;
+    rb.querySelectorAll('span.tts-seg').forEach(sp => {
+      const p = sp.parentNode;
+      if (p) { while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); }
+    });
+    this.lines = [];
+  },
+  splitTextIntoPieces(str, curLen) {
+    const tokens = str.match(/\S+\s*|\s+/g) || [str];
+    const abbrRe = /(?:^|\s)(?:Hz|Dr|Prof|vs|vb|bkz|st|krş|No|\d+)\.$/i;
+    const out = []; let buf = '', accLen = curLen;
+    for (let i = 0; i < tokens.length; i++) {
+      const tk = tokens[i];
+      buf += tk; accLen += tk.length;
+      const trimmed = buf.trim();
+      if (!trimmed) continue;
+      const nextTk = tokens[i + 1] || '';
+      const restLen = tokens.slice(i + 1).join('').trim().length;
+      const endsSent = /[.!?…][”"’'»)\]]*$/.test(trimmed) && !abbrRe.test(trimmed) && !/^\s*\(/.test(nextTk);
+      const endsClause = /[,;:][”"’'»)\]]*$/.test(trimmed) && accLen >= 42 && restLen >= 16;
+      const tooLong = accLen >= 68 && restLen >= 18;
+      if (endsSent || endsClause || tooLong) {
+        out.push({ text: buf, brk: true });
+        buf = ''; accLen = 0;
+      }
     }
-    if (buf.trim()) out.push(buf.trim());
+    if (buf) out.push({ text: buf, brk: false });
     return out;
   },
-  buildBlocks() {
-    const rb = $('#rbody'), arr = [];
+  buildLines() {
+    closeFind();
+    this.unwrapLines();
+    const rb = $('#rbody'), rawLines = [];
+    const blocks = [];
     const titleEl = rb.querySelector('.a-title');
-    if (titleEl) { const ch = this.splitChunks(titleEl.textContent); if (ch.length) arr.push({ el: titleEl, pi: -1, chunks: ch }); }
-    anchorEls(rb).forEach((el, i) => {
-      const ch = this.splitChunks(el.textContent);
-      if (ch.length) arr.push({ el, pi: i, chunks: ch });
-    });
-    this.blocks = arr;
+    if (titleEl) blocks.push({ el: titleEl, pi: -1 });
+    anchorEls(rb).forEach((el, i) => blocks.push({ el, pi: i }));
+
+    for (const blk of blocks) {
+      const items = [];
+      const walk = (node) => {
+        for (const ch of [...node.childNodes]) {
+          if (ch.nodeType === 3) { if (ch.nodeValue) items.push({ t: 'txt', node: ch }); }
+          else if (ch.nodeType === 1) {
+            if (ch.tagName === 'BR') items.push({ t: 'br' });
+            else if (!ch.classList.contains('inote') && ch.tagName !== 'SCRIPT' && ch.tagName !== 'STYLE') walk(ch);
+          }
+        }
+      };
+      walk(blk.el);
+      let curLine = { spans: [], text: '', pi: blk.pi };
+      const flush = () => {
+        const cleaned = clean(curLine.text);
+        if (cleaned && /[a-zA-ZçğıöşüÇĞİÖŞÜ0-9]/.test(cleaned) && curLine.spans.length) {
+          const prev = rawLines[rawLines.length - 1];
+          // "buyurmuştu.", "dedi." gibi küçük harfle başlayan kısa kuyrukları önceki satırla birleştir
+          if (prev && prev.pi === curLine.pi && cleaned.length < 24 && /^[a-zçğıöşü(]/.test(cleaned)) {
+            prev.spans.push(...curLine.spans);
+            prev.text = clean(prev.text + ' ' + cleaned);
+          } else {
+            curLine.text = cleaned;
+            rawLines.push(curLine);
+          }
+        }
+        curLine = { spans: [], text: '', pi: blk.pi };
+      };
+      for (const it of items) {
+        if (it.t === 'br') { flush(); continue; }
+        const node = it.node;
+        const pieces = this.splitTextIntoPieces(node.nodeValue, curLine.text.length);
+        const frag = document.createDocumentFragment();
+        for (const pc of pieces) {
+          if (!pc.text.trim()) {
+            frag.appendChild(document.createTextNode(pc.text));
+            if (curLine.text) curLine.text += pc.text;
+          } else {
+            const sp = document.createElement('span');
+            sp.className = 'tts-seg';
+            sp.textContent = pc.text;
+            frag.appendChild(sp);
+            curLine.spans.push(sp);
+            curLine.text += pc.text;
+          }
+          if (pc.brk && curLine.text.trim().length >= 12) flush();
+        }
+        if (node.parentNode) node.parentNode.replaceChild(frag, node);
+      }
+      flush();
+    }
+    rawLines.forEach((l, idx) => { l.spans.forEach(sp => { sp.dataset.si = idx; }); });
+    this.lines = rawLines;
   },
-  openBar(startFromPi = null, autoPlay = true) {
+  openBar(startFromPi = null, autoPlay = true, startFromSi = null) {
     if (!this.supported()) return toast('Tarayıcınız sesli okumayı desteklemiyor.');
     hidePbar();
     this.open = true;
     $('#ttsBar').hidden = false;
     $('#rTts').classList.add('on');
-    this.buildBlocks();
-    if (!this.blocks.length) { $('#ttsStat').textContent = 'Okunacak metin bulunamadı'; return; }
-    let bi = 0;
-    if (startFromPi !== null) {
-      bi = this.blocks.findIndex(b => b.pi >= startFromPi);
-      if (bi < 0) bi = 0;
+    if (!this.lines.length) this.buildLines();
+    if (!this.lines.length) { $('#ttsStat').textContent = 'Okunacak metin bulunamadı'; return; }
+    let li = 0;
+    if (startFromSi !== null) {
+      li = Math.max(0, Math.min(this.lines.length - 1, startFromSi));
+    } else if (startFromPi !== null) {
+      li = this.lines.findIndex(l => l.pi >= startFromPi);
+      if (li < 0) li = 0;
     } else {
-      const a = getAnchor();
-      if (a.pi > 0) {
-        const f = this.blocks.findIndex(b => b.pi >= a.pi);
-        if (f >= 0) bi = f;
-      }
+      const rb = $('#rbody'), st = rb.scrollTop;
+      const f = this.lines.findIndex(l => {
+        const sp = l.spans[0];
+        return sp && (elTop(rb, sp) + sp.offsetHeight > st + 8);
+      });
+      if (f >= 0) li = f;
     }
-    this.bIdx = bi; this.cIdx = 0;
+    this.lIdx = li;
     this.updateUI();
-    if (autoPlay) this.play();
+    if (autoPlay) this.play(); else this.highlightCurrent();
   },
   play() {
     if (!this.supported() || !cur) return;
-    if (!this.blocks.length) this.buildBlocks();
-    if (!this.blocks.length) return;
+    if (!this.lines.length) this.buildLines();
+    if (!this.lines.length) return;
     this.playing = true; this.paused = false;
     this.speakCurrent();
     this.updateUI();
@@ -1045,35 +1121,37 @@ const TTS = {
     if (hideBar) {
       this.open = false;
       this.setSleep(0);
+      this.unwrapLines();
       $('#ttsBar').hidden = true;
       $('#rTts').classList.remove('on');
     } else this.updateUI();
     updateWakeLock();
   },
   clearHighlight() {
-    const old = $('#rbody .tts-active');
-    if (old) old.classList.remove('tts-active');
+    $('#rbody')?.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
+  },
+  highlightCurrent() {
+    this.clearHighlight();
+    const line = this.lines[this.lIdx];
+    if (!line || !line.spans.length) return;
+    line.spans.forEach(sp => sp.classList.add('tts-active'));
+    const sp = line.spans[0], rb = $('#rbody'), top = elTop(rb, sp);
+    if (top < rb.scrollTop + 45 || top > rb.scrollTop + rb.clientHeight - 130) {
+      rb.scrollTo({ top: Math.max(0, top - 110), behavior: 'smooth' });
+    }
   },
   speakCurrent() {
     this.runId++;
     const myRun = this.runId;
     try { speechSynthesis.cancel(); } catch (e) {}
-    if (this.bIdx >= this.blocks.length) { this.onArticleDone(); return; }
-    const blk = this.blocks[this.bIdx];
-    const text = blk.chunks[this.cIdx];
-    if (!text) { this.advance(); return; }
+    if (this.lIdx >= this.lines.length) { this.onArticleDone(); return; }
+    const line = this.lines[this.lIdx];
+    if (!line || !line.text) { this.advance(); return; }
 
-    this.clearHighlight();
-    if (blk.el) {
-      blk.el.classList.add('tts-active');
-      const rb = $('#rbody'), top = elTop(rb, blk.el);
-      if (top < rb.scrollTop + 40 || top > rb.scrollTop + rb.clientHeight - 130) {
-        rb.scrollTo({ top: Math.max(0, top - 80), behavior: 'smooth' });
-      }
-    }
+    this.highlightCurrent();
     this.updateUI();
 
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(line.text);
     const v = this.pickVoice();
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'tr-TR';
     u.rate = settings.ttsRate;
@@ -1090,17 +1168,27 @@ const TTS = {
     speechSynthesis.speak(u);
   },
   advance() {
-    const blk = this.blocks[this.bIdx];
-    if (blk && this.cIdx + 1 < blk.chunks.length) { this.cIdx++; this.speakCurrent(); }
-    else { this.bIdx++; this.cIdx = 0; saveProgress(); this.speakCurrent(); }
+    this.lIdx++;
+    if (this.lIdx % 3 === 0) saveProgress();
+    this.speakCurrent();
   },
   jump(delta) {
-    if (!this.blocks.length) return;
-    this.bIdx = Math.max(0, Math.min(this.blocks.length - 1, this.bIdx + delta));
-    this.cIdx = 0;
-    if (this.playing) this.speakCurrent(); else { this.clearHighlight(); this.blocks[this.bIdx].el?.classList.add('tts-active'); this.blocks[this.bIdx].el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); this.updateUI(); }
+    if (!this.lines.length) this.buildLines();
+    if (!this.lines.length) return;
+    this.lIdx = Math.max(0, Math.min(this.lines.length - 1, this.lIdx + delta));
+    if (this.playing) this.speakCurrent();
+    else { this.highlightCurrent(); this.updateUI(); }
+    saveProgress();
+  },
+  jumpTo(si) {
+    if (!this.lines.length) return;
+    this.lIdx = Math.max(0, Math.min(this.lines.length - 1, si));
+    if (this.playing) this.speakCurrent();
+    else { this.highlightCurrent(); this.updateUI(); }
+    saveProgress();
   },
   async onArticleDone() {
+    saveProgress();
     if (this.sleepMode === 'end') {
       this.setSleep(0); this.pause();
       toast('Uyku zamanlayıcısı: yazı bitti, okuma durduruldu');
@@ -1109,8 +1197,8 @@ const TTS = {
     if (settings.ttsAutoNext && cur && cur.idx + 1 < cur.iss.toc.length) {
       toast('Sonraki yazıya geçiliyor…');
       await showArticle(cur.idx + 1, null, true);
-      this.buildBlocks();
-      this.bIdx = 0; this.cIdx = 0;
+      this.buildLines();
+      this.lIdx = 0;
       this.play();
     } else {
       this.pause();
@@ -1148,10 +1236,10 @@ const TTS = {
       const s = Math.ceil((this.sleepEnd - Date.now()) / 1000);
       sb.textContent = `🌙 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; sb.classList.add('on');
     } else { sb.textContent = '🌙'; sb.classList.remove('on'); }
-    const total = this.blocks.length;
+    const total = this.lines.length;
     const status = this.playing ? 'Okunuyor' : this.paused ? 'Duraklatıldı' : 'Hazır';
     const v = this.pickVoice();
-    $('#ttsStat').innerHTML = `<b>${status}</b> · Paragraf ${Math.min(this.bIdx + 1, total)}/${total}${v ? ' · ' + esc(v.name.split(' ')[0]) : ''}`;
+    $('#ttsStat').innerHTML = `<b>${status}</b> · Satır ${Math.min(this.lIdx + 1, total)}/${total}${v ? ' · ' + esc(v.name.split(' ')[0]) : ''}`;
   },
   updateMediaSession() {
     if (!('mediaSession' in navigator) || !cur) return;
@@ -1238,6 +1326,7 @@ const AutoScroll = {
    ========================================================= */
 let findMarks = [], findIdx = -1;
 function openFind(initial = '') {
+  if (TTS.open) TTS.stop(true);
   $('#findBar').hidden = false;
   $('#rFind').classList.add('on');
   $('#findIn').value = initial;
@@ -1604,6 +1693,11 @@ rb.addEventListener('click', e => {
   if (e.target.closest('[data-act=next]')) return go(1);
   if (e.target.closest('a,button,.inote')) return;
   if (window.getSelection().toString().trim()) return;
+  const seg = TTS.open && e.target.closest('span.tts-seg');
+  if (seg && seg.dataset.si !== undefined) {
+    TTS.jumpTo(+seg.dataset.si);
+    return;
+  }
   const p = e.target.closest('[data-pi]');
   if (p) {
     if (selPara && selPara.el === p) hidePbar();
@@ -1620,8 +1714,8 @@ window.addEventListener('pagehide', () => { saveProgress(); TTS.stop(false); });
 window.addEventListener('online', () => checkUpdates());
 document.addEventListener('keydown', e => {
   if (!cur || !$('#sheet').hidden || document.activeElement.tagName === 'INPUT') return;
-  if (e.key === 'ArrowRight') go(1);
-  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') { if (TTS.open) TTS.jump(1); else go(1); }
+  if (e.key === 'ArrowLeft') { if (TTS.open) TTS.jump(-1); else go(-1); }
   if (e.key === ' ') { e.preventDefault(); TTS.toggle(); }
 });
 
