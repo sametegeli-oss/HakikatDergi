@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/hk/:path*", "destination": "https://www.hakikat.com/:path*" }
+  ]
+}

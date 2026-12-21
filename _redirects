@@ -1,0 +1,2 @@
+# Netlify: /hk/... isteklerini hakikat.com'a aktarır (CORS çözümü)
+/hk/*  https://www.hakikat.com/:splat  200

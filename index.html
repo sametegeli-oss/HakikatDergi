@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d6b5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hakikat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Hakikat Dergisi Okuyucu</title>
+<style>
+:root{--g:#1d6b5a;--g2:#36a893;--bg:#f4f2ee;--card:#fff;--tx:#222;--mut:#777;--line:#0001;--rbg:#fff;--rtx:#1d1d1d;--fs:19px;--lh:1.7;--pad:18px;--align:left;--ttsbg:#e6f6f2;--hly:#fff3a6;--hlg:#d6f5dc;--hlb:#d8ecff}
+[data-theme=sepia]{--bg:#efe6d2;--card:#fbf4e4;--rbg:#f8efd9;--rtx:#3b2f1e;--mut:#86735a;--ttsbg:#eadbb9;--hly:#f3dd85;--hlg:#cfe5b8;--hlb:#cde0ea}
+[data-theme=dark]{--g:#123f36;--bg:#101010;--card:#1c1c1c;--tx:#ddd;--mut:#999;--line:#fff1;--rbg:#141414;--rtx:#d2d2d2;--ttsbg:#17352e;--hly:#4c4312;--hlg:#1a3d24;--hlb:#18334a}
+[data-theme=amoled]{--g:#0c2b25;--bg:#000;--card:#121212;--tx:#d4d4d4;--mut:#888;--line:#fff2;--rbg:#000;--rtx:#c8c8c8;--ttsbg:#102b24;--hly:#453c0e;--hlg:#13331c;--hlb:#11293d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid #8885;border-radius:8px;padding:8px}
+.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 6px 8px 12px;display:flex;align-items:center;gap:2px;box-shadow:0 1px 4px #0003}
+.top h1{font-size:18px;margin:0;flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .tt{flex:1;min-width:0;margin-right:4px}
+.top .tt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .tt small{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;color:inherit;font-size:19px;padding:6px 8px;border-radius:8px;line-height:1;flex:none}
+.ib:active,.ib.on{background:#fff3}
+#banner{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14px;background:#e8f4f0;color:#134;border-bottom:1px solid var(--line)}
+#banner.new{background:#fff3cd;color:#5c4400;font-weight:600}
+#banner.ok{background:#d9f2e6;color:#0d4a2f}
+#banner.err{background:#fde2e1;color:#7a1712}
+#banner span{flex:1}
+#banner button{border:0;background:#0002;border-radius:6px;padding:4px 10px;font-size:13px}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cont{display:flex;gap:12px;margin:12px 12px 4px;padding:12px;background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0002;align-items:center;border:0;width:calc(100% - 24px);text-align:left}
+.cont img{width:58px;aspect-ratio:300/415;object-fit:cover;border-radius:6px;background:#ccc}
+.cont .ci{flex:1;min-width:0}
+.cont small{color:var(--g2);font-weight:700;font-size:12px;letter-spacing:.3px}
+.cont b{display:block;font-size:16px;margin:2px 0}
+.cont .ca{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:6px;padding:10px 12px;align-items:center;flex-wrap:wrap}
+.tools input{flex:1 1 160px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px}
+.seg{display:flex;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line);flex-shrink:0}
+.seg button{border:0;background:none;padding:8px 10px;font-size:12.5px;white-space:nowrap}
+.seg button.on{background:var(--g2);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px;padding:4px 12px 60px}
+.card{border:0;background:none;padding:0;text-align:left;min-width:0}
+.cv{position:relative;aspect-ratio:300/415;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#2a7d6b,#16483e);box-shadow:0 2px 6px #0003}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700}
+.badge{position:absolute;right:5px;bottom:5px;background:#000b;color:#fff;font-size:11px;padding:3px 7px;border-radius:10px}
+.badge.ok{background:var(--g2)}
+.badge.dl{background:#c58a00}
+.new{position:absolute;left:0;top:8px;background:#d33;color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:0 6px 6px 0}
+.ct{font-weight:600;font-size:14px;margin-top:6px}
+.cd{font-size:12px;color:var(--mut)}
+.pb{height:4px;background:#8884;border-radius:2px;margin-top:4px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--g2)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;line-height:1.5}
+.sres{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.sitem{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-align:left;width:100%}
+.sitem small{color:var(--g2);font-weight:700;font-size:12px}
+.sitem b{display:block;font-size:15px;margin:2px 0 4px}
+.sitem p{margin:0;font-size:13px;color:var(--mut);line-height:1.45}
+.sitem mark,mark.srch{background:#ffdf5d;color:#111;padding:0 2px;border-radius:3px}
+mark.srch.cur{background:#ff8c00;color:#fff}
+#reader{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--rbg);color:var(--rtx);z-index:10}
+#reader.focus .top,#reader.focus .rbar,#reader.focus #findBar{display:none!important}
+#exitFocus{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;border:0;background:#0009;color:#fff;padding:8px 13px;border-radius:20px;font-size:13px;box-shadow:0 2px 8px #0004}
+#rbody{flex:1;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+article{max-width:740px;margin:0 auto;padding:20px var(--pad) 50px;font-size:var(--fs);line-height:var(--lh);text-align:var(--align);word-wrap:break-word}
+[data-font=serif] article{font-family:Georgia,"Noto Serif","Times New Roman",serif}
+article img{max-width:100%;height:auto;border-radius:4px}
+article h1,article h2,article h3,article h4,article h5,article h6{line-height:1.35;margin:.9em 0 .5em;text-align:left}
+article h1{font-size:1.3em}article h2{font-size:1.15em}article h3,article h4,article h5,article h6{font-size:1.05em}
+article p{margin:.6em 0}
+article a{color:var(--g2)}
+article table{max-width:100%;display:block;overflow-x:auto}
+article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)}
+.a-sub{font-family:system-ui,sans-serif;font-size:.68em;color:var(--g2);font-weight:700;text-transform:uppercase;letter-spacing:.5px;text-align:left}
+.a-title{font-size:1.45em!important;margin:.2em 0 .3em!important}
+.a-text{font-size:.85em;opacity:.8;font-style:italic;text-align:left}
+.a-date{font-family:system-ui,sans-serif;font-size:.65em;opacity:.6;margin-top:.5em;padding-bottom:.8em;border-bottom:1px solid var(--line);text-align:left;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.a-end{margin:2em 0 1em;text-align:center}
+.nextbtn{width:100%;border:0;background:var(--g2);color:#fff;border-radius:12px;padding:14px;font-size:15px;font-family:system-ui,sans-serif;line-height:1.4}
+.fin{opacity:.6;font-size:.85em}
+.tts-active{background:var(--ttsbg)!important;border-left:4px solid var(--g2);padding:4px 8px;border-radius:6px;transition:background .2s}
+.hl-y{background:var(--hly);padding:3px 6px;border-radius:5px}
+.hl-g{background:var(--hlg);padding:3px 6px;border-radius:5px}
+.hl-b{background:var(--hlb);padding:3px 6px;border-radius:5px}
+.p-sel{outline:2px dashed var(--g2);outline-offset:2px;border-radius:5px}
+.inote{font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;background:var(--card);border-left:3px solid var(--g2);padding:6px 10px;margin:4px 0 10px;border-radius:0 6px 6px 0;color:var(--tx);box-shadow:0 1px 3px #0001;text-align:left}
+.inote small{color:var(--g2);font-weight:700;margin-right:6px}
+/* Yazı içi arama çubuğu */
+#findBar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);font-size:14px}
+#findBar input{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid #8885;background:var(--bg);color:var(--tx);font-size:14px}
+#findBar button{border:0;background:var(--line);padding:6px 10px;border-radius:8px;font-size:13px}
+#findCount{font-size:12px;color:var(--mut);white-space:nowrap}
+/* Sesli okuma (TTS) mini oynatıcı */
+#ttsBar{background:var(--card);border-top:2px solid var(--g2);padding:8px 10px;box-shadow:0 -2px 10px #0002;font-size:13px}
+.tts-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.tts-stat{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);font-size:12px}
+.tts-stat b{color:var(--g2)}
+.tts-ctl{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tts-ctl button{border:0;background:var(--line);padding:8px 11px;border-radius:10px;font-size:14px;min-width:40px}
+.tts-ctl .play{background:var(--g2);color:#fff;font-weight:700;padding:8px 20px;font-size:16px}
+.tts-pill{font-size:12px!important;padding:6px 9px!important;font-weight:600}
+.tts-pill.on{background:var(--g2)!important;color:#fff}
+/* Otomatik kaydırma çubuğu */
+#asBar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--card);border-top:1px solid var(--g2);font-size:13px}
+#asBar span{flex:1;font-weight:600;color:var(--g2)}
+#asBar button{border:0;background:var(--line);padding:6px 11px;border-radius:8px}
+/* Paragraf hızlı işlem çubuğu */
+#pbar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;box-shadow:0 -2px 8px #0002}
+#pbar button{border:0;background:var(--line);padding:7px 10px;border-radius:9px;font-size:12.5px;white-space:nowrap;flex:none}
+#pbar button.pri{background:var(--g2);color:#fff;font-weight:600}
+.rbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--rbg);font-size:13px}
+.rbar button{border:0;background:var(--line);padding:8px 13px;border-radius:10px;font-size:13.5px}
+.rbar button:disabled{opacity:.35}
+#rPos{text-align:center;line-height:1.2}
+#rPos small{display:block;font-size:11px;color:var(--mut)}
+#rprog{position:absolute;left:0;right:0;height:3px;top:0;z-index:2;pointer-events:none}
+#rprog i{display:block;height:100%;width:0;background:var(--g2)}
+.rwrap{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+.sheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--card);color:var(--tx);width:100%;max-width:720px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:12px 0 8px;font-size:16px;display:flex;align-items:center;gap:6px}
+.sheet h3 span{flex:1}
+.toc{list-style:none;margin:0;padding:0}
+.toc li{padding:11px 4px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.toc li.cur{color:var(--g2);font-weight:700}
+.toc li .n{width:22px;flex:none;color:var(--mut);font-size:13px;padding-top:2px}
+.toc li .tx{flex:1}
+.toc li small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.toc li .rd{color:var(--g2)}
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row label{flex:1;font-size:14.5px;min-width:110px}
+.row input[type=text],.row select,.row textarea{flex:1 1 100%;padding:9px;border-radius:8px;border:1px solid #8885;background:var(--bg);color:var(--tx);font-size:14px}
+.row input[type=range]{flex:1}
+.btn{border:0;background:var(--g2);color:#fff;padding:9px 14px;border-radius:9px;font-size:14px}
+.btn.gray{background:#8883;color:var(--tx)}
+.btn.red{background:#c0392b}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.note{font-size:12px;color:var(--mut);line-height:1.5}
+.bmlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bmitem{background:var(--bg);border-radius:10px;padding:10px 12px;border-left:4px solid var(--g2)}
+.bmitem.y{border-left-color:#e0b800}.bmitem.g{border-left-color:#2e9e4f}.bmitem.b{border-left-color:#2f80ed}
+.bmitem .bmh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.bmitem .bmt{font-size:14px;margin:4px 0;line-height:1.45;cursor:pointer}
+.bmitem .bmn{font-size:13px;color:var(--g2);background:var(--card);padding:6px 8px;border-radius:6px;margin-top:4px}
+.swatches{display:flex;gap:8px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent}
+.sw.on{border-color:var(--tx);transform:scale(1.1)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.stat{background:var(--bg);border-radius:10px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:18px;color:var(--g2)}
+.stat small{font-size:11px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222e;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:50;max-width:90vw;text-align:center;transition:opacity .3s;pointer-events:none}
+</style>
+</head>
+<body>
+<!-- ===== KÜTÜPHANE ===== -->
+<div id="library">
+  <header class="top">
+    <h1>Hakikat Dergisi</h1>
+    <button class="ib" id="btnBookmarks" title="Yer İmleri ve Notlar">🔖</button>
+    <button class="ib" id="btnRefresh" title="Yeni sayıları kontrol et">⟳</button>
+    <button class="ib" id="btnSettings" title="Ayarlar">⚙</button>
+  </header>
+  <div id="banner" hidden><div class="spin" id="bSpin"></div><span id="bText"></span><button id="bBtn" hidden></button></div>
+  <button class="cont" id="cont" hidden></button>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Sayı no veya yıl ara…" autocomplete="off">
+    <div class="seg">
+      <button data-f="all" class="on">Tümü</button>
+      <button data-f="dl">İndirilen</button>
+      <button data-f="txt">Metin Ara</button>
+    </div>
+  </div>
+  <div id="grid"></div>
+</div>
+
+<!-- ===== OKUYUCU ===== -->
+<section id="reader" hidden>
+  <header class="top">
+    <button class="ib" id="rBack" title="Geri">←</button>
+    <div class="tt"><b id="rTitle"></b><small id="rSub"></small></div>
+    <button class="ib" id="rTts" title="Sesli Oku">🔊</button>
+    <button class="ib" id="rFind" title="Yazı içinde ara">🔍</button>
+    <button class="ib" id="rFont" title="Okuma ayarları">Aa</button>
+    <button class="ib" id="rToc" title="İçindekiler">☰</button>
+  </header>
+  <div id="findBar" hidden>
+    <input id="findIn" type="search" placeholder="Bu yazıda ara…" autocomplete="off">
+    <span id="findCount"></span>
+    <button id="findPrev" title="Önceki">▲</button>
+    <button id="findNext" title="Sonraki">▼</button>
+    <button id="findClose" title="Kapat">✕</button>
+  </div>
+  <div class="rwrap">
+    <div id="rprog"><i></i></div>
+    <div id="rbody"></div>
+  </div>
+  <!-- Paragraf hızlı işlem çubuğu -->
+  <div id="pbar" hidden>
+    <button class="pri" data-pa="tts">🔊 Buradan oku</button>
+    <button data-pa="hl">🖍️ Vurgula / Not</button>
+    <button data-pa="bm">🔖 Yer imi</button>
+    <button data-pa="copy">📋 Kopyala</button>
+    <button data-pa="share">📤 Paylaş</button>
+    <button data-pa="close">✕</button>
+  </div>
+  <!-- Otomatik kaydırma çubuğu -->
+  <div id="asBar" hidden>
+    <span id="asStat">Otomatik kaydırma</span>
+    <button id="asSlow" title="Yavaşlat">−</button>
+    <button id="asToggle">⏸</button>
+    <button id="asFast" title="Hızlandır">+</button>
+    <button id="asClose">✕</button>
+  </div>
+  <!-- Sesli okuma (TTS) oynatıcı -->
+  <div id="ttsBar" hidden>
+    <div class="tts-top">
+      <div class="tts-stat" id="ttsStat">Sesli okuma hazır</div>
+      <button class="ib" id="ttsOpts" style="font-size:15px;padding:3px 7px" title="Ses ayarları">⚙</button>
+      <button class="ib" id="ttsClose" style="font-size:15px;padding:3px 7px" title="Kapat">✕</button>
+    </div>
+    <div class="tts-ctl">
+      <button id="ttsPrev" title="Önceki paragraf">⏮</button>
+      <button id="ttsPlay" class="play" title="Oynat / Duraklat">▶</button>
+      <button id="ttsNext" title="Sonraki paragraf">⏭</button>
+      <button id="ttsRate" class="tts-pill" title="Okuma hızı">1.0x</button>
+      <button id="ttsSleep" class="tts-pill" title="Uyku zamanlayıcısı">🌙</button>
+    </div>
+  </div>
+  <div class="rbar">
+    <button id="rPrev">‹ Önceki</button>
+    <span id="rPos"></span>
+    <button id="rNext">Sonraki ›</button>
+  </div>
+  <button id="exitFocus" hidden>⤢ Menüleri Göster</button>
+</section>
+
+<!-- ===== SAYFALAR (sheet) ===== -->
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Hakikat Dergisi Okuyucu — Gelişmiş Mobil Sürüm
+   - IndexedDB v2: issues, articles, progress, bookmarks, meta
+   - Paragraf bazlı Sesli Okuma (TTS), uyku zamanlayıcısı, hız/ses/ton
+   - Yazı içi ve tüm arşivde metin arama, yer imi, vurgulama, not alma
+   - Otomatik kaydırma (teleprompter), odak modu, ekranı açık tutma
+   ========================================================= */
+const SITE = 'https://www.hakikat.com';
+const LIST_URL = SITE + '/hakikat-dergisi';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean = s => (s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
+
+/* ---------------- Ayarlar ---------------- */
+let settings = Object.assign({
+  fs: 19, lh: 1.7, pad: 18, align: 'left', theme: 'light', font: 'serif', proxy: '',
+  ttsRate: 1.0, ttsPitch: 1.0, ttsVoice: '', ttsAutoNext: true, wakeLock: false, asSpeed: 3
+}, JSON.parse(localStorage.getItem('hk_settings') || '{}'));
+
+function applySettings() {
+  const r = document.documentElement;
+  r.dataset.theme = settings.theme; r.dataset.font = settings.font;
+  r.style.setProperty('--fs', settings.fs + 'px');
+  r.style.setProperty('--lh', settings.lh);
+  r.style.setProperty('--pad', settings.pad + 'px');
+  r.style.setProperty('--align', settings.align);
+  const tc = settings.theme === 'amoled' ? '#0c2b25' : settings.theme === 'dark' ? '#123f36' : '#1d6b5a';
+  document.querySelector('meta[name=theme-color]').content = tc;
+}
+function saveSettings() { localStorage.setItem('hk_settings', JSON.stringify(settings)); applySettings(); }
+applySettings();
+
+/* ---------------- IndexedDB (v2) ---------------- */
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('hakikat-okuyucu', 2);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('issues')) d.createObjectStore('issues', { keyPath: 'no' });
+        if (!d.objectStoreNames.contains('articles')) d.createObjectStore('articles', { keyPath: 'id' }).createIndex('no', 'no');
+        if (!d.objectStoreNames.contains('progress')) d.createObjectStore('progress', { keyPath: 'no' });
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+        if (!d.objectStoreNames.contains('bookmarks')) d.createObjectStore('bookmarks', { keyPath: 'id' }).createIndex('art', 'artId');
+      };
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction(store, mode), s = t.objectStore(store);
+      let out; const r = fn(s);
+      if (r && 'onsuccess' in r) r.onsuccess = () => { out = r.result; };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  },
+  get(st, k) { return this.tx(st, 'readonly', s => s.get(k)); },
+  all(st) { return this.tx(st, 'readonly', s => s.getAll()); },
+  byIndex(st, idx, val) { return this.tx(st, 'readonly', s => s.index(idx).getAll(IDBKeyRange.only(val))); },
+  put(st, v, k) { return this.tx(st, 'readwrite', s => k === undefined ? s.put(v) : s.put(v, k)); },
+  del(st, k) { return this.tx(st, 'readwrite', s => s.delete(k)); },
+  putMany(st, arr) { return this.tx(st, 'readwrite', s => { arr.forEach(v => s.put(v)); }); },
+  delArticlesOf(no) {
+    return this.tx('articles', 'readwrite', s => {
+      const c = s.index('no').openKeyCursor(IDBKeyRange.only(no));
+      c.onsuccess = () => { const k = c.result; if (k) { s.delete(k.primaryKey); k.continue(); } };
+    });
+  },
+  // Bellek dostu akış araması: yazıları tek tek cursor ile tarar
+  searchArticles(term, limit = 40) {
+    const q = term.toLocaleLowerCase('tr');
+    return new Promise((res, rej) => {
+      const out = [], t = this.db.transaction('articles', 'readonly'), s = t.objectStore('articles');
+      const req = s.openCursor();
+      req.onsuccess = () => {
+        const c = req.result;
+        if (!c || out.length >= limit) { res(out); return; }
+        const a = c.value;
+        const plain = (a.title + ' ' + (a.subtitle || '') + ' ' + (a.html || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+        const low = plain.toLocaleLowerCase('tr');
+        const pos = low.indexOf(q);
+        if (pos >= 0) {
+          const st = Math.max(0, pos - 60), en = Math.min(plain.length, pos + q.length + 90);
+          const snip = (st > 0 ? '…' : '') + plain.slice(st, en) + (en < plain.length ? '…' : '');
+          out.push({ id: a.id, no: a.no, title: a.title, subtitle: a.subtitle || '', snip });
+        }
+        c.continue();
+      };
+      req.onerror = () => rej(req.error);
+    });
+  }
+};
+
+/* ---------------- Ekranı Açık Tutma (Wake Lock) ---------------- */
+let wakeLockObj = null;
+async function updateWakeLock() {
+  const need = Boolean(cur && (TTS.playing || AutoScroll.active || settings.wakeLock));
+  if (!('wakeLock' in navigator)) return;
+  if (need && !wakeLockObj) {
+    try { wakeLockObj = await navigator.wakeLock.request('screen'); wakeLockObj.addEventListener('release', () => { wakeLockObj = null; }); } catch (e) {}
+  } else if (!need && wakeLockObj) {
+    try { await wakeLockObj.release(); } catch (e) {} wakeLockObj = null;
+  }
+}
+
+/* ---------------- Ağ (CORS çözümü) ---------------- */
+const PUBLIC_PROXIES = ['https://corsproxy.io/?url={url}', 'https://api.allorigins.win/raw?url={url}', 'https://api.codetabs.com/v1/proxy?quest={url}'];
+function candidates() {
+  const list = [];
+  if (settings.proxy.trim()) list.push(settings.proxy.trim());
+  if (/^https?:$/.test(location.protocol)) list.push('{same}');
+  list.push('{direct}', ...PUBLIC_PROXIES);
+  const w = localStorage.getItem('hk_working');
+  if (w && list.includes(w)) { list.splice(list.indexOf(w), 1); list.unshift(w); }
+  return list;
+}
+function buildUrl(tpl, url) {
+  if (tpl === '{direct}') return url;
+  if (tpl === '{same}') return new URL('hk' + url.replace(SITE, ''), location.href).href;
+  return tpl.includes('{url}') ? tpl.replace('{url}', encodeURIComponent(url)) : tpl + encodeURIComponent(url);
+}
+async function nativeGet(url) {
+  const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if (!H) return null;
+  const r = await H.get({ url, responseType: 'text' });
+  if (r.status >= 200 && r.status < 300) return String(r.data);
+  throw new Error('HTTP ' + r.status);
+}
+const validPage = t => t && t.includes('SectionPage');
+async function fetchText(url) {
+  try { const n = await nativeGet(url); if (validPage(n)) return n; } catch (e) {}
+  let lastErr;
+  for (const tpl of candidates()) {
+    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const r = await fetch(buildUrl(tpl, url), { signal: ctrl.signal, cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const txt = await r.text();
+      if (!validPage(txt)) throw new Error('geçersiz yanıt');
+      localStorage.setItem('hk_working', tpl);
+      return txt;
+    } catch (e) { lastErr = e; } finally { clearTimeout(tm); }
+  }
+  throw new Error('Siteye ulaşılamadı' + (lastErr ? ' (' + (lastErr.name === 'AbortError' ? 'zaman aşımı' : lastErr.message) + ')' : ''));
+}
+
+/* ---------------- Sayfa çözümleme ---------------- */
+const parseDoc = h => new DOMParser().parseFromString(h, 'text/html');
+const abs = s => { try { return new URL(s, SITE + '/').href; } catch (e) { return s; } };
+const thumb = u => u ? u + '?width=300&height=415&mode=crop&quality=75' : '';
+const dateOf = i => (i.title || '').split(',').slice(1).join(',').trim();
+
+function parseList(html) {
+  const d = parseDoc(html), map = new Map();
+  d.querySelectorAll('option[value*="-sayi"], a[href*="-sayi"]').forEach(o => {
+    const v = o.getAttribute('value') || o.getAttribute('href') || '';
+    const m = v.match(/\/hakikat-dergisi\/(\d+)-sayi/);
+    if (!m) return;
+    const no = +m[1], t = clean(o.textContent);
+    const prev = map.get(no);
+    if (!prev || (!/,/.test(prev.title) && /SAYI/i.test(t))) map.set(no, { no, path: m[0], title: /SAYI/i.test(t) ? t : no + '.SAYI' });
+  });
+  d.querySelectorAll('img').forEach(img => {
+    const src = img.getAttribute('src') || img.getAttribute('data-src') || '';
+    const m = src.match(/hakikat-dergisi-(\d+)-kapak/);
+    if (m && map.has(+m[1]) && !map.get(+m[1]).cover) map.get(+m[1]).cover = abs(src.split('?')[0]);
+  });
+  return [...map.values()];
+}
+
+function parseIssue(html, no) {
+  const d = parseDoc(html);
+  const img = d.querySelector('.DergiDetay-Img img');
+  const intro = d.querySelector('.DergiDetay-Text');
+  const links = [], seen = new Set();
+  d.querySelectorAll(`a[href*="/hakikat-dergisi/${no}/"]`).forEach(a => {
+    const h = a.getAttribute('href').replace(SITE, '').split('#')[0];
+    if (!seen.has(h)) { seen.add(h); links.push(h); }
+  });
+  return {
+    cover: img ? abs(img.getAttribute('src').split('?')[0]) : '',
+    introTitle: clean(d.querySelector('.DergiDetay-Title')?.textContent),
+    intro: intro && clean(intro.textContent).length > 20 ? sanitize(intro) : '',
+    links
+  };
+}
+
+function parseArticle(html) {
+  const d = parseDoc(html);
+  const t = s => clean(d.querySelector(s)?.textContent);
+  return {
+    title: t('.DergiDetayOkuma-Top-Title'), text: t('.DergiDetayOkuma-Top-Text'),
+    subtitle: t('.DergiDetayOkuma-Top-SubTitle'), date: t('.DergiDetayOkuma-Top-Tarih'),
+    html: sanitize(d.querySelector('.EserleriDetayOkumaContent'))
+  };
+}
+
+function sanitize(el) {
+  if (!el) return '';
+  el = el.cloneNode(true);
+  el.querySelectorAll('script,style,iframe,object,embed,form,input,button,select,textarea,link,meta,noscript,[class*="addthis"]').forEach(n => n.remove());
+  el.querySelectorAll('*').forEach(n => {
+    for (const at of [...n.attributes]) {
+      const nm = at.name.toLowerCase();
+      if (nm === 'style') {
+        const ta = (at.value.match(/text-align\s*:\s*(left|right|center|justify)/i) || [])[1];
+        ta ? n.setAttribute('style', 'text-align:' + ta) : n.removeAttribute('style');
+      } else if (!['src', 'href', 'alt', 'colspan', 'rowspan'].includes(nm)) n.removeAttribute(at.name);
+    }
+    if (n.tagName === 'IMG') {
+      const s = n.getAttribute('src'); if (!s) { n.remove(); return; }
+      n.setAttribute('src', abs(s)); n.setAttribute('loading', 'lazy');
+    }
+    if (n.tagName === 'A') {
+      const h = n.getAttribute('href');
+      if (h && !/^\s*javascript:/i.test(h)) { n.setAttribute('href', abs(h)); n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener'); }
+      else n.removeAttribute('href');
+    }
+  });
+  return el.innerHTML.replace(/(<p>(\s|&nbsp;|\u00a0)*<\/p>\s*){2,}/g, '<p>&nbsp;</p>').trim();
+}
+const slugTitle = p => { const s = p.split('/').pop().replace(/-\d+$/, '').replace(/-/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
+
+/* ---------------- İndirme ---------------- */
+const downloading = new Map();
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length) { const k = i++; await fn(items[k], k); }
+  }));
+}
+async function retry(fn, times = 2) {
+  for (let i = 0; ; i++) { try { return await fn(); } catch (e) { if (i >= times) throw e; await new Promise(r => setTimeout(r, 1200 * (i + 1))); } }
+}
+function downloadIssue(no) {
+  if (downloading.has(no)) return downloading.get(no);
+  const p = (async () => {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const iss = (await DB.get('issues', no)) || { no, title: no + '.SAYI', path: `/hakikat-dergisi/${no}-sayi` };
+    setCardProgress(no, 0);
+    const info = parseIssue(await retry(() => fetchText(SITE + iss.path)), no);
+    if (!info.links.length && !info.intro) throw new Error('Sayı içeriği bulunamadı');
+    const toc = [];
+    if (info.intro) {
+      const id = no + '/_sunus';
+      await DB.put('articles', { id, no, title: 'Sunuş', subtitle: info.introTitle || iss.title, text: '', date: dateOf(iss), html: info.intro });
+      toc.push({ id, title: 'Sunuş', sub: info.introTitle || '' });
+    }
+    const res = new Array(info.links.length); let done = 0;
+    await pool(info.links, 3, async (path, i) => {
+      const a = parseArticle(await retry(() => fetchText(SITE + path)));
+      const id = path.replace('/hakikat-dergisi/', '');
+      a.title = a.title || slugTitle(path);
+      await DB.put('articles', Object.assign({ id, no }, a));
+      res[i] = { id, title: a.title, sub: a.subtitle };
+      setCardProgress(no, ++done / info.links.length);
+    });
+    toc.push(...res);
+    Object.assign(iss, { cover: info.cover || iss.cover, toc, downloaded: true, downloadedAt: Date.now() });
+    await DB.put('issues', iss);
+    const ix = issues.findIndex(x => x.no === no); if (ix >= 0) issues[ix] = iss;
+    return iss;
+  })().finally(() => { downloading.delete(no); updateCard(no); });
+  downloading.set(no, p);
+  return p;
+}
+async function deleteIssue(no) {
+  await DB.delArticlesOf(no);
+  const iss = await DB.get('issues', no);
+  if (iss) { iss.downloaded = false; delete iss.toc; await DB.put('issues', iss); }
+  await refreshLibrary();
+}
+
+/* ---------------- Açılışta yeni sayı kontrolü ---------------- */
+let checking = false, lastCheck = 0;
+async function checkUpdates(manual) {
+  if (checking) return; checking = true; lastCheck = Date.now();
+  try {
+    if (!navigator.onLine) { banner('Çevrimdışısınız — indirilen sayıları okuyabilirsiniz.', 'err', 5000); return; }
+    banner('Yeni sayılar kontrol ediliyor…', '', 0, true);
+    const list = parseList(await retry(() => fetchText(LIST_URL), 1));
+    if (!list.length) throw new Error('Sayı listesi okunamadı');
+    const old = new Map((await DB.all('issues')).map(i => [i.no, i]));
+    await DB.putMany('issues', list.map(x => { const e = old.get(x.no); return e ? Object.assign(e, { title: x.title, path: x.path, cover: e.cover || x.cover }) : x; }));
+    const max = Math.max(...list.map(x => x.no));
+    const lastMax = (await DB.get('meta', 'maxNo')) || 0;
+    let pending = (await DB.get('meta', 'pending')) || [];
+    if (!lastMax) pending.push(max);
+    else list.filter(x => x.no > lastMax).forEach(x => pending.push(x.no));
+    pending = [...new Set(pending)].filter(n => !(old.get(n) || {}).downloaded).sort((a, b) => b - a);
+    await DB.put('meta', max, 'maxNo'); await DB.put('meta', pending, 'pending');
+    await refreshLibrary();
+    if (!pending.length) { banner(manual ? 'Tüm sayılar güncel ✓' : `Güncel ✓ — son sayı: ${max}. sayı`, 'ok', 3000); return; }
+    const names = pending.map(n => n + '.').join(', ');
+    let ok = [];
+    for (const n of pending) {
+      banner(lastMax ? `🆕 Yeni sayı var! ${n}. sayı indiriliyor…` : `İlk kurulum: son sayı (${n}) indiriliyor…`, 'new', 0, true);
+      try {
+        const iss = await downloadIssue(n);
+        if (lastMax) { iss.isNew = true; await DB.put('issues', iss); }
+        ok.push(n);
+        pending = pending.filter(x => x !== n); await DB.put('meta', pending, 'pending');
+      } catch (e) { console.warn(e); }
+    }
+    await refreshLibrary();
+    if (ok.length) banner(`${ok.map(n => n + '.').join(', ')} sayı indirildi ✓ Okumak için dokunun.`, 'ok', 6000, false, ['Oku', () => openIssue(ok[0])]);
+    else banner(`${names} sayı indirilemedi. Sonra tekrar denenecek.`, 'err', 6000);
+  } catch (e) {
+    banner('Güncelleme yapılamadı: ' + e.message, 'err', 0, false, ['Ayarlar', openSettings]);
+  } finally { checking = false; }
+}
+
+/* ---------------- Kütüphane ekranı & Tam Metin Arama ---------------- */
+let issues = [], progressMap = new Map(), filter = 'all', query = '', srchT = 0;
+async function refreshLibrary() {
+  issues = (await DB.all('issues')).sort((a, b) => b.no - a.no);
+  progressMap = new Map((await DB.all('progress')).map(p => [p.no, p]));
+  renderLibrary(); renderContinue();
+}
+function pctOf(i) {
+  const p = progressMap.get(i.no);
+  if (!p || !i.toc || !i.toc.length) return 0;
+  return Math.max(1, Math.min(100, Math.round((p.idx + (p.ratio || 0)) / i.toc.length * 100)));
+}
+function cardInner(i) {
+  const pct = pctOf(i);
+  const st = downloading.has(i.no) ? `<span class="badge dl" data-pct="${i.no}">İndiriliyor…</span>`
+    : i.downloaded ? `<span class="badge ok">${pct >= 100 ? '✓ Okundu' : pct ? '%' + pct : '✓'}</span>` : '<span class="badge">⬇</span>';
+  return `<div class="cv"><div class="ph">${i.no}</div>${i.cover ? `<img loading="lazy" src="${esc(thumb(i.cover))}" alt="" onerror="this.remove()">` : ''}${st}${i.isNew ? '<span class="new">YENİ</span>' : ''}</div>
+    <div class="ct">${i.no}. Sayı</div><div class="cd">${esc(dateOf(i)) || '&nbsp;'}</div>
+    ${pct ? `<div class="pb"><i style="width:${pct}%"></i></div>` : ''}`;
+}
+function highlightTerm(text, term) {
+  if (!term) return esc(text);
+  const re = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  return esc(text).replace(re, '<mark>$1</mark>');
+}
+async function renderLibrary() {
+  if (filter === 'txt') {
+    const term = query.trim();
+    if (term.length < 2) {
+      $('#grid').innerHTML = '<p class="empty">İndirilen tüm yazıların içinde aramak için<br>yukarıdaki kutuya en az 2 harf yazın.</p>';
+      return;
+    }
+    $('#grid').innerHTML = '<p class="empty">Aranıyor…</p>';
+    const hits = await DB.searchArticles(term, 50);
+    if (filter !== 'txt' || query.trim() !== term) return;
+    if (!hits.length) { $('#grid').innerHTML = `<p class="empty">"${esc(term)}" indirilen yazılarda bulunamadı.</p>`; return; }
+    $('#grid').innerHTML = `<div class="sres">${hits.map(h => `
+      <button class="sitem" data-sno="${h.no}" data-sid="${esc(h.id)}" data-sterm="${esc(term)}">
+        <small>${h.no}. Sayı${h.subtitle ? ' · ' + esc(h.subtitle) : ''}</small>
+        <b>${highlightTerm(h.title, term)}</b>
+        <p>${highlightTerm(h.snip, term)}</p>
+      </button>`).join('')}</div>`;
+    return;
+  }
+  const q = query.trim().toLocaleLowerCase('tr');
+  const list = issues.filter(i => (filter === 'all' || i.downloaded) && (!q || String(i.no).includes(q) || (i.title || '').toLocaleLowerCase('tr').includes(q)));
+  $('#grid').innerHTML = list.map(i => `<button class="card" data-no="${i.no}">${cardInner(i)}</button>`).join('')
+    || `<p class="empty">${issues.length ? 'Sonuç yok.' : 'Sayı listesi henüz yüklenmedi.<br>İnternet bağlantınızı kontrol edip ⟳ tuşuna basın.'}</p>`;
+}
+function updateCard(no) {
+  const el = document.querySelector(`.card[data-no="${no}"]`), i = issues.find(x => x.no === no);
+  if (el && i) el.innerHTML = cardInner(i);
+}
+function setCardProgress(no, f) {
+  let b = document.querySelector(`[data-pct="${no}"]`);
+  if (!b) { updateCard(no); b = document.querySelector(`[data-pct="${no}"]`); }
+  if (b) b.textContent = 'İndiriliyor %' + Math.round(f * 100);
+}
+async function renderContinue() {
+  const no = await DB.get('meta', 'lastRead'), el = $('#cont');
+  const i = issues.find(x => x.no === no), p = progressMap.get(no);
+  if (!i || !i.downloaded || !p) { el.hidden = true; return; }
+  el.hidden = false; el.dataset.no = no;
+  el.innerHTML = `${i.cover ? `<img src="${esc(thumb(i.cover))}" alt="">` : ''}<div class="ci"><small>OKUMAYA DEVAM ET</small><b>${i.no}. Sayı · ${esc(dateOf(i))}</b>
+    <div class="ca">${esc(p.title || '')}</div><div class="pb"><i style="width:${pctOf(i)}%"></i></div></div><span style="font-size:24px;color:var(--g2)">▶</span>`;
+}
+
+/* ---------------- Sayı açma ---------------- */
+async function openIssue(no, opts = null) {
+  let iss = await DB.get('issues', no);
+  if (!iss || !iss.downloaded) {
+    if (!navigator.onLine) return toast('Bu sayı henüz indirilmedi. İnternet bağlantısı gerekli.');
+    toast(`${no}. sayı indiriliyor…`);
+    try { iss = await downloadIssue(no); } catch (e) { toast('İndirilemedi: ' + e.message); return; }
+  }
+  if (iss.isNew) { iss.isNew = false; await DB.put('issues', iss); const k = issues.findIndex(x => x.no === no); if (k >= 0) issues[k] = iss; updateCard(no); }
+  if (opts) {
+    let idx = opts.idx ?? 0;
+    if (opts.artId) { const f = iss.toc.findIndex(x => x.id === opts.artId); if (f >= 0) idx = f; }
+    await openReader(iss, idx, opts.pi !== undefined ? { idx, pi: opts.pi, off: -20 } : null, opts.findTerm || '');
+    return;
+  }
+  const p = await DB.get('progress', no);
+  openReader(iss, p ? p.idx : 0, p);
+}
+
+/* ---------------- Okuyucu ---------------- */
+let cur = null, userScrolled = false, saveT = 0, curWords = 0, selPara = null, readSec = 0, readTimer = 0;
+async function openReader(iss, idx, p, findTerm = '') {
+  cur = { iss, idx: 0 };
+  $('#library').hidden = true; $('#reader').hidden = false;
+  if (!(history.state && history.state.reader)) history.pushState({ reader: 1 }, '');
+  await DB.put('meta', iss.no, 'lastRead');
+  await showArticle(Math.max(0, Math.min(idx, iss.toc.length - 1)), p);
+  if (p && p.at && !findTerm) toast('Kaldığınız yerden devam ediliyor');
+  if (findTerm) { openFind(findTerm); }
+  startReadTimer();
+  updateWakeLock();
+}
+function closeReader() {
+  if (!cur) return;
+  TTS.stop(true);
+  AutoScroll.stop();
+  closeFind();
+  hidePbar();
+  setFocus(false);
+  stopReadTimer();
+  saveProgress(); cur = null; closeSheet();
+  $('#reader').hidden = true; $('#library').hidden = false;
+  updateWakeLock();
+  refreshLibrary();
+}
+function startReadTimer() {
+  clearInterval(readTimer);
+  readTimer = setInterval(async () => {
+    if (!cur || document.hidden) return;
+    readSec += 15;
+    if (readSec >= 60) {
+      const mins = Math.floor(readSec / 60); readSec %= 60;
+      const st = (await DB.get('meta', 'readMins')) || 0;
+      DB.put('meta', st + mins, 'readMins').catch(() => {});
+    }
+  }, 15000);
+}
+function stopReadTimer() { clearInterval(readTimer); }
+
+function setFocus(on) {
+  $('#reader').classList.toggle('focus', on);
+  $('#exitFocus').hidden = !on;
+}
+
+function articleHtml(a, idx, mins) {
+  const toc = cur.iss.toc, nx = toc[idx + 1];
+  return `<article>
+    ${a.subtitle ? `<div class="a-sub">${esc(a.subtitle)}</div>` : ''}
+    <h1 class="a-title">${esc(a.title)}</h1>
+    ${a.text && a.text !== a.title ? `<div class="a-text">${esc(a.text)}</div>` : ''}
+    <div class="a-date"><span>${esc(a.date || '')} · ${cur.iss.no}. Sayı</span><span>~${mins} dk okuma</span></div>
+    <div class="a-body">${a.html || '<p><i>İçerik yok.</i></p>'}</div>
+    <div class="a-end">${nx ? `<button class="nextbtn" data-act="next">Sonraki yazı →<br><b>${esc(nx.title)}</b></button>` : `<p class="fin">— ${cur.iss.no}. sayının sonu —</p>`}</div>
+  </article>`;
+}
+async function showArticle(idx, p, keepTts = false) {
+  if (!keepTts) TTS.stop(false);
+  AutoScroll.stop();
+  closeFind();
+  hidePbar();
+  const iss = cur.iss, t = iss.toc[idx];
+  cur.idx = idx;
+  const a = await DB.get('articles', t.id);
+  const plain = a ? (a.html || '').replace(/<[^>]+>/g, ' ').trim() : '';
+  curWords = plain ? plain.split(/\s+/).length : 0;
+  const mins = Math.max(1, Math.round(curWords / 180));
+  $('#rTitle').textContent = `${iss.no}. Sayı · ${dateOf(iss)}`;
+  $('#rSub').textContent = t.title;
+  const body = $('#rbody');
+  body.innerHTML = a ? articleHtml(a, idx, mins) : '<article><p>Yazı bulunamadı. Bu sayıyı silip yeniden indirin.</p></article>';
+  // Paragraflara indeks ver (yer imi, vurgulama, sesli okuma için)
+  anchorEls(body).forEach((el, i) => { el.dataset.pi = i; });
+  await renderArticleAnnotations();
+  $('#rPrev').disabled = idx === 0; $('#rNext').disabled = idx === iss.toc.length - 1;
+  userScrolled = false;
+  if (p && p.idx === idx) { restorePos(p); } else { body.scrollTop = 0; saveProgress(); }
+  updateBar();
+}
+function anchorEls(body) {
+  const els = body.querySelectorAll('.a-body p, .a-body h1, .a-body h2, .a-body h3, .a-body h4, .a-body h5, .a-body li, .a-body blockquote');
+  return els.length ? els : body.querySelectorAll('.a-body > *');
+}
+function elTop(body, e) { return e.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop; }
+function getAnchor() {
+  const body = $('#rbody'), st = body.scrollTop, els = anchorEls(body);
+  for (let i = 0; i < els.length; i++) { const e = els[i], t = elTop(body, e); if (t + e.offsetHeight > st + 4) return { pi: i, off: st - t }; }
+  return { pi: 0, off: 0 };
+}
+function restorePos(p) {
+  const body = $('#rbody');
+  const apply = () => {
+    if (userScrolled) return;
+    const e = p.pi >= 0 && anchorEls(body)[p.pi];
+    body.scrollTop = e ? Math.max(0, elTop(body, e) + (p.off || 0)) : (p.ratio || 0) * (body.scrollHeight - body.clientHeight);
+    updateBar();
+  };
+  apply(); requestAnimationFrame(apply);
+  body.querySelectorAll('img').forEach(im => { if (!im.complete) im.addEventListener('load', apply, { once: true }); });
+}
+function updateBar() {
+  if (!cur) return;
+  const b = $('#rbody'), max = b.scrollHeight - b.clientHeight;
+  const ratio = max > 0 ? Math.min(1, Math.max(0, b.scrollTop / max)) : 1;
+  $('#rprog i').style.width = (ratio * 100) + '%';
+  const rem = Math.max(0, Math.round((curWords * (1 - ratio)) / 180));
+  $('#rPos').innerHTML = `${cur.idx + 1} / ${cur.iss.toc.length}<small>${rem ? '~' + rem + ' dk kaldı' : 'Son'}</small>`;
+}
+async function saveProgress() {
+  if (!cur) return;
+  const b = $('#rbody'), max = b.scrollHeight - b.clientHeight, ratio = max > 0 ? Math.min(1, b.scrollTop / max) : 1;
+  const a = getAnchor(), old = progressMap.get(cur.iss.no) || {};
+  const read = new Set(old.read || []); if (ratio > 0.92) read.add(cur.idx);
+  const p = { no: cur.iss.no, idx: cur.idx, ratio, pi: a.pi, off: a.off, at: Date.now(), title: cur.iss.toc[cur.idx].title, read: [...read] };
+  progressMap.set(p.no, p);
+  try { await DB.put('progress', p); } catch (e) {}
+}
+function go(d) { if (!cur) return; const n = cur.idx + d; if (n >= 0 && n < cur.iss.toc.length) { saveProgress(); showArticle(n); } }
+
+/* =========================================================
+   SESLİ OKUMA (TTS - Metinden Sese)
+   - Paragraf ve cümle bazlı okuma (mobil Chrome zaman aşımını önler)
+   - Canlı paragraf vurgulama + otomatik takip kaydırması
+   - Hız, ses tonu, Türkçe ses seçimi, uyku zamanlayıcısı, otomatik sonraki yazı
+   ========================================================= */
+const RATES = [0.75, 0.9, 1.0, 1.15, 1.25, 1.5, 1.75, 2.0];
+const TTS = {
+  open: false, playing: false, paused: false,
+  blocks: [], bIdx: 0, cIdx: 0, runId: 0, voices: [],
+  sleepMode: 0, sleepEnd: 0, sleepInt: 0,
+
+  supported() { return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window; },
+  loadVoices() {
+    if (!this.supported()) return [];
+    const vs = speechSynthesis.getVoices() || [];
+    const tr = vs.filter(v => /^tr\b/i.test(v.lang));
+    const other = vs.filter(v => !/^tr\b/i.test(v.lang));
+    this.voices = [...tr, ...other];
+    return this.voices;
+  },
+  pickVoice() {
+    const vs = this.voices.length ? this.voices : this.loadVoices();
+    if (settings.ttsVoice) { const v = vs.find(x => x.voiceURI === settings.ttsVoice); if (v) return v; }
+    return vs.find(v => /^tr\b/i.test(v.lang) && /natural|google|yelda|emel|tolga|ahmet/i.test(v.name))
+      || vs.find(v => /^tr\b/i.test(v.lang)) || null;
+  },
+  splitChunks(txt) {
+    const t = clean(txt);
+    if (!t || !/[a-zA-ZçğıöşüÇĞİÖŞÜ0-9]/.test(t)) return [];
+    if (t.length <= 320) return [t];
+    const parts = t.match(/[^.!?…]+[.!?…]*\s*/g) || [t];
+    const out = []; let buf = '';
+    for (const p of parts) {
+      if ((buf + p).length > 320 && buf) { out.push(buf.trim()); buf = p; }
+      else buf += p;
+    }
+    if (buf.trim()) out.push(buf.trim());
+    return out;
+  },
+  buildBlocks() {
+    const rb = $('#rbody'), arr = [];
+    const titleEl = rb.querySelector('.a-title');
+    if (titleEl) { const ch = this.splitChunks(titleEl.textContent); if (ch.length) arr.push({ el: titleEl, pi: -1, chunks: ch }); }
+    anchorEls(rb).forEach((el, i) => {
+      const ch = this.splitChunks(el.textContent);
+      if (ch.length) arr.push({ el, pi: i, chunks: ch });
+    });
+    this.blocks = arr;
+  },
+  openBar(startFromPi = null, autoPlay = true) {
+    if (!this.supported()) return toast('Tarayıcınız sesli okumayı desteklemiyor.');
+    hidePbar();
+    this.open = true;
+    $('#ttsBar').hidden = false;
+    $('#rTts').classList.add('on');
+    this.buildBlocks();
+    if (!this.blocks.length) { $('#ttsStat').textContent = 'Okunacak metin bulunamadı'; return; }
+    let bi = 0;
+    if (startFromPi !== null) {
+      bi = this.blocks.findIndex(b => b.pi >= startFromPi);
+      if (bi < 0) bi = 0;
+    } else {
+      const a = getAnchor();
+      if (a.pi > 0) {
+        const f = this.blocks.findIndex(b => b.pi >= a.pi);
+        if (f >= 0) bi = f;
+      }
+    }
+    this.bIdx = bi; this.cIdx = 0;
+    this.updateUI();
+    if (autoPlay) this.play();
+  },
+  play() {
+    if (!this.supported() || !cur) return;
+    if (!this.blocks.length) this.buildBlocks();
+    if (!this.blocks.length) return;
+    this.playing = true; this.paused = false;
+    this.speakCurrent();
+    this.updateUI();
+    this.updateMediaSession();
+    updateWakeLock();
+  },
+  pause() {
+    this.runId++;
+    this.playing = false; this.paused = true;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    this.updateUI();
+    this.updateMediaSession();
+    updateWakeLock();
+  },
+  toggle() {
+    if (!this.open) return this.openBar(null, true);
+    if (this.playing) this.pause(); else this.play();
+  },
+  stop(hideBar = false) {
+    this.runId++;
+    this.playing = false; this.paused = false;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    this.clearHighlight();
+    if (hideBar) {
+      this.open = false;
+      this.setSleep(0);
+      $('#ttsBar').hidden = true;
+      $('#rTts').classList.remove('on');
+    } else this.updateUI();
+    updateWakeLock();
+  },
+  clearHighlight() {
+    const old = $('#rbody .tts-active');
+    if (old) old.classList.remove('tts-active');
+  },
+  speakCurrent() {
+    this.runId++;
+    const myRun = this.runId;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    if (this.bIdx >= this.blocks.length) { this.onArticleDone(); return; }
+    const blk = this.blocks[this.bIdx];
+    const text = blk.chunks[this.cIdx];
+    if (!text) { this.advance(); return; }
+
+    this.clearHighlight();
+    if (blk.el) {
+      blk.el.classList.add('tts-active');
+      const rb = $('#rbody'), top = elTop(rb, blk.el);
+      if (top < rb.scrollTop + 40 || top > rb.scrollTop + rb.clientHeight - 130) {
+        rb.scrollTo({ top: Math.max(0, top - 80), behavior: 'smooth' });
+      }
+    }
+    this.updateUI();
+
+    const u = new SpeechSynthesisUtterance(text);
+    const v = this.pickVoice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'tr-TR';
+    u.rate = settings.ttsRate;
+    u.pitch = settings.ttsPitch;
+    u.onend = () => {
+      if (myRun !== this.runId || !this.playing) return;
+      this.advance();
+    };
+    u.onerror = (ev) => {
+      if (myRun !== this.runId || !this.playing) return;
+      if (ev.error === 'canceled' || ev.error === 'interrupted') return;
+      this.advance();
+    };
+    speechSynthesis.speak(u);
+  },
+  advance() {
+    const blk = this.blocks[this.bIdx];
+    if (blk && this.cIdx + 1 < blk.chunks.length) { this.cIdx++; this.speakCurrent(); }
+    else { this.bIdx++; this.cIdx = 0; saveProgress(); this.speakCurrent(); }
+  },
+  jump(delta) {
+    if (!this.blocks.length) return;
+    this.bIdx = Math.max(0, Math.min(this.blocks.length - 1, this.bIdx + delta));
+    this.cIdx = 0;
+    if (this.playing) this.speakCurrent(); else { this.clearHighlight(); this.blocks[this.bIdx].el?.classList.add('tts-active'); this.blocks[this.bIdx].el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); this.updateUI(); }
+  },
+  async onArticleDone() {
+    if (this.sleepMode === 'end') {
+      this.setSleep(0); this.pause();
+      toast('Uyku zamanlayıcısı: yazı bitti, okuma durduruldu');
+      return;
+    }
+    if (settings.ttsAutoNext && cur && cur.idx + 1 < cur.iss.toc.length) {
+      toast('Sonraki yazıya geçiliyor…');
+      await showArticle(cur.idx + 1, null, true);
+      this.buildBlocks();
+      this.bIdx = 0; this.cIdx = 0;
+      this.play();
+    } else {
+      this.pause();
+      toast('Sesli okuma tamamlandı');
+    }
+  },
+  cycleRate() {
+    const i = RATES.findIndex(r => r >= settings.ttsRate - 0.01);
+    settings.ttsRate = RATES[(i + 1) % RATES.length];
+    saveSettings();
+    this.updateUI();
+    if (this.playing) this.speakCurrent();
+  },
+  setSleep(val) {
+    clearInterval(this.sleepInt);
+    this.sleepMode = val; this.sleepEnd = 0;
+    if (typeof val === 'number' && val > 0) {
+      this.sleepEnd = Date.now() + val * 60000;
+      this.sleepInt = setInterval(() => {
+        if (Date.now() >= this.sleepEnd) {
+          this.setSleep(0);
+          if (this.playing) this.pause();
+          toast('Uyku zamanlayıcısı doldu, sesli okuma durduruldu');
+        } else this.updateUI();
+      }, 1000);
+    }
+    this.updateUI();
+  },
+  updateUI() {
+    $('#ttsPlay').textContent = this.playing ? '⏸' : '▶';
+    $('#ttsRate').textContent = settings.ttsRate.toFixed(2).replace(/\.00$/, '.0') + 'x';
+    const sb = $('#ttsSleep');
+    if (this.sleepMode === 'end') { sb.textContent = '🌙 Son'; sb.classList.add('on'); }
+    else if (this.sleepEnd > Date.now()) {
+      const s = Math.ceil((this.sleepEnd - Date.now()) / 1000);
+      sb.textContent = `🌙 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; sb.classList.add('on');
+    } else { sb.textContent = '🌙'; sb.classList.remove('on'); }
+    const total = this.blocks.length;
+    const status = this.playing ? 'Okunuyor' : this.paused ? 'Duraklatıldı' : 'Hazır';
+    const v = this.pickVoice();
+    $('#ttsStat').innerHTML = `<b>${status}</b> · Paragraf ${Math.min(this.bIdx + 1, total)}/${total}${v ? ' · ' + esc(v.name.split(' ')[0]) : ''}`;
+  },
+  updateMediaSession() {
+    if (!('mediaSession' in navigator) || !cur) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: cur.iss.toc[cur.idx].title,
+        artist: `Hakikat Dergisi · ${cur.iss.no}. Sayı`,
+        album: dateOf(cur.iss),
+        artwork: cur.iss.cover ? [{ src: thumb(cur.iss.cover), sizes: '300x415', type: 'image/jpeg' }] : []
+      });
+      navigator.mediaSession.playbackState = this.playing ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => this.play());
+      navigator.mediaSession.setActionHandler('pause', () => this.pause());
+      navigator.mediaSession.setActionHandler('previoustrack', () => this.jump(-1));
+      navigator.mediaSession.setActionHandler('nexttrack', () => this.jump(1));
+      navigator.mediaSession.setActionHandler('stop', () => this.stop(true));
+    } catch (e) {}
+  }
+};
+if (TTS.supported()) { TTS.loadVoices(); speechSynthesis.onvoiceschanged = () => TTS.loadVoices(); }
+
+function openTtsSettings() {
+  const vs = TTS.loadVoices();
+  const trVs = vs.filter(v => /^tr\b/i.test(v.lang));
+  const list = trVs.length ? trVs : vs;
+  openSheet(`<h3><span>Sesli Okuma Ayarları</span><button class="ib" data-act="close">✕</button></h3>
+    <div class="row"><label>Okuma Hızı: <b id="trv">${settings.ttsRate.toFixed(2)}x</b></label>
+      <input type="range" min="0.5" max="2.0" step="0.05" value="${settings.ttsRate}" data-set="ttsRate"></div>
+    <div class="row"><label>Ses Tonu: <b id="tpv">${settings.ttsPitch.toFixed(2)}</b></label>
+      <input type="range" min="0.7" max="1.3" step="0.05" value="${settings.ttsPitch}" data-set="ttsPitch"></div>
+    <div class="row"><label>Ses (${trVs.length ? trVs.length + ' Türkçe ses' : list.length + ' ses'})</label>
+      <select data-set="ttsVoice"><option value="">Otomatik (En iyi Türkçe)</option>
+      ${list.map(v => `<option value="${esc(v.voiceURI)}" ${settings.ttsVoice === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>
+    <div class="row"><label>Yazı bitince sonraki yazıya geç</label>
+      <div class="seg"><button data-bool="ttsAutoNext:1" class="${settings.ttsAutoNext ? 'on' : ''}">Açık</button><button data-bool="ttsAutoNext:0" class="${!settings.ttsAutoNext ? 'on' : ''}">Kapalı</button></div></div>
+    <h3>Uyku Zamanlayıcısı</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      ${[[0,'Kapalı'],[10,'10 dk'],[15,'15 dk'],[30,'30 dk'],[45,'45 dk'],[60,'60 dk'],['end','Yazı bitince']].map(([v,l]) =>
+        `<button class="btn sm ${TTS.sleepMode === v ? '' : 'gray'}" data-sleep="${v}">${l}</button>`).join('')}
+    </div>
+    <p class="note">İpucu: Sesli okuma sırasında ekran otomatik açık tutulur. Okurken herhangi bir paragrafa dokunup <b>"Buradan oku"</b> diyebilirsiniz.</p>`);
+}
+
+/* =========================================================
+   OTOMATİK KAYDIRMA (Teleprompter)
+   ========================================================= */
+const AutoScroll = {
+  active: false, paused: false, raf: 0, last: 0, acc: 0, touchPause: false,
+  start() {
+    this.active = true; this.paused = false; this.last = 0; this.acc = 0;
+    $('#asBar').hidden = false; this.updateUI(); updateWakeLock();
+    const step = (ts) => {
+      if (!this.active) return;
+      if (!this.paused && !this.touchPause && this.last) {
+        const dt = Math.min(100, ts - this.last);
+        const pxPerSec = 10 + settings.asSpeed * 9; // 19..100 px/s
+        this.acc += (pxPerSec * dt) / 1000;
+        if (this.acc >= 1) {
+          const d = Math.floor(this.acc); this.acc -= d;
+          const b = $('#rbody');
+          b.scrollTop += d;
+          if (b.scrollTop + b.clientHeight >= b.scrollHeight - 2) { this.paused = true; this.updateUI(); toast('Yazının sonuna gelindi'); }
+        }
+      }
+      this.last = ts;
+      this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  },
+  stop() {
+    this.active = false; this.paused = false; cancelAnimationFrame(this.raf);
+    $('#asBar').hidden = true; updateWakeLock();
+  },
+  toggle() { if (!this.active) this.start(); else { this.paused = !this.paused; this.updateUI(); } },
+  adj(d) { settings.asSpeed = Math.max(1, Math.min(10, settings.asSpeed + d)); saveSettings(); this.updateUI(); },
+  updateUI() {
+    $('#asToggle').textContent = this.paused ? '▶' : '⏸';
+    $('#asStat').textContent = `Otomatik kaydırma · Hız ${settings.asSpeed}/10`;
+  }
+};
+
+/* =========================================================
+   YAZI İÇİ ARAMA (Find in Article)
+   ========================================================= */
+let findMarks = [], findIdx = -1;
+function openFind(initial = '') {
+  $('#findBar').hidden = false;
+  $('#rFind').classList.add('on');
+  $('#findIn').value = initial;
+  $('#findIn').focus();
+  if (initial) runFind(initial);
+}
+function closeFind() {
+  clearFindMarks();
+  $('#findBar').hidden = true;
+  $('#rFind').classList.remove('on');
+  $('#findCount').textContent = '';
+}
+function clearFindMarks() {
+  $('#rbody').querySelectorAll('mark.srch').forEach(m => {
+    const p = m.parentNode;
+    if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
+  });
+  findMarks = []; findIdx = -1;
+}
+function runFind(term) {
+  clearFindMarks();
+  const q = term.trim();
+  if (q.length < 2) { $('#findCount').textContent = ''; return; }
+  const root = $('#rbody .a-body'); if (!root) return;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; let n;
+  while ((n = walker.nextNode())) { if (n.nodeValue && re.test(n.nodeValue)) { nodes.push(n); re.lastIndex = 0; } }
+  nodes.forEach(node => {
+    const txt = node.nodeValue; let last = 0, m; re.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    while ((m = re.exec(txt))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      const mk = document.createElement('mark'); mk.className = 'srch'; mk.textContent = m[0];
+      frag.appendChild(mk); findMarks.push(mk);
+      last = m.index + m[0].length;
+    }
+    if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  });
+  if (findMarks.length) jumpFind(0);
+  else $('#findCount').textContent = '0 / 0';
+}
+function jumpFind(nextIdx) {
+  if (!findMarks.length) return;
+  if (findIdx >= 0 && findMarks[findIdx]) findMarks[findIdx].classList.remove('cur');
+  findIdx = (nextIdx + findMarks.length) % findMarks.length;
+  const mk = findMarks[findIdx];
+  mk.classList.add('cur');
+  mk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('#findCount').textContent = `${findIdx + 1} / ${findMarks.length}`;
+}
+
+/* =========================================================
+   YER İMLERİ, VURGULAMA VE NOTLAR
+   ========================================================= */
+function selectPara(el) {
+  hidePbar();
+  if (!el || el.dataset.pi === undefined) return;
+  selPara = { el, pi: +el.dataset.pi, text: clean(el.textContent) };
+  el.classList.add('p-sel');
+  $('#pbar').hidden = false;
+}
+function hidePbar() {
+  if (selPara && selPara.el) selPara.el.classList.remove('p-sel');
+  selPara = null;
+  $('#pbar').hidden = true;
+}
+async function renderArticleAnnotations() {
+  if (!cur) return;
+  const body = $('#rbody');
+  body.querySelectorAll('.inote').forEach(n => n.remove());
+  anchorEls(body).forEach(el => el.classList.remove('hl-y', 'hl-g', 'hl-b'));
+  const list = await DB.byIndex('bookmarks', 'art', cur.iss.no + ':' + cur.idx);
+  const els = anchorEls(body);
+  for (const b of list) {
+    const el = els[b.pi]; if (!el) continue;
+    if (b.color) el.classList.add('hl-' + b.color);
+    if (b.note || b.type === 'bm') {
+      const box = document.createElement('div');
+      box.className = 'inote';
+      box.innerHTML = `<small>${b.type === 'bm' && !b.note ? '🔖 Yer imi' : '📝 Not'}</small>${esc(b.note || '')}`;
+      el.insertAdjacentElement('afterend', box);
+    }
+  }
+}
+async function openNoteEditor(pi, text) {
+  const artId = cur.iss.no + ':' + cur.idx;
+  const existing = (await DB.byIndex('bookmarks', 'art', artId)).find(b => b.pi === pi);
+  const col = existing?.color || 'y';
+  openSheet(`<h3><span>Vurgula ve Not Ekle</span><button class="ib" data-act="close">✕</button></h3>
+    <p class="note" style="max-height:70px;overflow:hidden">“${esc(text.slice(0, 180))}${text.length > 180 ? '…' : ''}”</p>
+    <div class="row"><label>Renk</label><div class="swatches">
+      <button class="sw ${col==='y'?'on':''}" data-sw="y" style="background:#ffe066" title="Sarı"></button>
+      <button class="sw ${col==='g'?'on':''}" data-sw="g" style="background:#8ce99a" title="Yeşil"></button>
+      <button class="sw ${col==='b'?'on':''}" data-sw="b" style="background:#74c0fc" title="Mavi"></button>
+    </div></div>
+    <div class="row"><textarea id="noteTxt" rows="3" placeholder="İsterseniz buraya kendi notunuzu yazın…">${esc(existing?.note || '')}</textarea></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" data-act="savenote" data-pi="${pi}" data-col="${col}" data-id="${esc(existing?.id || '')}">Kaydet</button>
+      ${existing ? `<button class="btn red" data-act="delbm" data-id="${esc(existing.id)}">Kaldır</button>` : ''}
+    </div>`);
+}
+async function openBookmarksSheet(onlyCur = false) {
+  let list = onlyCur && cur ? await DB.byIndex('bookmarks', 'art', cur.iss.no + ':' + cur.idx) : await DB.all('bookmarks');
+  list.sort((a, b) => b.at - a.at);
+  openSheet(`<h3><span>${onlyCur ? 'Bu Yazıdaki Yer İmleri' : 'Yer İmleri ve Notlarım'} (${list.length})</span><button class="ib" data-act="close">✕</button></h3>
+    ${list.length ? `<div class="bmlist">${list.map(b => `
+      <div class="bmitem ${b.color || ''}">
+        <div class="bmh"><span>${b.no}. Sayı · ${esc(b.artTitle)}</span><button class="btn sm gray" data-act="delbm" data-id="${esc(b.id)}">Sil</button></div>
+        <div class="bmt" data-jump-bm="${b.no}:${b.idx}:${b.pi}">${esc(b.excerpt)}</div>
+        ${b.note ? `<div class="bmn">📝 ${esc(b.note)}</div>` : ''}
+      </div>`).join('')}</div>` : '<p class="note" style="padding:18px 0">Henüz kayıtlı yer imi veya not yok. Okurken herhangi bir paragrafa dokunarak yer imi, vurgulama veya not ekleyebilirsiniz.</p>'}`);
+}
+
+/* ---------------- Alt sayfalar ---------------- */
+function openSheet(html) { $('#sheetIn').innerHTML = html; $('#sheet').hidden = false; }
+function closeSheet() { $('#sheet').hidden = true; }
+function openToc() {
+  const p = progressMap.get(cur.iss.no) || {}, read = new Set(p.read || []);
+  openSheet(`<h3><span>İçindekiler — ${cur.iss.no}. Sayı</span><button class="ib" data-act="close">✕</button></h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn sm" data-act="startas">↕ Otomatik Kaydır</button>
+      <button class="btn sm gray" data-act="focus">⤢ Tam Ekran</button>
+      <button class="btn sm gray" data-act="curbm">🔖 Notlarım</button>
+    </div>
+    <ul class="toc">${cur.iss.toc.map((t, i) => `<li data-go="${i}" class="${i === cur.idx ? 'cur' : ''}"><span class="n">${i + 1}</span>
+      <span class="tx">${esc(t.title)}${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</span>${read.has(i) ? '<span class="rd">✓</span>' : ''}</li>`).join('')}</ul>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn gray" data-act="redl">Yeniden indir</button>
+      <button class="btn red" data-act="del">Bu sayıyı cihazdan sil</button></div>`);
+}
+function fontPanel() {
+  return `<div class="row"><label>Yazı boyutu: <b id="fsv">${settings.fs}</b></label><button class="btn gray" data-act="fs-">A−</button><button class="btn gray" data-act="fs+">A+</button></div>
+    <div class="row"><label>Satır aralığı</label><input type="range" min="1.3" max="2.2" step="0.1" value="${settings.lh}" data-set="lh"></div>
+    <div class="row"><label>Tema</label><div class="seg">${[['light','Açık'],['sepia','Sepya'],['dark','Koyu'],['amoled','AMOLED']].map(([k, v]) => `<button data-theme-set="${k}" class="${settings.theme === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+    <div class="row"><label>Yazı tipi</label><div class="seg">${[['serif','Tırnaklı'],['sans','Düz']].map(([k, v]) => `<button data-font-set="${k}" class="${settings.font === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+    <div class="row"><label>Metin hizalama</label><div class="seg">${[['left','Sola'],['justify','İki yana']].map(([k, v]) => `<button data-align-set="${k}" class="${settings.align === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+    <div class="row"><label>Kenar boşluğu</label><div class="seg">${[[12,'Dar'],[18,'Normal'],[28,'Geniş']].map(([k, v]) => `<button data-pad-set="${k}" class="${settings.pad === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+    <div class="row"><label>Okurken ekranı açık tut</label><div class="seg"><button data-bool="wakeLock:1" class="${settings.wakeLock ? 'on' : ''}">Açık</button><button data-bool="wakeLock:0" class="${!settings.wakeLock ? 'on' : ''}">Kapalı</button></div></div>`;
+}
+function openFont() {
+  openSheet(`<h3><span>Okuma & Görünüm Ayarları</span><button class="ib" data-act="close">✕</button></h3>
+    ${fontPanel()}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn sm" data-act="startas">↕ Otomatik Kaydırma</button>
+      <button class="btn sm gray" data-act="focus">⤢ Odak Modu (Tam Ekran)</button>
+      <button class="btn sm gray" data-act="ttsopts">🔊 Sesli Okuma Ayarları</button>
+    </div>`);
+}
+async function openSettings() {
+  const dl = issues.filter(i => i.downloaded).length;
+  const readArts = [...progressMap.values()].reduce((s, p) => s + (p.read ? p.read.length : 0), 0);
+  const readMins = (await DB.get('meta', 'readMins')) || 0;
+  let used = '';
+  if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); used = `${(e.usage / 1048576).toFixed(1)} MB kullanılıyor (izin verilen ≈ ${(e.quota / 1073741824).toFixed(1)} GB)`; }
+  const persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false;
+  const w = localStorage.getItem('hk_working') || '—';
+  openSheet(`<h3><span>Ayarlar</span><button class="ib" data-act="close">✕</button></h3>
+    <div class="stats">
+      <div class="stat"><b>${dl}</b><small>İndirilen Sayı</small></div>
+      <div class="stat"><b>${readArts}</b><small>Okunan Yazı</small></div>
+      <div class="stat"><b>${readMins} dk</b><small>Okuma Süresi</small></div>
+    </div>
+    ${fontPanel()}
+    <h3>Sesli Okuma</h3>
+    <div style="margin-bottom:8px"><button class="btn gray" data-act="ttsopts">🔊 Ses, Hız ve Uyku Zamanlayıcısı</button></div>
+    <h3>Depolama</h3>
+    <p class="note">${dl} / ${issues.length} sayı cihazda. ${used}<br>Kalıcı depolama: <b>${persisted ? 'AÇIK ✓' : 'kapalı'}</b></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${persisted ? '' : '<button class="btn" data-act="persist">Kalıcı depolama iste</button>'}
+      <button class="btn" data-act="dlall">Tüm sayıları indir</button>
+      <button class="btn red" data-act="clear">İndirilenleri sil</button></div>
+    <h3>Bağlantı</h3>
+    <p class="note">Kendi proxy adresiniz (örn. Cloudflare Worker: <code>https://xxx.workers.dev/?url=</code>). Boş bırakılırsa otomatik yöntemler denenir.<br>
+      Çalışan yöntem: <code>${esc(w)}</code></p>
+    <div class="row"><input type="text" id="proxyIn" placeholder="https://xxx.workers.dev/?url=" value="${esc(settings.proxy)}">
+      <button class="btn" data-act="saveproxy">Kaydet ve test et</button></div>
+    <p class="note" style="margin-top:14px">Hakikat Dergisi Okuyucu · içerik © Hakikat Yayıncılık — www.hakikat.com</p>`);
+}
+
+/* ---------------- Tümünü indir ---------------- */
+let stopAll = false, allRunning = false;
+async function downloadAll() {
+  if (allRunning) return; allRunning = true; stopAll = false; closeSheet();
+  const todo = issues.filter(i => !i.downloaded); let k = 0, fail = 0;
+  for (const i of todo) {
+    if (stopAll || !navigator.onLine) break;
+    banner(`Tüm sayılar indiriliyor: ${++k}/${todo.length} (${i.no}. sayı)`, 'new', 0, true, ['Durdur', () => { stopAll = true; }]);
+    try { await downloadIssue(i.no); } catch (e) { fail++; }
+  }
+  allRunning = false;
+  banner(stopAll ? 'İndirme durduruldu.' : `İndirme tamamlandı ✓${fail ? ` (${fail} sayı alınamadı)` : ''}`, 'ok', 5000);
+  refreshLibrary();
+}
+
+/* ---------------- Bildirim alanları ---------------- */
+let bTimer = 0;
+function banner(text, cls = '', hideAfter = 0, spin = false, action = null) {
+  clearTimeout(bTimer);
+  const b = $('#banner'); b.className = cls; b.hidden = false;
+  $('#bText').textContent = text; $('#bSpin').hidden = !spin;
+  const btn = $('#bBtn');
+  if (action) { btn.hidden = false; btn.textContent = action[0]; btn.onclick = action[1]; } else btn.hidden = true;
+  if (hideAfter) bTimer = setTimeout(() => { b.hidden = true; }, hideAfter);
+}
+let tTimer = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => { el.hidden = true; }, 2600); }
+
+/* ---------------- Olaylar ---------------- */
+$('#grid').addEventListener('click', e => {
+  const c = e.target.closest('.card');
+  if (c) return openIssue(+c.dataset.no);
+  const s = e.target.closest('.sitem');
+  if (s) openIssue(+s.dataset.sno, { artId: s.dataset.sid, findTerm: s.dataset.sterm });
+});
+$('#cont').addEventListener('click', () => openIssue(+$('#cont').dataset.no));
+$('#q').addEventListener('input', e => {
+  query = e.target.value;
+  clearTimeout(srchT);
+  srchT = setTimeout(renderLibrary, filter === 'txt' ? 260 : 0);
+});
+document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b));
+  $('#q').placeholder = filter === 'txt' ? 'İndirilen tüm yazılarda ara…' : 'Sayı no veya yıl ara…';
+  renderLibrary();
+}));
+$('#btnBookmarks').addEventListener('click', () => openBookmarksSheet(false));
+$('#btnRefresh').addEventListener('click', () => checkUpdates(true));
+$('#btnSettings').addEventListener('click', openSettings);
+$('#rBack').addEventListener('click', () => history.back());
+$('#rPrev').addEventListener('click', () => go(-1));
+$('#rNext').addEventListener('click', () => go(1));
+$('#rToc').addEventListener('click', openToc);
+$('#rFont').addEventListener('click', openFont);
+$('#rTts').addEventListener('click', () => TTS.open ? TTS.stop(true) : TTS.openBar(null, true));
+$('#rFind').addEventListener('click', () => $('#findBar').hidden ? openFind() : closeFind());
+$('#exitFocus').addEventListener('click', () => setFocus(false));
+
+/* Find bar events */
+$('#findIn').addEventListener('input', e => runFind(e.target.value));
+$('#findIn').addEventListener('keydown', e => { if (e.key === 'Enter') jumpFind(findIdx + (e.shiftKey ? -1 : 1)); if (e.key === 'Escape') closeFind(); });
+$('#findPrev').addEventListener('click', () => jumpFind(findIdx - 1));
+$('#findNext').addEventListener('click', () => jumpFind(findIdx + 1));
+$('#findClose').addEventListener('click', closeFind);
+
+/* TTS bar events */
+$('#ttsPlay').addEventListener('click', () => TTS.toggle());
+$('#ttsPrev').addEventListener('click', () => TTS.jump(-1));
+$('#ttsNext').addEventListener('click', () => TTS.jump(1));
+$('#ttsRate').addEventListener('click', () => TTS.cycleRate());
+$('#ttsSleep').addEventListener('click', openTtsSettings);
+$('#ttsOpts').addEventListener('click', openTtsSettings);
+$('#ttsClose').addEventListener('click', () => TTS.stop(true));
+
+/* AutoScroll events */
+$('#asToggle').addEventListener('click', () => AutoScroll.toggle());
+$('#asSlow').addEventListener('click', () => AutoScroll.adj(-1));
+$('#asFast').addEventListener('click', () => AutoScroll.adj(1));
+$('#asClose').addEventListener('click', () => AutoScroll.stop());
+
+/* Paragraf çubuğu olayları */
+$('#pbar').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-pa]'); if (!btn || !selPara) return;
+  const act = btn.dataset.pa, { pi, text } = selPara;
+  if (act === 'close') return hidePbar();
+  if (act === 'tts') { hidePbar(); TTS.openBar(pi, true); return; }
+  if (act === 'hl') { hidePbar(); openNoteEditor(pi, text); return; }
+  if (act === 'bm') {
+    const id = `${cur.iss.no}:${cur.idx}:${pi}`;
+    await DB.put('bookmarks', { id, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: cur.iss.toc[cur.idx].title, excerpt: text.slice(0, 180), note: '', color: '', type: 'bm', at: Date.now() });
+    hidePbar(); await renderArticleAnnotations(); toast('Yer imi eklendi 🔖');
+    return;
+  }
+  const cite = `“${text}”\n\n— Hakikat Dergisi, ${cur.iss.no}. Sayı (${cur.iss.toc[cur.idx].title})`;
+  if (act === 'copy') {
+    try { await navigator.clipboard.writeText(cite); toast('Alıntı kopyalandı 📋'); } catch (err) { toast('Kopyalanamadı'); }
+    hidePbar(); return;
+  }
+  if (act === 'share') {
+    hidePbar();
+    if (navigator.share) { navigator.share({ title: cur.iss.toc[cur.idx].title, text: cite }).catch(() => {}); }
+    else { try { await navigator.clipboard.writeText(cite); toast('Paylaşım için kopyalandı'); } catch (err) {} }
+  }
+});
+
+/* Okuyucu alanı etkileşimleri (kaydırma, paragraf seçimi, yatay kaydırma) */
+const rb = $('#rbody');
+let swX = 0, swY = 0;
+rb.addEventListener('touchstart', e => {
+  userScrolled = true; AutoScroll.touchPause = true;
+  if (e.touches.length === 1) { swX = e.touches[0].clientX; swY = e.touches[0].clientY; }
+}, { passive: true });
+rb.addEventListener('touchend', e => {
+  AutoScroll.touchPause = false;
+  if (!cur || !swX || e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY;
+  swX = 0;
+  if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 2.4 && !window.getSelection().toString()) {
+    go(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+['wheel', 'mousedown', 'keydown'].forEach(ev => rb.addEventListener(ev, () => { userScrolled = true; }, { passive: true }));
+rb.addEventListener('scroll', () => {
+  updateBar();
+  if (selPara) hidePbar();
+  clearTimeout(saveT); saveT = setTimeout(saveProgress, 400);
+}, { passive: true });
+rb.addEventListener('click', e => {
+  if (e.target.closest('[data-act=next]')) return go(1);
+  if (e.target.closest('a,button,.inote')) return;
+  if (window.getSelection().toString().trim()) return;
+  const p = e.target.closest('[data-pi]');
+  if (p) {
+    if (selPara && selPara.el === p) hidePbar();
+    else selectPara(p);
+  } else hidePbar();
+});
+
+window.addEventListener('popstate', () => { if (!$('#sheet').hidden) { closeSheet(); if (cur) history.pushState({ reader: 1 }, ''); return; } if (cur) closeReader(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveProgress();
+  else { updateWakeLock(); if (Date.now() - lastCheck > 3 * 3600e3) checkUpdates(); }
+});
+window.addEventListener('pagehide', () => { saveProgress(); TTS.stop(false); });
+window.addEventListener('online', () => checkUpdates());
+document.addEventListener('keydown', e => {
+  if (!cur || !$('#sheet').hidden || document.activeElement.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === ' ') { e.preventDefault(); TTS.toggle(); }
+});
+
+/* Alt sayfa (sheet) olayları */
+$('#sheet').addEventListener('click', async e => {
+  if (e.target.id === 'sheet') return closeSheet();
+  const t = e.target.closest('[data-act],[data-go],[data-theme-set],[data-font-set],[data-align-set],[data-pad-set],[data-bool],[data-sleep],[data-sw],[data-jump-bm]');
+  if (!t) return;
+  if (t.dataset.go !== undefined) { closeSheet(); saveProgress(); return showArticle(+t.dataset.go); }
+  if (t.dataset.jumpBm) {
+    const [no, idx, pi] = t.dataset.jumpBm.split(':').map(Number);
+    closeSheet(); return openIssue(no, { idx, pi });
+  }
+  if (t.dataset.sw) {
+    t.parentNode.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === t));
+    const sb = $('#sheetIn [data-act=savenote]'); if (sb) sb.dataset.col = t.dataset.sw;
+    return;
+  }
+  if (t.dataset.sleep !== undefined) {
+    const v = t.dataset.sleep === 'end' ? 'end' : +t.dataset.sleep;
+    TTS.setSleep(v); openTtsSettings();
+    toast(v === 0 ? 'Uyku zamanlayıcısı kapatıldı' : v === 'end' ? 'Yazı bitince duracak 🌙' : `${v} dakika sonra duracak 🌙`);
+    return;
+  }
+  if (t.dataset.bool) {
+    const [k, v] = t.dataset.bool.split(':');
+    settings[k] = v === '1'; saveSettings(); updateWakeLock();
+    t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t));
+    return;
+  }
+  const keepPos = () => { if (cur) { const a = getAnchor(); requestAnimationFrame(() => { userScrolled = false; restorePos(a); }); } };
+  if (t.dataset.themeSet) { settings.theme = t.dataset.themeSet; saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
+  if (t.dataset.fontSet) { settings.font = t.dataset.fontSet; keepPos(); saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
+  if (t.dataset.alignSet) { settings.align = t.dataset.alignSet; keepPos(); saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
+  if (t.dataset.padSet) { settings.pad = +t.dataset.padSet; keepPos(); saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
+
+  const act = t.dataset.act;
+  if (act === 'close') closeSheet();
+  else if (act === 'fs+' || act === 'fs-') { settings.fs = Math.max(13, Math.min(32, settings.fs + (act === 'fs+' ? 1 : -1))); keepPos(); saveSettings(); $('#fsv').textContent = settings.fs; }
+  else if (act === 'ttsopts') openTtsSettings();
+  else if (act === 'startas') { closeSheet(); AutoScroll.start(); }
+  else if (act === 'focus') { closeSheet(); setFocus(true); toast('Odak modu açıldı'); }
+  else if (act === 'curbm') openBookmarksSheet(true);
+  else if (act === 'savenote' && cur) {
+    const pi = +t.dataset.pi, col = t.dataset.col || 'y';
+    const note = ($('#noteTxt')?.value || '').trim();
+    const el = anchorEls($('#rbody'))[pi];
+    const id = t.dataset.id || `${cur.iss.no}:${cur.idx}:${pi}`;
+    await DB.put('bookmarks', { id, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: cur.iss.toc[cur.idx].title, excerpt: clean(el?.textContent || '').slice(0, 180), note, color: col, type: 'hl', at: Date.now() });
+    closeSheet(); await renderArticleAnnotations(); toast('Kaydedildi ✓');
+  }
+  else if (act === 'delbm') {
+    await DB.del('bookmarks', t.dataset.id);
+    if (cur) await renderArticleAnnotations();
+    toast('Kaldırıldı');
+    if ($('#sheetIn .bmlist')) openBookmarksSheet(false); else closeSheet();
+  }
+  else if (act === 'persist') { const ok = await navigator.storage.persist(); toast(ok ? 'Kalıcı depolama açıldı ✓' : 'Tarayıcı izin vermedi (uygulamayı ana ekrana ekleyin)'); openSettings(); }
+  else if (act === 'dlall') { if (confirm('Tüm sayılar indirilsin mi? (Wi-Fi önerilir, uzun sürebilir)')) downloadAll(); }
+  else if (act === 'clear') { if (confirm('İndirilen tüm sayılar silinsin mi? (Okuma konumları ve notlar korunur)')) { for (const i of issues.filter(x => x.downloaded)) await deleteIssue(i.no); toast('Silindi'); openSettings(); } }
+  else if (act === 'saveproxy') {
+    settings.proxy = $('#proxyIn').value.trim(); saveSettings(); localStorage.removeItem('hk_working');
+    toast('Test ediliyor…');
+    try { await fetchText(LIST_URL); toast('Bağlantı başarılı ✓'); openSettings(); checkUpdates(true); } catch (err) { toast('Bağlantı başarısız: ' + err.message); }
+  }
+  else if (act === 'del' && cur) { const no = cur.iss.no; if (confirm(`${no}. sayı cihazdan silinsin mi?`)) { history.back(); await deleteIssue(no); toast('Silindi'); } }
+  else if (act === 'redl' && cur) { const no = cur.iss.no; closeSheet(); toast('Yeniden indiriliyor…'); try { await DB.delArticlesOf(no); cur.iss = await downloadIssue(no); showArticle(Math.min(cur.idx, cur.iss.toc.length - 1)); toast('Güncellendi ✓'); } catch (err) { toast('Hata: ' + err.message); } }
+});
+$('#sheet').addEventListener('input', e => {
+  const k = e.target.dataset.set; if (!k) return;
+  if (k === 'lh') { settings.lh = +e.target.value; saveSettings(); }
+  else if (k === 'ttsRate') { settings.ttsRate = +e.target.value; saveSettings(); $('#trv').textContent = settings.ttsRate.toFixed(2) + 'x'; TTS.updateUI(); if (TTS.playing) TTS.speakCurrent(); }
+  else if (k === 'ttsPitch') { settings.ttsPitch = +e.target.value; saveSettings(); $('#tpv').textContent = settings.ttsPitch.toFixed(2); if (TTS.playing) TTS.speakCurrent(); }
+});
+$('#sheet').addEventListener('change', e => {
+  if (e.target.dataset.set === 'ttsVoice') { settings.ttsVoice = e.target.value; saveSettings(); if (TTS.playing) TTS.speakCurrent(); }
+});
+
+/* ---------------- Başlat ---------------- */
+(async function init() {
+  try { await DB.open(); } catch (e) { banner('Yerel veritabanı açılamadı: ' + e.message, 'err'); return; }
+  await refreshLibrary();
+  checkUpdates();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
