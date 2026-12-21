@@ -45,7 +45,7 @@ jobs:
 
       - name: Hakikat Dergisi sayılarını senkronize et
         run: |
-          python3 src/sync.py site/data --budget 900
+          python3 src/sync.py site/data --budget 1800
 
       - name: GitHub Pages (gh-pages) dalına yayınla
         run: |

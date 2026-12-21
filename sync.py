@@ -284,22 +284,30 @@ def main():
     print(f"İndirilecek yeni/eksik sayı: {len(todo)}")
 
     ok, fail = 0, 0
-    for it in todo:
+    def worker(it):
         if budget > 0 and (time.time() - t0) > budget:
-            print(f"Zaman bütçesi ({budget}s) doldu; kalan sayılar bir sonraki çalışmada tamamlanacak.")
-            break
-        try:
-            data = sync_issue(it)
-            if data.get("cover") and not it.get("cover"):
-                it["cover"] = data["cover"]
-            target = os.path.join(issues_dir, f"{it['no']}.json")
-            with open(target, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-            ok += 1
-            print(f"  ✓ {it['no']}. sayı ({len(data['articles'])} yazı)")
-        except Exception as e:
-            fail += 1
-            print(f"  ✗ {it['no']}. sayı hata: {e}", file=sys.stderr)
+            return None
+        data = sync_issue(it)
+        if data.get("cover") and not it.get("cover"):
+            it["cover"] = data["cover"]
+        target = os.path.join(issues_dir, f"{it['no']}.json")
+        with open(target, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        return (it["no"], len(data["articles"]))
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ipool:
+        futs = {ipool.submit(worker, it): it for it in todo}
+        for fut in concurrent.futures.as_completed(futs):
+            it = futs[fut]
+            try:
+                res = fut.result()
+                if res is None:
+                    continue
+                ok += 1
+                print(f"  ✓ {res[0]}. sayı ({res[1]} yazı)")
+            except Exception as e:
+                fail += 1
+                print(f"  ✗ {it['no']}. sayı hata: {e}", file=sys.stderr)
 
     # list.json'a hangi sayıların hazır olduğunu da ekle
     for it in items:

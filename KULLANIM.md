@@ -12,8 +12,9 @@
   - Canlı paragraf vurgulama ve otomatik kaydırma takibi, önceki/sonraki paragraf atlama (`⏮ / ⏭`).
   - Okuma hızı (`0.5x – 2.0x`), ses tonu, cihazdaki Türkçe sesler arasından seçim, **uyku zamanlayıcısı** (`10–60 dk` veya `Yazı bitince`) ve **yazı bitince sonraki yazıya otomatik geçiş**.
   - Sesli okuma sırasında ekran otomatik açık tutulur (Wake Lock).
-- **Gelişmiş Metin Okuma Özellikleri:**
-  - **Arşivde ve yazı içinde arama:** Ana ekranda **"Metin Ara"** ile indirilen tüm yazılarda bellek dostu arama; okuyucuda `🔍` ile yazı içi kelime arama ve eşleşmeler arası geçiş.
+- **Tüm sayıları tek tıkla indirme:** Ana ekrandaki **"⬇ Tümünü İndir"** çubuğuyla tüm sayıları 4 paralel kanaldan hızla telefonun IndexedDB belleğine indirebilir, istediğiniz zaman durdurup kaldığınız yerden devam edebilirsiniz.
+- **Gelişmiş Metin Okuma ve Paylaşma Özellikleri:**
+  - **Tüm arşivde şapkasız Türkçe arama & paylaşma:** Ana ekranda **"Metin Ara"** sekmesi indirilen tüm sayılardaki yazıları bellek yormadan tarar (`islam` yazınca `İslâm`, `teala` yazınca `Teâlâ` eşleşir). Bulunan her paragrafı tek tek veya kutucuklarla **toplu seçip** kaynak bilgisiyle **Telefon Paylaşımı / WhatsApp / Telegram / Kopyala** seçenekleriyle paylaşabilirsiniz. Okuyucuda `🔍` arama çubuğundaki `📤` tuşuyla da bulunan metin doğrudan paylaşılır.
   - **Yer imleri, renkli vurgulama ve not alma:** Herhangi bir paragrafa dokunup sarı/yeşil/mavi vurgulayabilir, kendi notunuzu yazabilir, yer imi ekleyebilir veya kaynak bilgisiyle kopyalayıp paylaşabilirsiniz. Tüm notlarınıza ana ekrandaki `🔖` tuşundan ulaşılır.
   - **Otomatik kaydırma (Teleprompter):** `Aa` veya `☰` menüsünden hızı ayarlanabilir eller serbest kaydırma.
   - **Okuma konforu:** Yazı boyutu (`A− / A+`), satır aralığı, metin hizalama (sola / iki yana yaslı), kenar boşluğu (dar / normal / geniş), 4 tema (**Açık / Sepya / Koyu / AMOLED Siyah**), **Odak Modu (Tam Ekran)**, tahmini kalan okuma süresi, okuma istatistikleri ve yatay parmak hareketiyle yazı değiştirme.
