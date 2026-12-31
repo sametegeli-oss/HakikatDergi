@@ -443,7 +443,36 @@ const REPO_URL = 'https://github.com/sametegeli-oss/HakikatDergi';
 const APK_URL = REPO_URL + '/releases/download/apk-latest/HakikatDergisi.apk';
 const AUDIO_ACTION_URL = REPO_URL + '/actions/workflows/audio.yml';
 const isAdmin = () => localStorage.getItem('hk_admin') === '1';
+const ghToken = () => (localStorage.getItem('hk_gh_token') || '').trim();
 let verTaps = 0, verTapTimer = 0;
+
+async function triggerMp3Workflow(issuesStr, voice = 'tr-TR-AhmetNeural') {
+  const cleanNos = String(issuesStr || '').split(',').map(x => x.trim()).filter(x => /^\d+$/.test(x)).join(',');
+  if (!cleanNos) return toast('Geçerli bir sayı numarası girin (ör. 398)');
+  const tok = ghToken();
+  if (!tok) {
+    try { await navigator.clipboard.writeText(cleanNos); } catch (e) {}
+    toast(`${cleanNos} panoya kopyalandı — GitHub sayfası açılıyor…`);
+    window.open(AUDIO_ACTION_URL, '_blank', 'noopener');
+    return;
+  }
+  toast(`⏳ ${cleanNos}. sayı için MP3 üretimi başlatılıyor…`);
+  try {
+    const r = await fetch('https://api.github.com/repos/sametegeli-oss/HakikatDergi/actions/workflows/audio.yml/dispatches', {
+      method: 'POST',
+      headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: 'main', inputs: { issues: cleanNos, voice } })
+    });
+    if (r.status === 204) {
+      banner(`🎧 ${cleanNos}. sayı MP3'e çevriliyor… (~2-3 dk sonra 🎧 MP3 listesinde görünecek)`, 'new', 12000, true, ['Kontrol Et', () => loadAudioCatalog(true)]);
+      toast(`${cleanNos}. sayı MP3 üretimi başladı ✓`);
+    } else {
+      const err = await r.text();
+      toast('Başlatılamadı (HTTP ' + r.status + '): Token yetkisini (Actions: Write) kontrol edin');
+      console.warn(err);
+    }
+  } catch (e) { toast('Bağlantı hatası: ' + e.message); }
+}
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1997,7 +2026,7 @@ function openToc() {
       <button class="btn sm gray" data-toc-q="${i}" title="Dinleme listesine ekle">＋</button>
     </li>`).join('')}</ul>
     <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
-      ${isAdmin() ? `<a class="btn sm gray" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 Sayıyı MP3 Yap</a>` : ''}
+      ${isAdmin() ? `<button class="btn sm" data-act="mkmp3cur">🎧 Bu Sayıyı MP3 Yap</button>` : ''}
       <button class="btn sm gray" data-act="redl">Yeniden indir</button>
       <button class="btn sm red" data-act="del">Cihazdan sil</button></div>`);
 }
@@ -2039,12 +2068,22 @@ async function openSettings() {
       <button class="btn" data-act="mp3list">📋 MP3 Listesini Gör & İndir</button>
       <button class="btn gray" data-act="ttsopts">🔊 Ses Ayarları</button>
     </div>
-    ${isAdmin() ? `<h3>🛠 Yönetici Paneli</h3>
-    <p class="note">Yalnızca sizin cihazınızda görünür. Yeni sayıları MP3'e çevirmek veya sürümleri yönetmek için:</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <a class="btn" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 Yeni Sayı MP3 Üret</a>
-      <a class="btn gray" target="_blank" rel="noopener" href="${REPO_URL}/releases">📦 Releases</a>
-      <button class="btn red sm" data-act="adminoff">🔒 Yönetici Modunu Kapat</button>
+    ${isAdmin() ? `<h3>🛠 Yönetici Paneli — İstediğin Sayıyı MP3 Yap</h3>
+    <p class="note">Sayı numarası yazıp doğrudan MP3 üretimini başlatın (ör. <code>398</code> veya <code>398,397</code>). GitHub Token kaydederseniz tek tıkla buradan başlatır; boşsa GitHub sayfasını açar.</p>
+    <div class="row" style="border:0;padding-top:4px">
+      <input type="text" id="admIssues" placeholder="Sayı no (ör. 398 veya 398,397)" style="flex:1 1 130px">
+      <select id="admVoice" style="flex:1 1 130px">
+        <option value="tr-TR-AhmetNeural">Ahmet (Erkek)</option>
+        <option value="tr-TR-EmelNeural">Emel (Kadın)</option>
+      </select>
+      <button class="btn" data-act="admmp3">🎧 MP3'e Çevir</button>
+    </div>
+    <div class="row">
+      <input type="password" id="admTok" placeholder="İsteğe bağlı GitHub Token (Actions: Write)" value="${esc(ghToken())}" style="flex:1 1 100%;padding:9px;border-radius:8px;border:1px solid #8885;background:var(--bg);color:var(--tx)">
+      <button class="btn sm gray" data-act="savetok">Token Kaydet</button>
+      <a class="btn sm gray" target="_blank" rel="noopener" href="${REPO_URL}/actions/workflows/audio.yml">GitHub Actions</a>
+      <a class="btn sm gray" target="_blank" rel="noopener" href="${REPO_URL}/releases">Releases</a>
+      <button class="btn red sm" data-act="adminoff">🔒 Kapat</button>
     </div>` : ''}
     <div class="row"><label>Günlük okuma hedefi: <b id="dgv">${settings.dailyGoal} dk</b></label><div class="seg">${[10,15,30,45].map(g => `<button data-goal="${g}" class="${settings.dailyGoal===g?'on':''}">${g}</button>`).join('')}</div></div>
     ${fontPanel()}
@@ -2320,6 +2359,9 @@ $('#sheet').addEventListener('click', async e => {
     } else { verTapTimer = setTimeout(() => { verTaps = 0; }, 3000); }
   }
   else if (act === 'adminoff') { localStorage.setItem('hk_admin', '0'); toast('🔒 Yönetici Modu kapatıldı'); renderLibrary(); openSettings(); }
+  else if (act === 'savetok') { localStorage.setItem('hk_gh_token', ($('#admTok')?.value || '').trim()); toast('Token cihazınıza kaydedildi ✓'); }
+  else if (act === 'admmp3') { triggerMp3Workflow($('#admIssues')?.value, $('#admVoice')?.value); }
+  else if (act === 'mkmp3cur' && cur) { closeSheet(); triggerMp3Workflow(cur.iss.no); }
   else if (act === 'copyapk') copyText(APK_URL);
   else if (act === 'mp3list') { await loadAudioCatalog(); openMp3ListSheet(); }
   else if (act === 'natshare') { if (navigator.share) navigator.share({ title: shareDraft.title, text: shareDraft.text }).catch(() => {}); closeSheet(); }
