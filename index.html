@@ -216,6 +216,19 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 #rprog i{display:block;height:100%;width:0;background:var(--g2)}
 .rwrap{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
 
+/* ===== ÂYETİN İZİNDE · YOLCULUK · HATIRLATMA · HALKA ===== */
+.ayet{color:var(--g2);border-bottom:1px dotted var(--g2);cursor:pointer}
+.tl-year{font-weight:700;color:var(--g2);margin:12px 0 4px}
+.tl-item{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--g2);background:var(--bg);border-radius:0 9px 9px 0;padding:9px 11px;margin-bottom:8px}
+.tl-item small,.tl-item b,.tl-item span{display:block}.tl-item small{color:var(--mut);font-size:11.5px}.tl-item b{font-size:14px;margin:2px 0 4px}.tl-item span{font-size:13px;line-height:1.5}
+.jr-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.jr-card p{font-family:Georgia,serif;font-size:16px;line-height:1.7;margin:0 0 8px}.jr-card small{display:block;color:var(--mut);margin-bottom:8px}
+.jr-q{display:block;font-weight:700;margin-bottom:6px}
+.rem{margin:8px 12px 4px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px}
+.rem small{color:var(--mut);font-size:11px;font-weight:700}.rem p{margin:6px 0;font-family:Georgia,serif;font-size:14px;line-height:1.5}.rem .rem-n{font-family:system-ui,sans-serif;color:var(--g2)}
+.cnote{font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;background:var(--ttsbg);border-left:3px solid var(--gold);padding:6px 10px;margin:4px 0 10px;border-radius:0 6px 6px 0;text-align:left}
+.cnote small{color:var(--g2);font-weight:700;margin-right:6px}
+
 /* ===== ALT SAYFA (SHEET) ===== */
 .sheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet .in{background:var(--card);color:var(--tx);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -265,6 +278,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
   <!-- SEKME 1: KÜTÜPHANE -->
   <div id="tab-lib">
     <div id="dailyQuote" hidden></div>
+    <div id="remind" hidden></div>
     <div id="goalBar" hidden></div>
     <button class="cont" id="cont" hidden></button>
     <div class="tools">
@@ -304,6 +318,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
       <button class="on" data-smode="series" style="flex:1">📖 Diziler</button>
       <button data-smode="surah" style="flex:1">📜 Sûre Fihristi</button>
       <button data-smode="topics" style="flex:1">🏷️ Konular</button>
+      <button data-smode="journey" style="flex:1">🧭 Yolculuk</button>
     </div>
     <div id="serOut"></div>
   </div>
@@ -313,6 +328,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
     <div class="seg" id="noteSeg" style="width:100%;margin-bottom:8px">
       <button class="on" data-nmode="bm" style="flex:1">🔖 Notlar & Vurgular</button>
       <button data-nmode="queue" style="flex:1">🎵 Dinleme Listem</button>
+      <button data-nmode="circle" style="flex:1">👥 Halka</button>
     </div>
     <div class="chips" id="bmFilter" style="padding-left:0;padding-right:0">
       <button class="chip on" data-bmf="all">Tümü</button>
@@ -320,6 +336,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
       <button class="chip" data-bmf="note">📝 Notlar</button>
       <button class="chip" data-bmf="bm">🔖 Yer İmleri</button>
     </div>
+    <button class="btn sm" id="yearBtn" style="margin-bottom:8px">📔 Yıl Defterim</button>
     <div id="notesOut"></div>
   </div>
 
@@ -427,6 +444,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 <!-- ===== SAYFALAR (sheet) & GİZLİ YEDEK YÜKLEYİCİ ===== -->
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="circleFile" accept=".json,application/json" hidden>
 <div id="toast" hidden></div>
 
 <script>
@@ -937,7 +955,7 @@ async function refreshLibrary() {
   progressMap = new Map((await DB.all('progress')).map(p => [p.no, p]));
   queue = (await DB.get('meta', 'queue')) || [];
   surahCache = null;
-  renderYearChips(); renderDlBar(); renderLibrary(); renderContinue(); renderGoalBar(); renderDailyQuote();
+  renderYearChips(); renderDlBar(); renderLibrary(); renderContinue(); renderGoalBar(); renderDailyQuote(); renderReminder();
   if (activeTab === 'series') renderSeriesTab();
   if (activeTab === 'notes') renderNotesTab();
   if (activeTab === 'search') renderSearchMeta();
@@ -1198,7 +1216,7 @@ async function buildSurahIndex() {
     req.onsuccess = () => {
       const c = req.result;
       if (!c) return res();
-      const a = c.value, plain = (a.html || '').replace(/<[^>]+>/g, ' ');
+      const a = c.value, plain = decodeEnt((a.html || '').replace(/<[^>]+>/g, ' '));
       let m; re.lastIndex = 0;
       const seenInArt = new Set();
       while ((m = re.exec(plain))) {
@@ -1223,6 +1241,7 @@ async function buildSurahIndex() {
 
 async function renderSeriesTab() {
   const out = $('#serOut');
+  if (serMode === 'journey') return renderJourneys();
   if (serMode === 'topics') {
     out.innerHTML = `<div class="topics">${TOPICS.map((t, i) => `
       <button class="tcard" data-topic="${i}"><span>${t.icon}</span><b>${esc(t.name)}</b><small>Arşivde keşfet →</small></button>`).join('')}</div>`;
@@ -1317,7 +1336,8 @@ async function playQueueAt(pos) {
 }
 
 async function renderNotesTab() {
-  $('#bmFilter').hidden = noteMode !== 'bm';
+  $('#bmFilter').hidden = $('#yearBtn').hidden = noteMode !== 'bm';
+  if (noteMode === 'circle') return renderCircle();
   if (noteMode === 'queue') {
     queue = (await DB.get('meta', 'queue')) || [];
     if (!queue.length) {
@@ -1565,7 +1585,7 @@ const WordSync = {
       while ((n = walker.nextNode())) {
         if (!n.nodeValue || !n.nodeValue.trim()) continue;
         const p = n.parentElement;
-        if (p && (p.closest('.inote,.mp3-card') || p.tagName === 'SCRIPT' || p.tagName === 'STYLE')) continue;
+        if (p && (p.closest('.inote,.cnote,.mp3-card') || p.tagName === 'SCRIPT' || p.tagName === 'STYLE')) continue;
         nodes.push(n);
       }
       for (const node of nodes) {
@@ -1919,7 +1939,9 @@ async function showArticle(idx, p, keepAudio = false) {
   const body = $('#rbody');
   body.innerHTML = a ? articleHtml(a, idx, mins) : '<article><p>Yazı bulunamadı.</p></article>';
   anchorEls(body).forEach((el, i) => { el.dataset.pi = i; });
+  markAyahs();
   await renderArticleAnnotations();
+  await renderCircleNotes();
   $('#rPrev').disabled = idx === 0; $('#rNext').disabled = idx === iss.toc.length - 1;
   userScrolled = false;
   if (p && p.idx === idx) restorePos(p); else { body.scrollTop = 0; saveProgress(); }
@@ -2001,7 +2023,7 @@ const TTS = {
     anchorEls(rb).forEach((el, i) => blocks.push({ el, pi: i }));
     for (const blk of blocks) {
       const items = [];
-      const walk = n => { for (const ch of [...n.childNodes]) { if (ch.nodeType === 3) { if (ch.nodeValue) items.push({ t: 'txt', node: ch }); } else if (ch.nodeType === 1) { if (ch.tagName === 'BR') items.push({ t: 'br' }); else if (!ch.classList.contains('inote') && ch.tagName !== 'SCRIPT' && ch.tagName !== 'STYLE') walk(ch); } } };
+      const walk = n => { for (const ch of [...n.childNodes]) { if (ch.nodeType === 3) { if (ch.nodeValue) items.push({ t: 'txt', node: ch }); } else if (ch.nodeType === 1) { if (ch.tagName === 'BR') items.push({ t: 'br' }); else if (!ch.classList.contains('inote') && !ch.classList.contains('cnote') && ch.tagName !== 'SCRIPT' && ch.tagName !== 'STYLE') walk(ch); } } };
       walk(blk.el);
       let curLine = { spans: [], text: '', pi: blk.pi };
       const flush = () => {
@@ -2339,7 +2361,7 @@ async function openNoteEditor(pi, text) {
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-act="savenote" data-pi="${pi}" data-col="${col}" data-id="${esc(existing?.id || '')}">Kaydet</button>${existing ? `<button class="btn red" data-act="delbm" data-id="${esc(existing.id)}">Kaldır</button>` : ''}</div>`);
 }
 async function exportBackup() {
-  const data = { app: 'hakikat-okuyucu', version: 4, exportedAt: new Date().toISOString(), settings, progress: await DB.all('progress'), bookmarks: await DB.all('bookmarks'), queue: (await DB.get('meta', 'queue')) || [], dailyLog: (await DB.get('meta', 'dailyLog')) || {}, readMins: (await DB.get('meta', 'readMins')) || 0, lastRead: await DB.get('meta', 'lastRead') };
+  const data = { app: 'hakikat-okuyucu', version: 4, exportedAt: new Date().toISOString(), settings, progress: await DB.all('progress'), bookmarks: await DB.all('bookmarks'), queue: (await DB.get('meta', 'queue')) || [], dailyLog: (await DB.get('meta', 'dailyLog')) || {}, readMins: (await DB.get('meta', 'readMins')) || 0, journeys: await getJourneys(), remind: (await DB.get('meta', 'remind')) || {}, circle: await getCircle(), lastRead: await DB.get('meta', 'lastRead') };
   triggerDownload(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `hakikat-yedek-${todayKey()}.json`);
   toast('Yedek dosyası indirildi ✓');
 }
@@ -2353,6 +2375,7 @@ async function importBackup(file) {
     if (data.dailyLog) await DB.put('meta', data.dailyLog, 'dailyLog');
     if (typeof data.readMins === 'number') await DB.put('meta', data.readMins, 'readMins');
     if (data.lastRead) await DB.put('meta', data.lastRead, 'lastRead');
+    for (const k of ['journeys', 'remind', 'circle']) if (data[k] && typeof data[k] === 'object') await DB.put('meta', data[k], k);
     await refreshLibrary(); toast('Yedek başarıyla yüklendi ✓');
   } catch (e) { toast('Yedek yüklenemedi: ' + e.message); }
 }
@@ -2368,6 +2391,7 @@ function openToc() {
       <button class="btn sm gray" data-act="ispdf">🖨️ PDF Kaydet</button>
       <button class="btn sm gray" data-act="startas">↕ Oto Kaydır</button>
       <button class="btn sm gray" data-act="focus">⤢ Tam Ekran</button>
+      <button class="btn sm gray" data-circle-add="1">👥 Halkaya ekle</button>
     </div>
     <ul class="toc">${cur.iss.toc.map((t, i) => `<li class="${i === cur.idx ? 'cur' : ''}">
       <span class="n" data-go="${i}">${i + 1}</span>
@@ -2642,7 +2666,7 @@ $('#pbar').addEventListener('click', async e => {
   if (act === 'tts') { hidePbar(); TTS.openBar(pi, true); return; }
   if (act === 'card') { hidePbar(); openCardStudio(cur.iss.no, t.title, text); return; }
   if (act === 'hl') { hidePbar(); openNoteEditor(pi, text); return; }
-  if (act === 'bm') { await DB.put('bookmarks', { id: `${cur.iss.no}:${cur.idx}:${pi}`, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: t.title, excerpt: text.slice(0, 220), note: '', color: '', type: 'bm', at: Date.now() }); hidePbar(); await renderArticleAnnotations(); toast('Yer imi eklendi 🔖'); return; }
+  if (act === 'bm') { const old = await DB.get('bookmarks', `${cur.iss.no}:${cur.idx}:${pi}`); if (old) { hidePbar(); return toast('Bu paragraf zaten defterinizde'); } await DB.put('bookmarks', { id: `${cur.iss.no}:${cur.idx}:${pi}`, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: t.title, excerpt: text.slice(0, 220), note: '', color: '', type: 'bm', at: Date.now() }); hidePbar(); await renderArticleAnnotations(); toast('Yer imi eklendi 🔖'); return; }
   const cite = formatCitation(cur.iss.no, t.title, t.id, text);
   if (act === 'copy') { hidePbar(); return copyText(cite); }
   if (act === 'share') { hidePbar(); return shareText(t.title, cite); }
@@ -2656,7 +2680,7 @@ rb.addEventListener('scroll', () => { updateBar(); if (selPara) hidePbar(); clea
 rb.addEventListener('click', e => {
   if (e.target.closest('[data-act=next]')) return go(1);
   if (e.target.closest('[data-act=playmp3]') && cur) return MP3.playTrack(cur.iss.no, cur.idx);
-  if (e.target.closest('a,button,.inote,.mp3-card')) return;
+  if (e.target.closest('a,button,.inote,.cnote,.mp3-card')) return;
   if (window.getSelection().toString().trim()) return;
   const seg = TTS.open && e.target.closest('span.tts-seg');
   if (seg && seg.dataset.si !== undefined) { TTS.jumpTo(+seg.dataset.si); return; }
@@ -2755,6 +2779,338 @@ $('#sheet').addEventListener('input', e => {
   else if (k === 'syncOffsetMs') { settings.syncOffsetMs = +e.target.value; saveSettings(); $('#sov').textContent = (settings.syncOffsetMs >= 0 ? '+' : '') + settings.syncOffsetMs + ' ms'; }
 });
 $('#sheet').addEventListener('change', e => { if (e.target.dataset.set === 'ttsVoice') { settings.ttsVoice = e.target.value; saveSettings(); if (TTS.playing) TTS.speakCurrent(); } });
+
+/* =========================================================
+   FARK YARATAN ÖZELLİKLER
+   Âyetin İzinde · 40 Günlük Yolculuk · Unutturmayan Defter · Yıl Defteri · Okuma Halkası
+   Tümü cihazda çalışır; veriler IndexedDB "meta" deposunda tutulur (şema değişmez).
+   ========================================================= */
+const DAY_MS = 864e5;
+const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const decodeEnt = s => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const htmlBlocks = h => (h || '').split(/(?:<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>)+/i).map(x => clean(decodeEnt(x.replace(/<[^>]+>/g, ' ')))).filter(x => x.length > 2);
+const sheetHead = t => `<h3><span>${t}</span><button class="ib" data-act="close">✕</button></h3>`;
+const allArticles = () => DB.all('articles');
+
+/* ---------- 1. Âyetin İzinde ---------- */
+const AYAH_RE = /\(\s*([A-ZÇĞİÖŞÜa-zçğıöşüÂÎÛâîû'’\- ]{2,22}?)\s*[:;,]\s*(\d+(?:\s*[-–,]\s*\d+)*)\s*\)/g;
+const surahOf = name => SURAH_LOOKUP.get(normTr(name).replace(/[^a-zçğıöşü]/g, ''));
+function ayahSet(str) {
+  const out = new Set();
+  for (const part of str.split(',')) {
+    const [a, b] = part.split(/[-–]/).map(x => parseInt(x, 10));
+    if (!a || a > 286) continue;
+    const end = b >= a && b <= 286 ? b : a;
+    for (let i = a; i <= end; i++) out.add(i);
+  }
+  return out;
+}
+function markAyahs() {
+  const root = $('#rbody .a-body'); if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = []; let n;
+  while ((n = walker.nextNode())) if (n.nodeValue.includes('(') && !n.parentElement.closest('a,.inote,.cnote')) nodes.push(n);
+  for (const node of nodes) {
+    const txt = node.nodeValue, frag = document.createDocumentFragment(); let last = 0, m, found = false;
+    AYAH_RE.lastIndex = 0;
+    while ((m = AYAH_RE.exec(txt))) {
+      const s = surahOf(m[1]); if (!s || !ayahSet(m[2]).size) continue;
+      frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      const sp = document.createElement('span'); sp.className = 'ayet'; sp.textContent = m[0];
+      sp.dataset.sure = s.num; sp.dataset.ay = m[2]; sp.setAttribute('role', 'button'); sp.tabIndex = 0;
+      frag.appendChild(sp); last = m.index + m[0].length; found = true;
+    }
+    if (found) { frag.appendChild(document.createTextNode(txt.slice(last))); node.parentNode.replaceChild(frag, node); }
+  }
+}
+let ayahIdx = null, ayahIdxKey = '', trail = null;
+async function buildAyahIndex() {
+  const key = issues.filter(i => i.downloaded).map(i => i.no + ':' + (i.downloadedAt || 0)).join(',');
+  if (ayahIdx && key === ayahIdxKey) return ayahIdx;
+  const map = new Map();
+  for (const a of await allArticles()) {
+    htmlBlocks(a.html).forEach(para => {
+      let m; const re = new RegExp(AYAH_RE);
+      re.lastIndex = 0;
+      while ((m = re.exec(para))) {
+        const s = surahOf(m[1]); if (!s) continue;
+        const ay = ayahSet(m[2]); if (!ay.size) continue;
+        if (!map.has(s.num)) map.set(s.num, []);
+        map.get(s.num).push({ no: a.no, id: a.id, title: a.title, para, ay, cite: m[0] });
+      }
+    });
+  }
+  ayahIdx = map; ayahIdxKey = key; return map;
+}
+async function openAyahTrail(sure, ayStr, whole = false) {
+  openSheet(sheetHead('🧭 Âyetin İzinde') + '<p class="empty">Arşiv taranıyor…</p>');
+  const idx = await buildAyahIndex(), want = ayahSet(ayStr), seen = new Set();
+  const refs = (idx.get(sure) || []).filter(r => whole || [...r.ay].some(x => want.has(x)))
+    .sort((a, b) => a.no - b.no)
+    .filter(r => { const k = r.id; if (seen.has(k)) return false; seen.add(k); return true; });
+  trail = { sure, ayStr, whole, refs, shown: 30 };
+  drawTrail();
+}
+function drawTrail() {
+  const { sure, ayStr, whole, refs, shown } = trail, name = SURAHS[sure - 1];
+  const nIss = new Set(refs.map(r => r.no)).size, dl = issues.filter(i => i.downloaded).length;
+  let lastYear = null;
+  const items = refs.slice(0, shown).map((r, i) => {
+    const iss = issues.find(x => x.no === r.no), year = iss ? yearOf(iss) : '';
+    const head = year !== lastYear ? `<div class="tl-year">${esc(year || 'Tarihsiz')}</div>` : ''; lastYear = year;
+    const at = r.para.indexOf(r.cite), from = Math.max(0, at - 220);
+    const snip = (from ? '…' : '') + r.para.slice(from, from + 340) + (r.para.length > from + 340 ? '…' : '');
+    return `${head}<button class="tl-item" data-tl="${i}"><small>${r.no}. Sayı${iss ? ' · ' + esc(dateOf(iss)) : ''}</small><b>${esc(r.title)}</b><span>${esc(snip)}</span></button>`;
+  }).join('');
+  openSheet(sheetHead(`🧭 ${esc(name)} ${whole ? 'Sûresi' : esc(ayStr)}`) + `
+    <p class="note">İndirilen ${dl} sayıda, ${nIss} sayıda <b>${refs.length}</b> yazı. Eskiden yeniye sıralı.</p>
+    <div class="seg" style="margin-bottom:8px"><button data-tlw="0" class="${whole ? '' : 'on'}">Bu âyet</button><button data-tlw="1" class="${whole ? 'on' : ''}">Tüm sûre</button></div>
+    <div class="tl">${items || '<p class="empty">Başka atıf bulunamadı.</p>'}</div>
+    ${refs.length > shown ? `<button class="btn gray" style="width:100%" data-tlmore="1">Daha fazla (${refs.length - shown})</button>` : ''}`);
+}
+
+/* ---------- 2. 40 Günlük Yolculuklar ---------- */
+const JOURNEYS = [
+  { id: 'sabir', icon: '⛰️', name: 'Sabır', stems: ['sabır', 'sabr'] },
+  { id: 'sukur', icon: '🌾', name: 'Şükür', stems: ['şükür', 'şükr'] },
+  { id: 'tevekkul', icon: '🕊️', name: 'Tevekkül', stems: ['tevekkül'] },
+  { id: 'edep', icon: '🌿', name: 'Edep', stems: ['edeb', 'edep'] },
+  { id: 'merhamet', icon: '💧', name: 'Merhamet', stems: ['merhamet', 'şefkat'] },
+  { id: 'aile', icon: '🏠', name: 'Aile', stems: ['aile', 'evlat', 'anne baba'] }
+];
+const REFLECT = [
+  'Bugün okuduğun hangi cümle sende kaldı?', 'Bu konuda bugün hayatında küçük bir adım ne olabilir?',
+  'Bunu kime anlatmak isterdin, neden?', 'Seni zorlayan ya da düşündüren bir yer oldu mu?',
+  'Bugün bunun tam tersini yaptığın bir an oldu mu?', 'Yarın neyi farklı yapmak istiyorsun?',
+  'Bu parça sana geçmişten hangi anı hatırlattı?', 'Okuduğunu tek cümleyle nasıl özetlersin?'
+];
+let openJourney = null;
+const getJourneys = async () => (await DB.get('meta', 'journeys')) || {};
+async function pickPassages(j) {
+  const res = j.stems.map(s => new RegExp('(^|[^a-zçğıöşü])' + normTr(s), 'g'));
+  const perIssue = new Map();
+  for (const a of await allArticles()) {
+    const inTitle = res.some(r => normTr(a.title).search(r) >= 0);
+    for (const p of htmlBlocks(a.html)) {
+      if (p.length < 200 || p.length > 900) continue;
+      const n = normTr(p), hits = res.reduce((t, r) => t + (n.match(r) || []).length, 0);
+      if (!hits) continue;
+      // Konu gerçekten işleniyor mu: tekrar, başlık, âyet ya da hadis
+      const cited = new RegExp(AYAH_RE.source).test(p) || /hadis-i şerif|âyet-i kerime/i.test(p);
+      const score = Math.min(hits, 4) * 2 + (cited ? 3 : 0) + (inTitle ? 4 : 0);
+      if (score < 4) continue;
+      const best = perIssue.get(a.no);
+      if (!best || score > best.score) perIssue.set(a.no, { no: a.no, id: a.id, title: a.title, text: p, score });
+    }
+  }
+  return [...perIssue.values()].sort((a, b) => b.score - a.score || b.no - a.no).slice(0, 40)
+    .sort((a, b) => a.no - b.no).map(({ score, ...x }) => x);
+}
+async function renderJourneys() {
+  const out = $('#serOut'), all = await getJourneys();
+  if (serMode !== 'journey') return;
+  const def = JOURNEYS.find(x => x.id === openJourney), st = def && all[def.id];
+  if (!st) {
+    openJourney = null;
+    out.innerHTML = `<p class="note">Her gün kısa bir parça ve tek bir tefekkür sorusu. Parçalar cihazınıza indirilen sayılardan seçilir.</p>
+      <div class="topics">${JOURNEYS.map(j => { const s = all[j.id]; return `<button class="tcard" data-jr="${j.id}"><span>${j.icon}</span><b>${j.name}</b><small>${s ? `${s.done.length} / ${s.items.length} gün` : '40 günlük yolculuk →'}</small></button>`; }).join('')}</div>`;
+    return;
+  }
+  const today = localDay(), doneToday = st.done.includes(today), total = st.items.length;
+  const day = doneToday ? st.done.length - 1 : Math.min(st.done.length, total - 1), it = st.items[day];
+  const finished = st.done.length >= total;
+  out.innerHTML = `<div class="shead" style="margin-bottom:10px"><button class="btn sm gray" data-jr-back="1">← Yolculuklar</button><b style="flex:1">${def.icon} ${def.name}</b><span>Gün ${day + 1} / ${total}</span></div>
+    <div class="pb" style="margin-bottom:12px"><i style="width:${Math.round(st.done.length / total * 100)}%"></i></div>
+    <div class="jr-card"><p>${esc(it.text)}</p><small>${it.no}. Sayı · ${esc(it.title)}</small>
+      <button class="btn sm gray" data-jr-open="${day}">📖 Yazının tamamı</button></div>
+    <label class="jr-q">${esc(REFLECT[day % REFLECT.length])}</label>
+    <textarea id="jrAns" rows="3" style="width:100%" placeholder="İsterseniz bir iki cümle yazın (yalnız cihazınızda kalır)">${esc(st.answers[day] || '')}</textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      ${doneToday || finished ? `<button class="btn" data-jr-save="${day}">Cevabı kaydet</button>` : `<button class="btn" data-jr-done="${day}">✓ Bugünü tamamla</button>`}
+      <button class="btn gray" data-jr-reset="1">Yolculuğu sıfırla</button></div>
+    <p class="note">${finished ? 'Yolculuk tamamlandı.' : doneToday ? 'Bugünkü durak tamam. Yenisi yarın açılır.' : ''}${total < 40 ? ` Bu konuda ${total} parça bulundu; daha çok sayı indirip yolculuğu sıfırlarsanız 40'a tamamlanır.` : ''}</p>`;
+}
+async function journeyClick(e) {
+  const t = e.target.closest('[data-jr],[data-jr-back],[data-jr-open],[data-jr-done],[data-jr-save],[data-jr-reset]');
+  if (!t) return;
+  const d = t.dataset, all = await getJourneys();
+  if (d.jr) {
+    if (!all[d.jr]) {
+      toast('Yolculuk hazırlanıyor…');
+      const items = await pickPassages(JOURNEYS.find(x => x.id === d.jr));
+      if (!items.length) return toast('Önce birkaç sayı indirin');
+      all[d.jr] = { start: localDay(), items, done: [], answers: {} };
+      await DB.put('meta', all, 'journeys');
+    }
+    openJourney = d.jr; return renderJourneys();
+  }
+  if (d.jrBack) { openJourney = null; return renderJourneys(); }
+  const st = all[openJourney]; if (!st) return;
+  if (d.jrOpen !== undefined) { const it = st.items[+d.jrOpen]; return openIssue(it.no, { artId: it.id }); }
+  if (d.jrReset) { if (!confirm('Bu yolculuk ve cevaplarınız silinsin mi?')) return; delete all[openJourney]; openJourney = null; await DB.put('meta', all, 'journeys'); return renderJourneys(); }
+  const day = +(d.jrDone ?? d.jrSave), ans = ($('#jrAns').value || '').trim();
+  if (ans) st.answers[day] = ans; else delete st.answers[day];
+  if (d.jrDone !== undefined && !st.done.includes(localDay())) st.done.push(localDay());
+  await DB.put('meta', all, 'journeys'); toast('Kaydedildi ✓'); renderJourneys();
+}
+
+/* ---------- 3. Unutturmayan Defter ---------- */
+const REMIND_DAYS = [21, 60, 180];
+let reminding = null;
+async function renderReminder() {
+  const el = $('#remind'), state = (await DB.get('meta', 'remind')) || {}, now = Date.now();
+  const due = (await DB.all('bookmarks')).filter(b => b.excerpt).map(b => {
+    const s = state[b.id] || { n: 0, last: b.at };
+    return { b, over: now - s.last - REMIND_DAYS[Math.min(s.n, 2)] * DAY_MS };
+  }).filter(x => x.over >= 0).sort((a, b) => b.over - a.over);
+  reminding = due.length ? due[0].b : null;
+  el.hidden = !reminding;
+  if (!reminding) return;
+  const b = reminding, days = Math.floor((now - b.at) / DAY_MS);
+  el.innerHTML = `<div class="rem"><small>🕰️ ${days} GÜN ÖNCE BUNU İŞARETLEMİŞTİN</small><p>${esc(b.excerpt)}</p>
+    ${b.note ? `<p class="rem-n">📝 ${esc(b.note)}</p>` : ''}<small>${b.no}. Sayı · ${esc(b.artTitle)}</small>
+    <div class="sact"><button class="pri" data-rem="seen">Hatırladım</button><button data-rem="open">📖 Aç</button><button data-rem="card">🎨 Kart</button></div></div>`;
+}
+async function reminderClick(e) {
+  const t = e.target.closest('[data-rem]'); if (!t || !reminding) return;
+  const b = reminding, state = (await DB.get('meta', 'remind')) || {};
+  state[b.id] = { n: (state[b.id]?.n || 0) + 1, last: Date.now() };
+  await DB.put('meta', state, 'remind');
+  await renderReminder();
+  if (t.dataset.rem === 'open') openIssue(b.no, { idx: b.idx, pi: b.pi });
+  else if (t.dataset.rem === 'card') openCardStudio(b.no, b.artTitle, b.excerpt);
+}
+
+/* ---------- 4. Yıl Defteri ---------- */
+function parasOf(html) {
+  const d = new DOMParser().parseFromString(`<div class="a-body">${html || ''}</div>`, 'text/html');
+  return [...anchorEls(d)].map(e => clean(e.textContent));
+}
+async function fullParagraph(b) {
+  const iss = await DB.get('issues', b.no), t = iss?.toc?.[b.idx], a = t && await DB.get('articles', t.id);
+  const p = a && parasOf(a.html)[b.pi];
+  return p && p.startsWith((b.excerpt || '').slice(0, 60)) ? p : (b.excerpt || '');
+}
+async function yearData(year) {
+  const marks = (await DB.all('bookmarks')).filter(b => new Date(b.at).getFullYear() === year).sort((a, b) => a.at - b.at);
+  const answers = [];
+  for (const [id, st] of Object.entries(await getJourneys())) {
+    const def = JOURNEYS.find(x => x.id === id); if (!def) continue;
+    Object.entries(st.answers || {}).forEach(([day, text]) => {
+      const date = st.done[+day] || st.start;
+      if (String(date).startsWith(String(year))) answers.push({ journey: def.name, day: +day + 1, text, q: REFLECT[+day % REFLECT.length] });
+    });
+  }
+  return { marks, answers };
+}
+async function openYearbook(year = new Date().getFullYear()) {
+  const { marks, answers } = await yearData(year), notes = marks.filter(b => b.note).length;
+  openSheet(sheetHead(`📔 ${year} Yıl Defterim`) + `
+    <div class="seg" style="margin-bottom:8px">${[year - 1, year, year + 1].filter(y => y <= new Date().getFullYear()).map(y => `<button data-yb-year="${y}" class="${y === year ? 'on' : ''}">${y}</button>`).join('')}</div>
+    <div class="stats"><div class="stat"><b>${marks.length}</b><small>İşaretlenen parça</small></div><div class="stat"><b>${notes}</b><small>Not</small></div><div class="stat"><b>${answers.length}</b><small>Tefekkür cevabı</small></div></div>
+    ${marks.length || answers.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-yb="pdf" data-y="${year}">🖨️ PDF kitapçık</button><button class="btn gray" data-yb="epub" data-y="${year}">📚 EPUB</button></div>` : '<p class="empty">Bu yıl için henüz kayıt yok. Okurken bir paragrafa dokunup vurgulayın ya da not alın.</p>'}`);
+}
+async function exportYearbook(year, mode) {
+  const { marks, answers } = await yearData(year), months = new Map();
+  for (const b of marks) {
+    const m = new Date(b.at).toLocaleDateString('tr-TR', { month: 'long' });
+    const block = `<blockquote><p>${esc(await fullParagraph(b))}</p></blockquote>${b.note ? `<p><b>Notum:</b> ${esc(b.note)}</p>` : ''}<p><small>${b.no}. Sayı · ${esc(b.artTitle)}</small></p>`;
+    months.set(m, (months.get(m) || '') + block);
+  }
+  const chs = [...months].map(([m, html]) => ({ title: `${m.charAt(0).toLocaleUpperCase('tr')}${m.slice(1)} ${year}`, meta: 'İşaretlediklerim', html }));
+  if (answers.length) chs.push({ title: 'Tefekkür Cevaplarım', meta: '40 günlük yolculuklar', html: answers.map(a => `<p><b>${esc(a.journey)} · ${a.day}. gün</b><br/><i>${esc(a.q)}</i></p><p>${esc(a.text)}</p>`).join('') });
+  const title = `${year} Yıl Defterim`;
+  if (mode === 'epub') { triggerDownload(buildEpubBlob(title, 'Hakikat Dergisi okuru', chs), `yil-defteri-${year}.epub`); toast('Yıl defteri indirildi 📔'); }
+  else openPrintPdf(title, 'Hakikat Dergisi’nden altını çizdiklerim', chs);
+}
+
+/* ---------- 5. Okuma Halkası (sunucusuz: not dosyası paylaşımı) ---------- */
+const getCircle = async () => (await DB.get('meta', 'circle')) || { me: '', articles: {} };
+const str = (v, n) => String(v ?? '').slice(0, n);
+async function renderCircle() {
+  const c = await getCircle(), list = Object.values(c.articles).sort((a, b) => b.at - a.at);
+  if (noteMode !== 'circle') return;
+  $('#notesOut').innerHTML = `
+    <p class="note">Aile veya arkadaşlarla aynı yazıyı okuyun. Herkes notlarını bir dosya olarak gönderir; içe aktarınca notlar paragrafların altında isimle görünür. Dosyada yalnız o yazıdaki vurgu ve notlarınız bulunur.</p>
+    <div class="row"><label>Halkadaki adınız</label><input type="text" id="hkName" maxlength="30" value="${esc(c.me)}" placeholder="ör. Ahmet"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" data-hk="import">⬇ Gelen not dosyasını ekle</button></div>
+    <div class="sergrid">${list.map(a => `<div class="sercard" style="padding:10px 12px">
+      <div class="si"><b>${esc(a.title)}</b><small>${a.no}. Sayı · ${Object.keys(a.members).length ? Object.keys(a.members).map(esc).join(', ') + ' not ekledi' : 'henüz gelen not yok'}</small></div>
+      <button class="btn sm gray" data-hk="open" data-k="${esc(a.key)}">📖 Aç</button><button class="btn sm" data-hk="share" data-k="${esc(a.key)}">📤 Notlarımı gönder</button></div>`).join('')
+      || '<p class="empty">Halkada yazı yok.<br><small>Bir yazıyı açın, ☰ menüsünden <b>👥 Halkaya ekle</b> deyin.</small></p>'}</div>`;
+}
+async function addToCircle() {
+  const t = cur.iss.toc[cur.idx], c = await getCircle(), key = `${cur.iss.no}:${cur.idx}`;
+  c.articles[key] = c.articles[key] || { key, no: cur.iss.no, idx: cur.idx, id: t.id, title: t.title, members: {}, at: Date.now() };
+  await DB.put('meta', c, 'circle'); toast('Halkaya eklendi 👥 (Notlarım → Halka)');
+}
+async function shareCircle(key) {
+  const c = await getCircle(), a = c.articles[key]; if (!a) return;
+  if (!c.me) return toast('Önce halkadaki adınızı yazın');
+  const notes = (await DB.byIndex('bookmarks', 'art', key)).map(b => ({ pi: b.pi, excerpt: b.excerpt, note: b.note || '', color: b.color || '' }));
+  if (!notes.length) return toast('Bu yazıda henüz vurgunuz veya notunuz yok');
+  const data = { app: 'hakikat-halka', version: 1, member: c.me, article: { no: a.no, idx: a.idx, id: a.id, title: a.title }, notes };
+  const name = `halka-${a.no}-${a.idx + 1}.json`, file = new File([JSON.stringify(data)], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: `Okuma halkası: ${a.title}` }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  triggerDownload(file, name); toast('Dosya indirildi; gruba gönderebilirsiniz');
+}
+async function importCircle(file) {
+  try {
+    if (file.size > 500000) throw new Error('dosya çok büyük');
+    const d = JSON.parse(await file.text()), a = d.article || {};
+    const member = clean(str(d.member, 30)), no = a.no, idx = a.idx;
+    if (d.app !== 'hakikat-halka' || !member || /^__|^constructor$|^prototype$/.test(member) || !Number.isInteger(no) || !Number.isInteger(idx) || idx < 0 || !Array.isArray(d.notes)) throw new Error('halka dosyası değil');
+    const c = await getCircle(), key = `${no}:${idx}`;
+    const art = c.articles[key] = c.articles[key] || { key, no, idx, id: str(a.id, 200), title: str(a.title, 200), members: {}, at: Date.now() };
+    art.members[member] = d.notes.slice(0, 200).map(n => ({ pi: Number.isInteger(n.pi) ? n.pi : -1, excerpt: str(n.excerpt, 300), note: str(n.note, 2000) }));
+    art.at = Date.now();
+    await DB.put('meta', c, 'circle'); toast(`${member} adlı üyenin notları eklendi 👥`); renderCircle();
+  } catch (e) { toast('Eklenemedi: ' + e.message); }
+}
+async function renderCircleNotes() {
+  const body = $('#rbody'); body.querySelectorAll('.cnote').forEach(n => n.remove());
+  if (!cur) return;
+  const art = (await getCircle()).articles[`${cur.iss.no}:${cur.idx}`]; if (!art) return;
+  const els = [...anchorEls(body)];
+  for (const [member, notes] of Object.entries(art.members)) for (const n of notes) {
+    const head = n.excerpt.slice(0, 60), same = e => e && head && clean(e.textContent).startsWith(head);
+    const el = same(els[n.pi]) ? els[n.pi] : els.find(same); if (!el) continue;
+    const box = document.createElement('div'); box.className = 'cnote';
+    box.innerHTML = `<small>👥 ${esc(member)}</small>${n.note ? esc(n.note) : '<i>bu paragrafın altını çizdi</i>'}`;
+    el.insertAdjacentElement('afterend', box);
+  }
+}
+
+/* ---------- Bağlantılar ---------- */
+$('#remind').addEventListener('click', reminderClick);
+$('#serOut').addEventListener('click', journeyClick);
+$('#yearBtn').addEventListener('click', () => openYearbook());
+$('#circleFile').addEventListener('change', e => { if (e.target.files[0]) importCircle(e.target.files[0]); e.target.value = ''; });
+$('#notesOut').addEventListener('change', async e => { if (e.target.id !== 'hkName') return; const c = await getCircle(); c.me = clean(e.target.value).slice(0, 30); await DB.put('meta', c, 'circle'); });
+$('#notesOut').addEventListener('click', async e => {
+  const t = e.target.closest('[data-hk]'); if (!t) return;
+  if (t.dataset.hk === 'import') return $('#circleFile').click();
+  if (t.dataset.hk === 'share') return shareCircle(t.dataset.k);
+  const a = (await getCircle()).articles[t.dataset.k]; if (a) openIssue(a.no, { idx: a.idx });
+});
+function ayahActivate(e) {
+  const a = e.target.closest('.ayet'); if (!a) return;
+  if (e.type === 'keydown' && e.key !== 'Enter') return;
+  e.stopPropagation(); e.preventDefault(); hidePbar(); openAyahTrail(+a.dataset.sure, a.dataset.ay);
+}
+$('#rbody').addEventListener('click', ayahActivate, true);
+$('#rbody').addEventListener('keydown', ayahActivate, true);
+$('#sheet').addEventListener('click', e => {
+  const t = e.target.closest('[data-tl],[data-tlw],[data-tlmore],[data-yb],[data-yb-year],[data-circle-add]'); if (!t) return;
+  const d = t.dataset;
+  if (d.tlw !== undefined) return openAyahTrail(trail.sure, trail.ayStr, d.tlw === '1');
+  if (d.tlmore) { const y = $('#sheetIn').scrollTop; trail.shown += 30; drawTrail(); $('#sheetIn').scrollTop = y; return; }
+  if (d.tl !== undefined) { const r = trail.refs[+d.tl]; closeSheet(); if (cur) saveProgress(); return openIssue(r.no, { artId: r.id, findTerm: r.cite }); }
+  if (d.ybYear) return openYearbook(+d.ybYear);
+  if (d.yb) return exportYearbook(+d.y, d.yb);
+  if (d.circleAdd && cur) { closeSheet(); addToCircle(); }
+});
 
 /* ---------------- Başlat ---------------- */
 (async function init() {
