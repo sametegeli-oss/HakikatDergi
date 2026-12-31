@@ -158,19 +158,20 @@ async def probe_edge(voice):
 
 
 async def synth_edge_parallel(text, out_path, voice, rate):
-    chunks = split_chunks(text, 2600)
-    sem = asyncio.Semaphore(4)
+    chunks = split_chunks(text, 3000)
+    sem = asyncio.Semaphore(2)
 
     async def do_ch(idx, ch):
         async with sem:
-            for att in range(3):
+            for att in range(4):
                 try:
-                    data, words, dur = await asyncio.wait_for(_edge_chunk(ch, voice, rate), timeout=25)
+                    data, words, dur = await asyncio.wait_for(_edge_chunk(ch, voice, rate), timeout=35)
+                    await asyncio.sleep(0.25)
                     return idx, data, words, dur
                 except Exception:
-                    if att == 2:
+                    if att == 3:
                         raise
-                    await asyncio.sleep(1.5 * (att + 1))
+                    await asyncio.sleep(2.0 * (att + 1))
 
     parts = await asyncio.gather(*(do_ch(i, c) for i, c in enumerate(chunks)))
     parts.sort(key=lambda x: x[0])
@@ -269,8 +270,7 @@ async def process_issue(no, data_dir, out_dir, voice, rate, repo, piper_model, u
                 try:
                     sz, words = await synth_edge_parallel(speech, fpath, voice, rate)
                 except Exception as e:
-                    print(f"    (edge-tts yarıda hata, Piper'a geçildi: {e})", flush=True)
-                    use_edge = False
+                    print(f"    (bu yazıda edge-tts hata, Piper yedeği kullanıldı: {e})", flush=True)
                     sz = await asyncio.to_thread(synth_piper_parallel, speech, fpath, piper_model, workers)
                     used_voice = "Türkçe Neural (DFKI)"
             else:
