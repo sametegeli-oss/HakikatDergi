@@ -25,6 +25,7 @@ def html_to_speech_text(title, issue_no, date_str, body_html):
     text = re.sub(r"(?:</(?:p|div|h[1-6]|li|blockquote)>|<br\s*/?>)+", "\n", body_html or "", flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
     text = htmllib.unescape(text).replace("\u00ad", "")
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\u200b-\u200f\ufeff]", "", text)
     text = re.sub(
         r"[-–—]\s*(kuddise\s+sırruh|sallallahu\s+aleyhi\s+ve\s+sellem|radiyallahu\s+anh[aü]?m?|aleyhissel[âa]m|celle\s+cel[âa]l[üu]h[üu]?)\s*[-–—]",
         r", \1, ", text, flags=re.I
@@ -133,17 +134,21 @@ def _piper_chunk_to_mp3(args):
     wav_p = os.path.join(tmp_dir, f"c_{idx:04d}.wav")
     mp3_p = os.path.join(tmp_dir, f"c_{idx:04d}.mp3")
     try:
-        subprocess.run(
+        r1 = subprocess.run(
             cmd + ["--model", model_path, "--output_file", wav_p],
             input=ch.encode("utf-8"),
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-            timeout=120, check=True
+            timeout=180
         )
-        subprocess.run(
+        if r1.returncode != 0:
+            raise RuntimeError("piper hata: " + r1.stderr.decode("utf-8", "replace")[:300])
+        r2 = subprocess.run(
             ["ffmpeg", "-y", "-i", wav_p, "-codec:a", "libmp3lame", "-b:a", "64k", "-ar", "22050", "-ac", "1", mp3_p],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            timeout=60, check=True
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=90
         )
+        if r2.returncode != 0:
+            raise RuntimeError("ffmpeg hata: " + r2.stderr.decode("utf-8", "replace")[:300])
         return idx, mp3_p
     finally:
         if os.path.exists(wav_p):

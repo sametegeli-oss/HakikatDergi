@@ -44,13 +44,19 @@ jobs:
         run: |
           git clone --branch gh-pages --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
 
-      - name: Ses kütüphanelerini ve Türkçe Neural modeli kur
+      - name: ffmpeg, ses kütüphaneleri ve Türkçe Neural modeli kur
         run: |
-          python3 -m pip install --quiet --upgrade edge-tts piper-tts gTTS
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          python3 -m pip install --quiet --upgrade edge-tts piper-tts
           mkdir -p /tmp/piper
           curl -fsSL -o /tmp/piper/tr.onnx "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx"
           curl -fsSL -o /tmp/piper/tr.onnx.json "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx.json"
-          echo "Merhaba" | piper --model /tmp/piper/tr.onnx --output_file /tmp/test.wav && ls -lh /tmp/test.wav && rm -f /tmp/test.wav
+          echo "Bismillahirrahmanirrahim." | piper --model /tmp/piper/tr.onnx --output_file /tmp/test.wav
+          ffmpeg -y -i /tmp/test.wav -codec:a libmp3lame -b:a 64k -ar 22050 -ac 1 /tmp/test.mp3
+          ls -lh /tmp/test.mp3 && rm -f /tmp/test.wav /tmp/test.mp3
 
       - name: MP3 dosyalarını üret
         id: gen
