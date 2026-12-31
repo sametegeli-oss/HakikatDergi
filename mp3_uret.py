@@ -109,21 +109,20 @@ def synth_piper(text, out_path, model_path):
     if not model_path or not os.path.isfile(model_path):
         raise RuntimeError("Piper modeli yok")
     piper_bin = shutil.which("piper")
-    if not piper_bin:
-        raise RuntimeError("piper komutu bulunamadı")
+    cmd = [piper_bin] if piper_bin else [sys.executable, "-m", "piper"]
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
         wav_p = tf.name
     try:
-        p = subprocess.run(
-            [piper_bin, "--model", model_path, "--output_file", wav_p],
+        subprocess.run(
+            cmd + ["--model", model_path, "--output_file", wav_p],
             input=text.encode("utf-8"),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            timeout=180, check=True
+            timeout=900, check=True
         )
         subprocess.run(
             ["ffmpeg", "-y", "-i", wav_p, "-codec:a", "libmp3lame", "-b:a", "64k", "-ac", "1", out_path],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            timeout=120, check=True
+            timeout=180, check=True
         )
         return os.path.getsize(out_path)
     finally:
@@ -155,7 +154,7 @@ async def synth_one(text, out_path, voice, rate, piper_model):
         try:
             sz = await asyncio.to_thread(synth_piper, text, out_path, piper_model)
             if sz > 500:
-                return sz, "Fahrettin Neural (Türkçe)"
+                return sz, "Türkçe Neural (DFKI)"
         except Exception as e:
             print(f"    (piper hata, gTTS yedeğine geçiliyor: {e})", flush=True)
     sz = await asyncio.to_thread(synth_gtts, text, out_path)
@@ -168,7 +167,7 @@ async def process_issue(no, data_dir, out_dir, voice, rate, repo, piper_model):
     os.makedirs(iss_out, exist_ok=True)
     date_str = ",".join((issue.get("title") or "").split(",")[1:]).strip()
     articles = issue.get("articles") or []
-    sem = asyncio.Semaphore(2)
+    sem = asyncio.Semaphore(1)
 
     async def run_art(idx, art):
         fname = f"hakikat-{no}-{idx + 1:02d}.mp3"
