@@ -258,6 +258,51 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 .stat b{display:block;font-size:18px;color:var(--g2)}
 .stat small{font-size:11px;color:var(--mut)}
 #qCanvas{width:100%;max-width:340px;display:block;margin:8px auto;border-radius:12px;box-shadow:0 4px 16px #0003}
+#hijriBar{margin:10px 12px 0;padding:10px 13px;background:var(--card);border-radius:12px;border-left:4px solid var(--gold);box-shadow:0 1px 4px #0001;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#hijriBar .hi{flex:1 1 170px;min-width:0}
+#hijriBar .hi b{display:block;font-size:13.5px;color:var(--g2)}
+#hijriBar .hi small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.mp3-sub{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;justify-content:center}
+.mp3-sub button{background:var(--bg);border:1px solid #8883;color:var(--tx);border-radius:14px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer}
+.mp3-sub button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.abm-list{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;justify-content:center}
+.abm-chip{background:#1d6b5a18;color:var(--g2);border:1px solid #1d6b5a33;border-radius:12px;padding:3px 8px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.abm-chip i{font-style:normal;opacity:.65;margin-left:2px}
+#carMode{position:fixed;inset:0;z-index:45;background:#0a0e0d;color:#f3f5f4;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));gap:12px}
+#carMode[hidden]{display:none}
+#carMode .cm-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#carMode .cm-top b{font-size:16px;color:#5fd6bc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#carMode .cm-exit{background:#222c2a;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}
+#carMode .cm-live{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#121917;border-radius:18px;padding:18px;border:1px solid #2a3c38;overflow:hidden}
+#carMode .cm-word{font-size:clamp(22px,6vw,34px);line-height:1.45;font-weight:600;color:#eef3f1}
+#carMode .cm-word mark{background:#ffd54f;color:#111;border-radius:6px;padding:2px 6px}
+#carMode .cm-time{font-size:18px;color:#8fb8ae;margin-top:12px;font-variant-numeric:tabular-nums}
+#carMode .cm-ctl{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:12px}
+#carMode .cm-btn{background:#182422;color:#fff;border:1px solid #2d423d;border-radius:18px;padding:22px 10px;font-size:22px;font-weight:700;cursor:pointer}
+#carMode .cm-btn.play{background:#1d6b5a;border-color:#36a893;font-size:32px}
+#carMode .cm-row2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#carMode .cm-sm{background:#151f1d;color:#cfe2dd;border:1px solid #273935;border-radius:14px;padding:14px 6px;font-size:13.5px;font-weight:600;cursor:pointer}
+#carMode .cm-sm.on{background:#1d6b5a;color:#fff}
+.sim-box{margin-top:20px;padding:14px;background:var(--card);border-radius:12px;border:1px solid #8882}
+.sim-box h4{margin:0 0 10px;font-size:14px;color:var(--g2)}
+.sim-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:0;border-radius:10px;padding:9px 11px;margin-bottom:6px;cursor:pointer;color:var(--tx)}
+.sim-item:last-child{margin-bottom:0}
+.sim-item b{display:block;font-size:13.5px;line-height:1.3}
+.sim-item small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+#rbody.book{overflow-x:hidden;overflow-y:hidden;padding:14px 0!important}
+#rbody.book article{height:100%;column-gap:32px;column-fill:auto;padding:0 18px;box-sizing:border-box;transition:transform .22s ease}
+#rbody.book .a-body p,#rbody.book .a-body h1,#rbody.book .a-body h2,#rbody.book .a-body h3{break-inside:avoid-column}
+.book-nav{position:absolute;inset:0;pointer-events:none;z-index:4;display:flex;justify-content:space-between}
+.book-nav button{pointer-events:auto;width:36px;height:100%;border:0;background:transparent;color:transparent;cursor:pointer}
+#readRuler{position:absolute;left:0;right:0;height:44px;top:40%;pointer-events:none;z-index:5;background:linear-gradient(180deg,transparent,rgba(255,213,79,.18) 20%,rgba(255,213,79,.18) 80%,transparent);border-top:1px solid rgba(212,178,106,.45);border-bottom:1px solid rgba(212,178,106,.45)}
+[data-theme=dark] #readRuler,[data-theme=amoled] #readRuler{background:linear-gradient(180deg,transparent,rgba(54,168,147,.2) 20%,rgba(54,168,147,.2) 80%,transparent);border-color:rgba(95,214,188,.35)}
+.gl-card{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;border-left:3px solid var(--g2)}
+.gl-card b{color:var(--g2);font-size:15px}
+.gl-card small{color:var(--mut);font-size:11.5px;margin-left:6px}
+.gl-card p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+#serSeg{overflow-x:auto;scrollbar-width:none}
+#serSeg::-webkit-scrollbar{display:none}
+#serSeg button{white-space:nowrap;font-size:12px;padding:7px 8px}
 #toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222e;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:50;max-width:90vw;text-align:center;transition:opacity .3s;pointer-events:none}
 </style>
 </head>
@@ -277,6 +322,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 
   <!-- SEKME 1: KÜTÜPHANE -->
   <div id="tab-lib">
+    <div id="hijriBar" hidden></div>
     <div id="dailyQuote" hidden></div>
     <div id="remind" hidden></div>
     <div id="goalBar" hidden></div>
@@ -307,6 +353,17 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
         <option value="basyazi">Sadece Başyazılar</option>
         <option value="dizi">Sadece Dizi Yazılar</option>
       </select>
+      <select id="sDur">
+        <option value="">Tüm süreler</option>
+        <option value="short">⚡ Kısa (≤5 dk)</option>
+        <option value="med">📖 Orta (5–15 dk)</option>
+        <option value="long">📚 Uzun (15+ dk)</option>
+      </select>
+    </div>
+    <div class="chips" id="sQuickDur" style="padding:0 0 6px">
+      <button class="chip" data-qdur="short">⚡ 5 Dakikam Var (≤5 dk)</button>
+      <button class="chip" data-qdur="med">📖 10 dk Okuma</button>
+      <button class="chip" data-qdur="long">📚 Derin Başyazılar</button>
     </div>
     <div class="chips" id="sHist" style="padding-left:0;padding-right:0"></div>
     <div id="sOut"></div>
@@ -318,6 +375,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
       <button class="on" data-smode="series" style="flex:1">📖 Diziler</button>
       <button data-smode="surah" style="flex:1">📜 Sûre Fihristi</button>
       <button data-smode="topics" style="flex:1">🏷️ Konular</button>
+      <button data-smode="hadith" style="flex:1">✨ Hadis & Lügat</button>
       <button data-smode="journey" style="flex:1">🧭 Yolculuk</button>
     </div>
     <div id="serOut"></div>
@@ -378,12 +436,14 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
   </div>
   <div class="rwrap">
     <div id="rprog"><i></i></div>
+    <div id="readRuler" hidden></div>
     <div id="rbody"></div>
   </div>
   <!-- Paragraf hızlı işlem çubuğu -->
   <div id="pbar" hidden>
     <button class="pri" data-pa="tts">🔊 Buradan oku</button>
-    <button data-pa="card">🎨 Kart</button>
+    <button data-pa="card">🎨 Kart / Video</button>
+    <button data-pa="lugat">📖 Lügat</button>
     <button data-pa="hl">🖍️ Vurgula / Not</button>
     <button data-pa="bm">🔖 Yer imi</button>
     <button data-pa="copy">📋 Kopyala</button>
@@ -418,6 +478,13 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
       <button id="mp3Rate" class="tts-pill" title="Hız">1.0x</button>
       <a id="mp3Dl" class="tts-pill" target="_blank" rel="noopener" download title="MP3 İndir">⬇ MP3</a>
     </div>
+    <div class="mp3-sub">
+      <button id="mp3Cache" title="İnternetsiz dinlemek için cihaza kaydet">💾 Çevrimdışı</button>
+      <button id="mp3Ab" title="A-B aralığını tekrar dinle">🔁 A-B</button>
+      <button id="mp3Bm" title="Bu saniyeyi sesli yer imi olarak kaydet">🔖 Ses İmi</button>
+      <button id="mp3Car" title="Araba / Yürüyüş büyük tuş modu">🚗 Araba Modu</button>
+    </div>
+    <div class="abm-list" id="mp3Bms" hidden></div>
   </div>
   <!-- Satır Satır Sesli Okuma (TTS) Oynatıcı -->
   <div id="ttsBar" hidden>
@@ -441,6 +508,29 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
   </div>
   <button id="exitFocus" hidden>⤢ Menüleri Göster</button>
 </section>
+
+<!-- ===== ARABA / YÜRÜYÜŞ MODU ===== -->
+<div id="carMode" hidden>
+  <div class="cm-top">
+    <b id="cmTitle">🎧 Hakikat Dergisi</b>
+    <button class="cm-exit" id="cmExit">✕ Çık</button>
+  </div>
+  <div class="cm-live">
+    <div class="cm-word" id="cmWord">Dinlemeye hazır…</div>
+    <div class="cm-time" id="cmTime">0:00 / 0:00</div>
+  </div>
+  <div class="cm-ctl">
+    <button class="cm-btn" id="cmBack">↺ 15sn</button>
+    <button class="cm-btn play" id="cmPlay">▶</button>
+    <button class="cm-btn" id="cmFwd">15sn ↻</button>
+  </div>
+  <div class="cm-row2">
+    <button class="cm-sm" id="cmPrev">⏮ Önceki</button>
+    <button class="cm-sm" id="cmNext">Sonraki ⏭</button>
+    <button class="cm-sm" id="cmAb">🔁 A-B</button>
+    <button class="cm-sm" id="cmBm">🔖 İşaretle</button>
+  </div>
+</div>
 
 <!-- ===== SAYFALAR (sheet) & GİZLİ YEDEK YÜKLEYİCİ ===== -->
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
@@ -529,7 +619,7 @@ let settings = Object.assign({
   fs: 19, lh: 1.7, pad: 18, align: 'left', theme: 'light', font: 'serif', proxy: '',
   dim: 0, view: 'grid', dailyGoal: 15,
   ttsRate: 1.0, ttsPitch: 1.0, ttsVoice: '', ttsAutoNext: true, ttsNatural: true, syncOffsetMs: 0,
-  wakeLock: false, asSpeed: 3
+  wakeLock: false, asSpeed: 3, bookMode: false, ruler: false, remOn: false, remTime: '21:00'
 }, JSON.parse(localStorage.getItem('hk_settings') || '{}'));
 if (!localStorage.getItem('hk_sync_v2')) {
   if (settings.syncOffsetMs === 80) settings.syncOffsetMs = 0;
@@ -590,8 +680,8 @@ const DB = {
   },
   searchArticles(term, opts = {}, maxHits = 300) {
     const terms = parseSearchTerms(term).map(normTr);
-    if (!terms.length) return Promise.resolve({ hits: [], totalMatches: 0, totalIssues: 0, scannedArticles: 0 });
-    const yearF = opts.year || '', catF = opts.cat || '', orMode = !!opts.orMode;
+    const yearF = opts.year || '', catF = opts.cat || '', durF = opts.dur || '', orMode = !!opts.orMode;
+    if (!terms.length && !durF) return Promise.resolve({ hits: [], totalMatches: 0, totalIssues: 0, scannedArticles: 0 });
     const yearMap = new Map(issues.map(i => [i.no, yearOf(i)]));
     return new Promise((res, rej) => {
       const hits = [], issueSet = new Set();
@@ -606,15 +696,27 @@ const DB = {
         const sub = a.subtitle || '';
         if (catF === 'basyazi' && !/ismail yavuz|başyazı/i.test(sub)) { c.continue(); return; }
         if (catF === 'dizi' && !/^dizi yazı/i.test(sub)) { c.continue(); return; }
+        const plainAll = clean((a.html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' '));
+        const wCount = plainAll ? plainAll.split(/\s+/).length : 0;
+        const mins = Math.max(1, Math.round(wCount / 180));
+        if (durF === 'short' && mins > 5) { c.continue(); return; }
+        if (durF === 'med' && (mins <= 5 || mins > 15)) { c.continue(); return; }
+        if (durF === 'long' && mins <= 15) { c.continue(); return; }
         scannedArticles++;
         const blocks = (a.html || '').split(/(?:<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>)+/i)
           .map(x => clean(x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' '))).filter(x => x.length > 2);
+        if (!terms.length) {
+          totalMatches++; issueSet.add(a.no);
+          const snippet = blocks.find(b => b.length > 40) || blocks[0] || '';
+          if (hits.length < maxHits) hits.push({ id: a.id, no: a.no, title: a.title, subtitle: sub, date: a.date || '', para: snippet.slice(0, 260), mins });
+          c.continue(); return;
+        }
         const matchFn = txt => orMode ? terms.some(w => txt.includes(w)) : terms.every(w => txt.includes(w));
         let artHits = 0;
         for (const para of blocks) {
           if (matchFn(normTr(para))) {
             totalMatches++; issueSet.add(a.no);
-            if (hits.length < maxHits && artHits < 5) { hits.push({ id: a.id, no: a.no, title: a.title, subtitle: sub, date: a.date || '', para }); artHits++; }
+            if (hits.length < maxHits && artHits < 5) { hits.push({ id: a.id, no: a.no, title: a.title, subtitle: sub, date: a.date || '', para, mins }); artHits++; }
           }
         }
         if (!artHits && matchFn(normTr(a.title + ' ' + sub))) {
@@ -1110,12 +1212,12 @@ function renderSearchEmpty() {
     ${dlCount < availCount ? `<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir (${availCount - dlCount})</button>` : ''}</p>`;
 }
 async function executeSearch(saveHist = true, orMode = false) {
-  const term = $('#sq').value.trim();
-  if (term.length < 2) { renderSearchEmpty(); return; }
+  const term = $('#sq').value.trim(), dur = $('#sDur')?.value || '';
+  if (term.length < 2 && !dur) { renderSearchEmpty(); return; }
   const dlCount = issues.filter(i => i.downloaded).length;
   $('#sOut').innerHTML = `<p class="empty">${dlCount} sayı taranıyor…</p>`;
-  if (saveHist) { searchHist = [term, ...searchHist.filter(x => x !== term)].slice(0, 8); localStorage.setItem('hk_shist', JSON.stringify(searchHist)); renderSearchMeta(); }
-  const r = await DB.searchArticles(term, { year: $('#sYear').value, cat: $('#sCat').value, orMode }, 300);
+  if (saveHist && term.length >= 2) { searchHist = [term, ...searchHist.filter(x => x !== term)].slice(0, 8); localStorage.setItem('hk_shist', JSON.stringify(searchHist)); renderSearchMeta(); }
+  const r = await DB.searchArticles(term, { year: $('#sYear').value, cat: $('#sCat').value, dur, orMode }, 300);
   if ($('#sq').value.trim() !== term) return;
   lastSearch = { term, hits: r.hits, totalMatches: r.totalMatches, totalIssues: r.totalIssues, shown: 30, selected: new Set() };
   drawSearchResults();
@@ -1141,7 +1243,7 @@ function drawSearchResults() {
         <div class="sh">
           <input type="checkbox" class="sck" data-sck="${i}" ${selected.has(i) ? 'checked' : ''} aria-label="Seç">
           <div class="st" data-sopen="${i}">
-            <small>${h.no}. Sayı${h.date ? ' · ' + esc(h.date) : ''}${h.subtitle ? ' · ' + esc(h.subtitle) : ''}</small>
+            <small>${h.no}. Sayı${h.date ? ' · ' + esc(h.date) : ''}${h.subtitle ? ' · ' + esc(h.subtitle) : ''}${h.mins ? ' · ~' + h.mins + ' dk' : ''}</small>
             <b>${highlightTerm(h.title, term)}</b>
           </div>
         </div>
@@ -1247,6 +1349,7 @@ async function buildSurahIndex() {
 async function renderSeriesTab() {
   const out = $('#serOut');
   if (serMode === 'journey') return renderJourneys();
+  if (serMode === 'hadith') return renderHadithGlossaryTab();
   if (serMode === 'topics') {
     out.innerHTML = `<div class="topics">${TOPICS.map((t, i) => `
       <button class="tcard" data-topic="${i}"><span>${t.icon}</span><b>${esc(t.name)}</b><small>Arşivde keşfet →</small></button>`).join('')}</div>`;
@@ -1529,7 +1632,8 @@ function openCardStudio(no, artTitle, text, dateStr = '') {
     <canvas id="qCanvas" width="1080" height="1080"></canvas>
     <div class="row"><label>Tema</label><div class="seg">${Object.entries(CARD_THEMES).map(([k, v]) => `<button data-cth="${k}" class="${cardState.theme === k ? 'on' : ''}">${v.name}</button>`).join('')}</div></div>
     <div class="row"><label>Boyut</label><div class="seg"><button data-crat="square" class="${cardState.ratio === 'square' ? 'on' : ''}">Kare (1:1)</button><button data-crat="story" class="${cardState.ratio === 'story' ? 'on' : ''}">Dikey (4:5)</button></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="sharecard">📤 Görseli Paylaş</button><button class="btn gray" data-act="dlcard">⬇ PNG İndir</button></div>`);
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="sharecard">📤 Görseli Paylaş</button><button class="btn gray" data-act="dlcard">⬇ PNG İndir</button><button class="btn" style="background:var(--gold);color:#111" data-act="vidcard" id="btnVidCard">🎬 Sesli Video</button></div>
+    <p class="note" id="vidStat" style="margin-top:6px;text-align:center" hidden></p>`);
   drawQuoteCard();
 }
 function drawQuoteCard() {
@@ -1741,6 +1845,7 @@ const WordSync = {
         rb.scrollTo({ top: Math.max(0, top - 130), behavior: 'smooth' });
       }
     }
+    if (MP3.carOpen) MP3.updateCarUI();
   },
   seekToWord(wi) {
     if (!this.active || wi < 0 || wi >= this.times.length) return;
@@ -1770,20 +1875,39 @@ const WordSync = {
 /* =========================================================
    STÜDYO MP3 PODCAST OYNATICI (Gerçek <audio>, ekran kapalıyken de çalar!)
    ========================================================= */
+const MP3_CACHE_NAME = 'hk-mp3-v1';
+const loadMp3Positions = () => { try { return JSON.parse(localStorage.getItem('hk_mp3_pos') || '{}'); } catch (e) { return {}; } };
+const saveMp3Position = (no, idx, t, d) => {
+  if (!no || !isFinite(t)) return;
+  const m = loadMp3Positions(), k = `${no}:${idx}`;
+  if (t < 3 || (d && t >= d - 8)) delete m[k];
+  else m[k] = { t: Math.round(t * 10) / 10, d: Math.round(d || 0), at: Date.now() };
+  try { localStorage.setItem('hk_mp3_pos', JSON.stringify(m)); } catch (e) {}
+};
+const loadAudioBms = () => { try { return JSON.parse(localStorage.getItem('hk_audio_bm') || '[]'); } catch (e) { return []; } };
+const saveAudioBms = arr => { try { localStorage.setItem('hk_audio_bm', JSON.stringify(arr.slice(0, 200))); } catch (e) {} };
+
 const mp3El = $('#mp3El');
 const MP3 = {
   open: false, playing: false, no: 0, idx: 0, track: null, queuePos: -1,
+  abA: null, abB: null, carOpen: false, _lastSave: 0, _pendingResume: 0,
   playTrack(no, idx, qPos = -1) {
     const tr = getAudioTrack(no, idx);
     if (!tr) return toast('Bu yazı için henüz MP3 yok; satır satır TTS kullanabilirsiniz.');
     TTS.stop(true);
     this.open = true; this.no = no; this.idx = idx; this.track = tr; this.queuePos = qPos;
+    this.abA = null; this.abB = null;
     $('#mp3Bar').hidden = false; $('#rTts').classList.add('on');
     $('#mp3Stat').innerHTML = `<b>🎧 Stüdyo MP3</b> · ${esc(tr.voice?.includes('Emel') ? 'Emel' : 'Ahmet')} · ${(tr.size / 1048576).toFixed(1)} MB`;
     $('#mp3Dl').href = tr.url;
+    const savedPos = loadMp3Positions()[`${no}:${idx}`];
+    this._pendingResume = savedPos && savedPos.t > 5 ? savedPos.t : 0;
     if (mp3El.src !== tr.url) { mp3El.src = tr.url; mp3El.playbackRate = settings.ttsRate; }
+    else if (this._pendingResume > 0 && mp3El.duration && this._pendingResume < mp3El.duration - 8) {
+      mp3El.currentTime = this._pendingResume; this._pendingResume = 0;
+    }
     mp3El.play().catch(e => toast('Ses başlatılamadı: ' + e.message));
-    this.updateUI(); this.updateMediaSession();
+    this.updateUI(); this.updateMediaSession(); this.refreshCacheBtn(); this.renderBms();
     WordSync.attachForMp3(tr);
   },
   toggle() { if (!this.open) return; if (mp3El.paused) mp3El.play().catch(() => {}); else mp3El.pause(); },
@@ -1793,11 +1917,102 @@ const MP3 = {
     settings.ttsRate = RATES[(i + 1) % RATES.length]; saveSettings();
     mp3El.playbackRate = settings.ttsRate; this.updateUI();
   },
+  toggleAb() {
+    if (!this.open || !mp3El.duration) return;
+    if (this.abA === null) {
+      this.abA = mp3El.currentTime; this.abB = null;
+      toast(`🔁 A noktası: ${fmtTime(this.abA)} — B için tekrar basın`);
+    } else if (this.abB === null) {
+      const b = mp3El.currentTime;
+      if (b <= this.abA + 1) { this.abA = null; toast('B noktası A’dan sonra olmalı (iptal edildi)'); }
+      else { this.abB = b; mp3El.currentTime = this.abA; toast(`🔁 A–B Tekrar: ${fmtTime(this.abA)} – ${fmtTime(this.abB)}`); }
+    } else {
+      this.abA = null; this.abB = null; toast('A–B tekrar kapatıldı');
+    }
+    this.updateUI();
+  },
+  addAudioBm() {
+    if (!this.open || !this.track) return;
+    const t = Math.max(0, mp3El.currentTime || 0);
+    const wordCtx = WordSync.active && WordSync.lastWi >= 0
+      ? WordSync.words.slice(Math.max(0, WordSync.lastWi - 2), WordSync.lastWi + 4).map(x => x.el.textContent).join(' ')
+      : '';
+    const list = loadAudioBms();
+    list.unshift({ id: `${this.no}:${this.idx}:${Math.round(t)}`, no: this.no, idx: this.idx, title: this.track.title, t: Math.round(t), ctx: wordCtx.slice(0, 60), at: Date.now() });
+    saveAudioBms(list);
+    this.renderBms();
+    toast(`🔖 Ses imi kaydedildi (${fmtTime(t)})`);
+  },
+  renderBms() {
+    const box = $('#mp3Bms'); if (!box) return;
+    if (!this.open) { box.hidden = true; return; }
+    const list = loadAudioBms().filter(x => x.no === this.no && x.idx === this.idx);
+    if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = list.slice(0, 8).map(b => `<span class="abm-chip" data-abm-go="${b.t}" title="${esc(b.ctx || fmtTime(b.t))}">🔖 ${fmtTime(b.t)}${b.ctx ? ' · ' + esc(b.ctx.slice(0, 18)) + '…' : ''}<i data-abm-del="${esc(b.id)}">✕</i></span>`).join('');
+  },
+  async refreshCacheBtn() {
+    const btn = $('#mp3Cache'); if (!btn || !this.track) return;
+    if (!('caches' in window)) { btn.hidden = true; return; }
+    try {
+      const c = await caches.open(MP3_CACHE_NAME);
+      const hit = await c.match(this.track.url, { ignoreSearch: true });
+      btn.classList.toggle('on', !!hit);
+      btn.textContent = hit ? '✓ Çevrimdışı' : '💾 Çevrimdışı';
+    } catch (e) {}
+  },
+  async toggleCache() {
+    if (!this.track || !('caches' in window)) return toast('Tarayıcı çevrimdışı ses önbelleğini desteklemiyor');
+    const btn = $('#mp3Cache'), url = this.track.url;
+    try {
+      const c = await caches.open(MP3_CACHE_NAME);
+      const hit = await c.match(url, { ignoreSearch: true });
+      if (hit) {
+        await c.delete(url, { ignoreSearch: true });
+        this.refreshCacheBtn();
+        return toast('Çevrimdışı MP3 kaldırıldı');
+      }
+      if (!navigator.onLine) return toast('İndirmek için internet bağlantısı gerekli');
+      if (btn) btn.textContent = '⏳ İndiriliyor…';
+      let resp = null;
+      try { resp = await fetch(url); if (!resp.ok) resp = null; } catch (e) {}
+      if (!resp) resp = await fetch(url, { mode: 'no-cors' });
+      await c.put(url, resp);
+      this.refreshCacheBtn();
+      toast('MP3 cihaza kaydedildi ✓ Artık internetsiz de dinleyebilirsiniz');
+    } catch (e) {
+      this.refreshCacheBtn();
+      toast('Kaydedilemedi: ' + e.message);
+    }
+  },
+  openCarMode(on = true) {
+    this.carOpen = on;
+    $('#carMode').hidden = !on;
+    if (on) { this.updateCarUI(); updateWakeLock(); }
+    else updateWakeLock();
+  },
+  updateCarUI() {
+    if (!this.carOpen) return;
+    $('#cmTitle').textContent = `🎧 ${this.no}. Sayı · ${this.track?.title || ''}`;
+    $('#cmPlay').textContent = this.playing ? '⏸' : '▶';
+    $('#cmTime').textContent = `${fmtTime(mp3El.currentTime)} / ${fmtTime(mp3El.duration)} · ${settings.ttsRate.toFixed(2).replace(/\.00$/, '.0')}x`;
+    const abBtn = $('#cmAb');
+    abBtn.classList.toggle('on', this.abA !== null);
+    abBtn.textContent = this.abB !== null ? `🔁 ${fmtTime(this.abA)}-${fmtTime(this.abB)}` : this.abA !== null ? `🔁 A:${fmtTime(this.abA)}` : '🔁 A-B';
+    if (WordSync.active && WordSync.lastWi >= 0) {
+      const wi = WordSync.lastWi, from = Math.max(0, wi - 5), to = Math.min(WordSync.words.length, wi + 7);
+      $('#cmWord').innerHTML = WordSync.words.slice(from, to).map((w, k) => (from + k === wi ? `<mark>${esc(w.el.textContent)}</mark>` : esc(w.el.textContent))).join(' ');
+    } else {
+      $('#cmWord').textContent = this.track?.title || 'Dinleniyor…';
+    }
+  },
   stop(hide = true) {
+    if (this.open && this.no) saveMp3Position(this.no, this.idx, mp3El.currentTime, mp3El.duration);
     mp3El.pause();
     if (hide) {
       WordSync.unwrap();
       this.open = false; this.playing = false; this.track = null; this.queuePos = -1;
+      this.abA = null; this.abB = null; this.openCarMode(false);
       $('#mp3Bar').hidden = true; $('#rTts').classList.remove('on');
       if ($('#reader').hidden && !TTS.open) cur = null;
     }
@@ -1810,6 +2025,12 @@ const MP3 = {
     $('#mp3Cur').textContent = fmtTime(mp3El.currentTime);
     $('#mp3Dur').textContent = fmtTime(mp3El.duration);
     if (mp3El.duration) $('#mp3Range').value = Math.round(mp3El.currentTime / mp3El.duration * 100);
+    const ab = $('#mp3Ab');
+    if (ab) {
+      ab.classList.toggle('on', this.abA !== null);
+      ab.textContent = this.abB !== null ? `🔁 ${fmtTime(this.abA)}–${fmtTime(this.abB)}` : this.abA !== null ? `🔁 A: ${fmtTime(this.abA)}` : '🔁 A-B';
+    }
+    this.updateCarUI();
     updateMiniPlayer();
   },
   updateMediaSession() {
@@ -1832,11 +2053,25 @@ const MP3 = {
 };
 ['play', 'pause', 'seeked', 'timeupdate', 'loadedmetadata'].forEach(ev => mp3El.addEventListener(ev, () => {
   if (!MP3.open) return;
+  if (ev === 'loadedmetadata' && MP3._pendingResume > 0 && mp3El.duration && MP3._pendingResume < mp3El.duration - 8) {
+    const t = MP3._pendingResume; MP3._pendingResume = 0;
+    mp3El.currentTime = t;
+    toast(`Kaldığınız saniyeden (${fmtTime(t)}) devam ediliyor`);
+  }
+  if (ev === 'timeupdate') {
+    if (MP3.abA !== null && MP3.abB !== null && mp3El.currentTime >= MP3.abB) {
+      mp3El.currentTime = MP3.abA; WordSync.syncClock();
+    }
+    const now = Date.now();
+    if (now - MP3._lastSave > 3000) { MP3._lastSave = now; saveMp3Position(MP3.no, MP3.idx, mp3El.currentTime, mp3El.duration); }
+  }
+  if (ev === 'pause' || ev === 'seeked') saveMp3Position(MP3.no, MP3.idx, mp3El.currentTime, mp3El.duration);
   if (ev === 'play' || ev === 'seeked' || ev === 'timeupdate') WordSync.syncClock();
   if (ev === 'loadedmetadata' && WordSync.active && !WordSync.exact && mp3El.duration) WordSync.estimateTimes(mp3El.duration * 1000);
   MP3.updateUI();
 }));
 mp3El.addEventListener('ended', async () => {
+  saveMp3Position(MP3.no, MP3.idx, 0, mp3El.duration);
   MP3.updateUI();
   if (MP3.queuePos >= 0) return playQueueAt(MP3.queuePos + 1);
   if (settings.ttsAutoNext && cur && cur.idx + 1 < cur.iss.toc.length) {
@@ -1936,6 +2171,7 @@ function articleHtml(a, idx, mins) {
       <button class="btn sm" data-act="playmp3">▶ Dinle</button>
       <a class="btn sm gray" href="${esc(tr.url)}" target="_blank" rel="noopener" download>⬇ MP3</a></div>` : ''}
     <div class="a-body">${a.html || '<p><i>İçerik yok.</i></p>'}</div>
+    <div id="simBox"></div>
     <div class="a-end">${nx ? `<button class="nextbtn" data-act="next">Sonraki yazı →<br><b>${esc(nx.title)}</b></button>` : `<p class="fin">— ${cur.iss.no}. sayının sonu —</p>`}</div>
   </article>`;
 }
@@ -1955,6 +2191,9 @@ async function showArticle(idx, p, keepAudio = false) {
   markAyahs();
   await renderArticleAnnotations();
   await renderCircleNotes();
+  renderSimilarArticles(a);
+  BookMode.apply();
+  ReadRuler.apply();
   $('#rPrev').disabled = idx === 0; $('#rNext').disabled = idx === iss.toc.length - 1;
   userScrolled = false;
   if (p && p.idx === idx) restorePos(p); else { body.scrollTop = 0; saveProgress(); }
@@ -2427,6 +2666,8 @@ function fontPanel() {
     <div class="row"><label>Yazı tipi</label><div class="seg">${[['serif','Tırnaklı'],['sans','Düz']].map(([k, v]) => `<button data-font-set="${k}" class="${settings.font === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
     <div class="row"><label>Metin hizalama</label><div class="seg">${[['left','Sola'],['justify','İki yana']].map(([k, v]) => `<button data-align-set="${k}" class="${settings.align === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
     <div class="row"><label>Kenar boşluğu</label><div class="seg">${[[12,'Dar'],[18,'Normal'],[28,'Geniş']].map(([k, v]) => `<button data-pad-set="${k}" class="${settings.pad === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+    <div class="row"><label>Okuma Modu</label><div class="seg"><button data-bool="bookMode:0" class="${!settings.bookMode ? 'on' : ''}">Kaydır</button><button data-bool="bookMode:1" class="${settings.bookMode ? 'on' : ''}">📖 Kitap (Sayfa)</button></div></div>
+    <div class="row"><label>Satır Takip Cetveli</label><div class="seg"><button data-bool="ruler:0" class="${!settings.ruler ? 'on' : ''}">Kapalı</button><button data-bool="ruler:1" class="${settings.ruler ? 'on' : ''}">📏 Açık</button></div></div>
     <div class="row"><label>Okurken ekranı açık tut</label><div class="seg"><button data-bool="wakeLock:1" class="${settings.wakeLock ? 'on' : ''}">Açık</button><button data-bool="wakeLock:0" class="${!settings.wakeLock ? 'on' : ''}">Kapalı</button></div></div>`;
 }
 function openFont() {
@@ -2475,6 +2716,7 @@ async function openSettings() {
       <button class="btn red sm" data-act="adminoff">🔒 Kapat</button>
     </div>` : ''}
     <div class="row"><label>Günlük okuma hedefi: <b id="dgv">${settings.dailyGoal} dk</b></label><div class="seg">${[10,15,30,45].map(g => `<button data-goal="${g}" class="${settings.dailyGoal===g?'on':''}">${g}</button>`).join('')}</div></div>
+    <div class="row"><label>⏰ Günlük Okuma Hatırlatıcısı</label><div class="seg"><button data-rem="0" class="${!settings.remOn ? 'on' : ''}">Kapalı</button><button data-rem="1" class="${settings.remOn ? 'on' : ''}">Açık</button></div><input type="time" id="remTimeIn" value="${esc(settings.remTime || '21:00')}" style="padding:5px 8px;border-radius:8px;border:1px solid #8885;background:var(--bg);color:var(--tx)"></div>
     ${fontPanel()}
     <h3>Yedekleme (Notlar, Liste & İlerleme)</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -2555,6 +2797,17 @@ $('#sq').addEventListener('keydown', e => { if (e.key === 'Enter') executeSearch
 $('#sGo').addEventListener('click', () => executeSearch(true));
 $('#sYear').addEventListener('change', () => executeSearch(false));
 $('#sCat').addEventListener('change', () => executeSearch(false));
+$('#sDur').addEventListener('change', () => {
+  document.querySelectorAll('#sQuickDur .chip').forEach(x => x.classList.toggle('on', x.dataset.qdur === $('#sDur').value));
+  executeSearch(false);
+});
+$('#sQuickDur').addEventListener('click', e => {
+  const c = e.target.closest('[data-qdur]'); if (!c) return;
+  const next = $('#sDur').value === c.dataset.qdur ? '' : c.dataset.qdur;
+  $('#sDur').value = next;
+  document.querySelectorAll('#sQuickDur .chip').forEach(x => x.classList.toggle('on', x.dataset.qdur === next));
+  executeSearch(false);
+});
 $('#sHist').addEventListener('click', e => {
   const c = e.target.closest('[data-shist]'); if (c) { $('#sq').value = c.dataset.shist; executeSearch(false); return; }
   if (e.target.closest('[data-shist-clr]')) { searchHist = []; localStorage.removeItem('hk_shist'); renderSearchMeta(); }
@@ -2650,6 +2903,24 @@ $('#mp3Range').addEventListener('input', e => { if (mp3El.duration) mp3El.curren
 $('#mp3Opts').addEventListener('click', () => openTtsSettings());
 $('#mp3ToTts').addEventListener('click', () => { MP3.stop(true); TTS.openBar(null, true); });
 $('#mp3Close').addEventListener('click', () => MP3.stop(true));
+$('#mp3Cache').addEventListener('click', () => MP3.toggleCache());
+$('#mp3Ab').addEventListener('click', () => MP3.toggleAb());
+$('#mp3Bm').addEventListener('click', () => MP3.addAudioBm());
+$('#mp3Car').addEventListener('click', () => MP3.openCarMode(true));
+$('#mp3Bms').addEventListener('click', e => {
+  const del = e.target.closest('[data-abm-del]');
+  if (del) { saveAudioBms(loadAudioBms().filter(x => x.id !== del.dataset.abmDel)); MP3.renderBms(); return toast('Ses imi silindi'); }
+  const go = e.target.closest('[data-abm-go]');
+  if (go && MP3.open) { mp3El.currentTime = +go.dataset.abmGo; WordSync.syncClock(); mp3El.play().catch(() => {}); }
+});
+$('#cmExit').addEventListener('click', () => MP3.openCarMode(false));
+$('#cmPlay').addEventListener('click', () => MP3.toggle());
+$('#cmBack').addEventListener('click', () => MP3.seekBy(-15));
+$('#cmFwd').addEventListener('click', () => MP3.seekBy(15));
+$('#cmAb').addEventListener('click', () => MP3.toggleAb());
+$('#cmBm').addEventListener('click', () => MP3.addAudioBm());
+$('#cmPrev').addEventListener('click', async () => { if (!cur || cur.idx <= 0) return; const p = cur.idx - 1; await showArticle(p, null, true); if (getAudioTrack(cur.iss.no, p)) MP3.playTrack(cur.iss.no, p); else toast('Önceki yazıda MP3 yok'); });
+$('#cmNext').addEventListener('click', async () => { if (!cur || cur.idx + 1 >= cur.iss.toc.length) return; const n = cur.idx + 1; await showArticle(n, null, true); if (getAudioTrack(cur.iss.no, n)) MP3.playTrack(cur.iss.no, n); else toast('Sonraki yazıda MP3 yok'); });
 
 $('#findIn').addEventListener('input', e => runFind(e.target.value));
 $('#findIn').addEventListener('keydown', e => { if (e.key === 'Enter') jumpFind(findIdx + (e.shiftKey ? -1 : 1)); if (e.key === 'Escape') closeFind(); });
@@ -2681,6 +2952,7 @@ $('#pbar').addEventListener('click', async e => {
   if (act === 'close') return hidePbar();
   if (act === 'tts') { hidePbar(); TTS.openBar(pi, true); return; }
   if (act === 'card') { hidePbar(); openCardStudio(cur.iss.no, t.title, text); return; }
+  if (act === 'lugat') { hidePbar(); openParaGlossary(text); return; }
   if (act === 'hl') { hidePbar(); openNoteEditor(pi, text); return; }
   if (act === 'bm') { const old = await DB.get('bookmarks', `${cur.iss.no}:${cur.idx}:${pi}`); if (old) { hidePbar(); return toast('Bu paragraf zaten defterinizde'); } await DB.put('bookmarks', { id: `${cur.iss.no}:${cur.idx}:${pi}`, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: t.title, excerpt: text.slice(0, 220), note: '', color: '', type: 'bm', at: Date.now() }); hidePbar(); await renderArticleAnnotations(); toast('Yer imi eklendi 🔖'); return; }
   const cite = formatCitation(cur.iss.no, t.title, t.id, text);
@@ -2732,7 +3004,7 @@ $('#sheet').addEventListener('click', async e => {
   if (t.dataset.cth) { cardState.theme = t.dataset.cth; t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); drawQuoteCard(); return; }
   if (t.dataset.crat) { cardState.ratio = t.dataset.crat; t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); drawQuoteCard(); return; }
   if (t.dataset.sleep !== undefined) { const v = t.dataset.sleep === 'end' ? 'end' : +t.dataset.sleep; TTS.setSleep(v); openTtsSettings(); toast(v === 0 ? 'Uyku zamanlayıcısı kapatıldı' : v === 'end' ? 'Yazı bitince duracak 🌙' : `${v} dk sonra duracak 🌙`); return; }
-  if (t.dataset.bool) { const [k, v] = t.dataset.bool.split(':'); settings[k] = v === '1'; saveSettings(); updateWakeLock(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
+  if (t.dataset.bool) { const [k, v] = t.dataset.bool.split(':'); settings[k] = v === '1'; saveSettings(); updateWakeLock(); if (k === 'bookMode') BookMode.apply(); if (k === 'ruler') ReadRuler.apply(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
   const keepPos = () => { if (cur && !$('#reader').hidden) { const a = getAnchor(); requestAnimationFrame(() => { userScrolled = false; restorePos(a); }); } };
   if (t.dataset.themeSet) { settings.theme = t.dataset.themeSet; saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
   if (t.dataset.fontSet) { settings.font = t.dataset.fontSet; keepPos(); saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
@@ -2759,6 +3031,7 @@ $('#sheet').addEventListener('click', async e => {
   else if (act === 'natshare') { if (navigator.share) navigator.share({ title: shareDraft.title, text: shareDraft.text }).catch(() => {}); closeSheet(); }
   else if (act === 'copyshare') { copyText(shareDraft.text); closeSheet(); }
   else if (act === 'dlcard') { triggerDownload(await canvasToBlob($('#qCanvas')), `hakikat-alinti-${Date.now().toString().slice(-6)}.png`); toast('Görsel kart indirildi ✓'); }
+  else if (act === 'vidcard') { VideoStudio.record(); }
   else if (act === 'sharecard') {
     const blob = await canvasToBlob($('#qCanvas')), file = new File([blob], 'hakikat-alinti.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Hakikat Dergisi', text: cardState.src }); closeSheet(); return; } catch (err) { if (err.name === 'AbortError') return; } }
@@ -3128,9 +3401,648 @@ $('#sheet').addEventListener('click', e => {
   if (d.circleAdd && cur) { closeSheet(); addToCircle(); }
 });
 
+/* =========================================================
+   PRO v5 YENİ MODÜLLER
+   1. Osmanlıca & Tasavvuf Lügati (Dokun-Anla + Arşiv Bağlantısı)
+   2. Hicrî Takvim, Mübarek Günler Rehberi & Günlük Hatırlatıcı
+   3. Benzer Yazılar + Hadis-i Şerif & Kavram Fihristi
+   4. Kitap (Sağa-Sola Sayfa Çevirme) Modu & Satır Takip Cetveli
+   5. Sesli Alıntı Videosu (WhatsApp Durum / Reels — .webm)
+   ========================================================= */
+
+/* ---------- 1. Osmanlıca & Tasavvuf Lügati ---------- */
+const GLOSSARY = [
+  ['etbâ','Ar.','Tâbi olanlar, bir peygamberin veya mürşidin yolundan gidenler.'],
+  ['salât','Ar.','Namaz; Peygamber Efendimiz’e (s.a.v.) rahmet ve esenlik duası.'],
+  ['selâm','Ar.','Esenlik, barış, her türlü âfet ve kederden kurtuluş.'],
+  ['hamd','Ar.','Bütün övgü ve şükürlerin yalnızca Allah-u Teâlâ’ya mahsus olduğunu bilerek O’nu övmek.'],
+  ['senâ','Ar.','Övgü, yüceltme, Allah’ı güzel sıfatlarıyla anma.'],
+  ['müceddid','Ar.','Her yüz yılda bir gönderilen, dini bid’atlardan arındırıp sünneti ihya eden büyük âlim.'],
+  ['fenâfillah','Ar.','Kulun nefsanî arzu ve benliğinden sıyrılıp Allah’ın rızasında fâni olması.'],
+  ['bekâbillah','Ar.','Fenâ makamından sonra kulun Hakk’ın varlığı ve rızası ile baki olması.'],
+  ['ihlâs','Ar.','İbadet ve amelleri yalnız Allah rızası için, gösterişten uzak, halis niyetle yapmak.'],
+  ['tevhid','Ar.','Allah’ın birliğini, zatında, sıfatlarında ve fiillerinde eşsiz olduğunu ikrar ve tasdik etmek.'],
+  ['marifet','Ar.','Allah-u Teâlâ’yı kalben tanıma ve bilme mertebesi; irfan.'],
+  ['tecellî','Ar.','Görünme, açığa çıkma; Allah’ın isim ve sıfatlarının kalpte veya kâinatta zuhur etmesi.'],
+  ['vâkıa','Ar.','Manevî âlemde görülen hal, rüya veya kalbe doğan işaret; gerçekleşecek olan kıyamet.'],
+  ['mücahede','Ar.','Nefis ve şeytanla sürekli cihad etmek, Hakk’a itaat uğrunda gayret göstermek.'],
+  ['riyazet','Ar.','Nefsi terbiye etmek amacıyla yeme, içme, uyuma ve konuşmada ölçülü olup dünya lezzetlerini azaltmak.'],
+  ['mürşid','Ar.','Doğru yolu gösteren, Kur’ân ve Sünnet üzere irşad eden kâmil rehber.'],
+  ['mürid','Ar.','Hakk’ın rızasını dileyen, bir mürşid-i kâmile bağlanıp nefis terbiyesine giren talip.'],
+  ['sülûk','Ar.','Manevî olgunlaşma yolculuğu; seyr-ü sülûk.'],
+  ['hatem','Ar.','Mühür, son; Hatemü’l-Enbiyâ (son peygamber) veya Hatemü’l-Evliyâ.'],
+  ['velâyet','Ar.','Allah’a yakınlık ve dostluk makamı; velîlik.'],
+  ['nübüvvet','Ar.','Peygamberlik makamı ve risalet görevi.'],
+  ['keramet','Ar.','Allah’ın sevdiği velî kullarının elinde zuhur eden olağanüstü hâl ve ikram.'],
+  ['istidrac','Ar.','Kâfir veya fâsık kimselerde imtihan ve aldanma vesilesi olarak görülen olağanüstülük.'],
+  ['vera','Ar.','Haramlardan kaçındığı gibi şüpheli şeylerden de titizlikle uzak durmak.'],
+  ['zühd','Ar.','Kalbi dünya sevgisinden arındırmak, dünyayı elinde tutup gönlüne sokmamak.'],
+  ['takva','Ar.','Allah’tan korkup haramlardan sakınmak, emirlerini titizlikle yerine getirmek.'],
+  ['tevekkül','Ar.','Gerekli tüm sebeplere sarıldıktan sonra neticeyi Allah’a havale edip O’na güvenmek.'],
+  ['teslimiyet','Ar.','Allah’ın hüküm ve takdirine gönülden razı olup boyun eğmek.'],
+  ['rıza','Ar.','Allah’tan gelen her türlü takdir ve imtihana itirazsız hoşnutluk göstermek.'],
+  ['huşu','Ar.','İbadette ve Allah huzurunda kalbin tevazu, saygı ve derin sükûnet içinde olması.'],
+  ['murakabe','Ar.','Allah’ın her an kendisini gördüğü şuuruyla kalbi ve amelleri gözetmek.'],
+  ['muhasebe','Ar.','Nefsi hesaba çekmek; günün sonunda yapılan iyilik ve kusurları değerlendirmek.'],
+  ['rabıta','Ar.','Kalbi Allah’ın salih ve kâmil kullarıyla manen bağlayarak huzur ve edeb halini korumak.'],
+  ['feyz','Ar.','Manevî bereket, kalbe akan nur ve ilahî lütuf.'],
+  ['himmet','Ar.','Yüksek gayret; velî zatların manevî teveccüh ve duası.'],
+  ['bereket','Ar.','Allah’ın lütuf ve ikramıyla bir şeydeki hayrın, faydanın ve bolluğun artması.'],
+  ['şefaat','Ar.','Ahirette peygamberlerin ve izin verilen salih kulların müminler için bağışlanma dilemesi.'],
+  ['vesile','Ar.','Allah’a yaklaştıran sebep, amel veya salih vasıta.'],
+  ['hidayet','Ar.','Allah’ın kulunu doğru yola, İslâm’a ve hakikate iletmesi.'],
+  ['dalalet','Ar.','Doğru yoldan sapma, hakikatten uzaklaşma.'],
+  ['fitne','Ar.','İmtihan, karışıklık, müminleri dinden ve birlikten saptıran bozgunculuk.'],
+  ['bidat','Ar.','Dinde aslı olmadığı halde sonradan ibadet gibi uydurulan inanç veya uygulama.'],
+  ['sünnet','Ar.','Peygamber Efendimiz’in (s.a.v.) sözleri, fiilleri, takrirleri ve yaşayış yolu.'],
+  ['icma','Ar.','Bir asırdaki müctehid İslâm âlimlerinin dinî bir hüküm üzerinde görüş birliğine varması.'],
+  ['kıyas','Ar.','Hakkında açık nas bulunmayan bir meseleyi ortak illet sebebiyle Kur’ân/Sünnet hükmüne bağlamak.'],
+  ['fıkıh','Ar.','İbadet ve muamelâta dair şer’î hükümleri delilleriyle bilme ilmi.'],
+  ['akaid','Ar.','İslâm’ın temel inanç esasları, iman şartları.'],
+  ['tefsir','Ar.','Kur’ân-ı Kerîm ayetlerinin manalarını, iniş sebeplerini ve hükümlerini açıklama ilmi.'],
+  ['hadis','Ar.','Peygamber Efendimiz’in (s.a.v.) mübarek söz, fiil ve onaylarının nakli.'],
+  ['ashab','Ar.','Peygamber Efendimiz’i (s.a.v.) mümin olarak gören ve sohbetinde bulunan sahabeler.'],
+  ['tabiin','Ar.','Sahabe-i kiramı gören ve onlardan ilim alan ikinci İslâm nesli.'],
+  ['selef','Ar.','İslâm’ın ilk üç faziletli nesli olan sahabe, tabiin ve tebe-i tabiin büyükleri.'],
+  ['ehlisünnet','Ar.','Kur’ân, Sünnet ve Ashâb-ı Kiram’ın yoluna sımsıkı bağlı ana İslâm cemaati.'],
+  ['ehlibeyt','Ar.','Peygamber Efendimiz’in (s.a.v.) mübarek hane halkı ve soyu.'],
+  ['kuddise','Ar.','“Ruhu mukaddes kılınsın” anlamında büyük velîler için kullanılan dua cümlesi (kuddise sırruh).'],
+  ['celle','Ar.','“Şanı ve celâli yüce olsun” anlamında Allah için kullanılan tazim ifadesi (celle celâlühü).'],
+  ['zülcelal','Ar.','Sonsuz azamet, yücelik ve kudret sahibi olan Allah-u Teâlâ.'],
+  ['velkemal','Ar.','Her türlü noksandan münezzeh, mutlak kemal ve mükemmellik sahibi.'],
+  ['masiva','Ar.','Allah-u Teâlâ’dan başka her şey; yaratılmış bütün varlıklar.'],
+  ['kurb','Ar.','Allah’a manevî yakınlık.'],
+  ['vuslat','Ar.','Kavuşma; kulun manen Hakk’ın rızasına ve yakınlığına ermesi.'],
+  ['muhabbet','Ar.','Sevgi, gönülden bağlılık; Allah ve Resulü sevgisi.'],
+  ['havf','Ar.','Allah’ın azabından ve rızasını kaybetmekten duyulan saygılı korku.'],
+  ['reca','Ar.','Allah’ın engin rahmet ve mağfiretine beslenen ümit.'],
+  ['kabz','Ar.','Kalpte hissedilen manevî daralma ve sıkışma hali.'],
+  ['bast','Ar.','Kalpte hissedilen manevî genişlik, ferahlık ve sürur hali.'],
+  ['gayb','Ar.','Duyu organlarıyla algılanamayan, bilgisi ancak Allah katında ve vahiyle bilinen âlem.'],
+  ['berzah','Ar.','Ölümle kıyamet arasındaki kabir âlemi ve bekleme dönemi.'],
+  ['haşir','Ar.','Kıyamet günü bütün insanların diriltilip hesap meydanında toplanması.'],
+  ['mizan','Ar.','Ahirette amellerin tartılacağı ilahî adalet terazisi.'],
+  ['sırat','Ar.','Cehennem üzerine kurulan köprü; dosdoğru yol (Sırat-ı Müstakim).'],
+  ['şirk','Ar.','Allah’a zatında, sıfatlarında veya ibadette ortak koşmak; en büyük günah.'],
+  ['nifak','Ar.','İçten inanmadığı halde dıştan mümin görünmek; ikiyüzlülük.'],
+  ['riya','Ar.','İbadet ve hayırları Allah rızası yerine insanlara gösteriş için yapmak (gizli şirk).'],
+  ['ucub','Ar.','İbadet ve iyiliklerini kendinden bilip kendini beğenmek.'],
+  ['kibir','Ar.','Büyüklenmek, hakkı kabul etmemek ve insanları küçük görmek.'],
+  ['hased','Ar.','Başkasındaki nimetin yok olmasını istemek; kıskançlık.'],
+  ['gıybet','Ar.','Bir kimsenin arkasından hoşlanmayacağı kusurunu konuşmak.'],
+  ['tefekkür','Ar.','Allah’ın yaratışındaki hikmetleri, kâinatı ve ahireti derinlemesine düşünmek.'],
+  ['tedebbür','Ar.','Kur’ân ayetlerinin derin manasını ve işin sonunu düşünerek okumak.'],
+  ['istiğfar','Ar.','Günahlardan dolayı Allah’tan bağışlanma dilemek (“Estağfirullah”).'],
+  ['tevbe','Ar.','İşlenen günaha pişman olup bir daha dönmemek üzere Allah’a yönelmek.'],
+  ['inabe','Ar.','Her hâlde Allah’a dönmek, yönelmek ve sığınmak.'],
+  ['zikir','Ar.','Allah-u Teâlâ’yı kalp ve dil ile anmak, unutmamak.'],
+  ['vird','Ar.','Düzenli olarak her gün okunan zikir, dua ve Kur’ân bölümü.'],
+  ['şükür','Ar.','Verilen nimetin Allah’tan olduğunu bilip kalp, dil ve amel ile teşekkür etmek.'],
+  ['sabır','Ar.','İbadette sebat, günahlardan sakınma ve musibetlere Allah için dayanma gücü.'],
+  ['kanaat','Ar.','Helâlinden çalışıp Allah’ın verdiği rızka razı olmak, başkasının malına göz dikmemek.'],
+  ['infak','Ar.','Allah rızası için malından muhtaçlara ve hayır yollarına harcamak.'],
+  ['isar','Ar.','Kendi ihtiyacı olduğu halde din kardeşini kendisine tercih etmek.'],
+  ['hilm','Ar.','Yumuşak huyluluk, öfkeye hâkimiyet ve ağırbaşlılık.'],
+  ['haya','Ar.','Allah’tan ve insanlardan utanma duygusu, edep ve ar perdesi.'],
+  ['edeb','Ar.','Her şeyde haddini bilmek, Allah’a, Resulüne ve mahlûkata karşı güzel terbiye.'],
+  ['sıdk','Ar.','Sözde, niyette ve davranışta dosdoğru olmak; doğruluk.'],
+  ['iffet','Ar.','Haramlardan, nefsanî aşırılıklardan ve el açmaktan sakınan namusluluk.'],
+  ['hikmet','Ar.','Eşyanın hakikatini bilmek, söz ve işi yerli yerinde yapmak; Kur’ân ve Sünnet anlayışı.'],
+  ['firaset','Ar.','Müminin Allah’ın nuruyla bakıp hakikati sezme ve derin kavrayış gücü.'],
+  ['basiret','Ar.','Kalp gözü, hak ile batılı ayırt eden manevî görüş.'],
+  ['ilham','Ar.','Allah tarafından kalbe feyz yoluyla doğan güzel ve doğru mana.'],
+  ['keşif','Ar.','Perdelerin aralanıp manevî hakikatlerin kalbe açılması.'],
+  ['yakin','Ar.','Şüpheye yer bırakmayan kesin iman ve bilgi (İlm-el, Ayn-el, Hakk-al yakîn).'],
+  ['şeriat','Ar.','Allah’ın Kur’ân ve Sünnet ile bildirdiği dosdoğru dinî hükümler bütünü.'],
+  ['tarikat','Ar.','Şeriatı ihlasla yaşayıp kalbi arındıran manevî yol.'],
+  ['hakikat','Ar.','Şeriat ve tarikatın meyvesi olan ilahî gerçekleri kalben idrak hali.'],
+  ['ahirzaman','Ar.','Kıyamete yakın son dönem; fitnelerin arttığı ve imanı korumanın zorlaştığı çağ.'],
+  ['deccal','Ar.','Âhir zamanda çıkıp büyük fitne ve aldatmacalarla insanları saptırmaya çalışacak şer figürü.'],
+  ['mehdi','Ar.','Âhir zamanda İslâm’ı ihya edip adaletle hükmedeceği hadislerle müjdelenen zat.'],
+  ['muhkem','Ar.','Manası açık, kesin ve başka bir yoruma kapalı olan Kur’ân ayetleri.'],
+  ['müteşabih','Ar.','Gerçek mahiyetini ancak Allah’ın bildiği veya derin ilim gerektiren ayetler.'],
+  ['mütevatir','Ar.','Yalan üzere birleşmeleri aklen imkânsız kalabalık ravilerce nakledilen kesin hadis.'],
+  ['sahih','Ar.','Senedi kesintisiz, ravileri adil ve sağlam olan güvenilir hadis.'],
+  ['tenzih','Ar.','Allah-u Teâlâ’yı yaratılmışlara benzemekten ve her türlü noksandan uzak bilmek.'],
+  ['tevfik','Ar.','Allah’ın kuluna hayırlı ve rızasına uygun işleri başarma gücü ve muvaffakiyeti vermesi.'],
+  ['inayet','Ar.','Allah’ın kuluna özel yardımı, koruması ve lütfu.'],
+  ['lütuf','Ar.','Allah’ın ince ikramı, merhameti ve bağışı.'],
+  ['ihsan','Ar.','Allah’ı görüyormuş gibi ibadet etmek; iyiliği en güzel şekilde yapmak.'],
+  ['niyaz','Ar.','Gönülden yalvarış, dua ve niyazda bulunma.'],
+  ['münacat','Ar.','Kulun gizlice ve samimiyetle Rabbine yakarışı, duası.'],
+  ['kutub','Ar.','Devrinin en büyük velîsi, manevî merkez konumundaki Allah dostu.'],
+  ['gavs','Ar.','Darda kalanların duasına vesile olan büyük velî makamı.'],
+  ['ebdal','Ar.','Yeryüzünde rahmet ve berekete vesile kılınan seçkin Allah dostları.'],
+  ['nefis','Ar.','İnsandaki arzu, benlik ve imtihan merkezi (Emmare’den Kâmile’ye terbiye edilir).'],
+  ['kalb','Ar.','İmanın, marifetin ve Allah sevgisinin tecelli ettiği manevî merkez; gönül.'],
+  ['salavat','Ar.','Peygamber Efendimiz’e (s.a.v.) okunan salât-ü selâm duaları.'],
+  ['kaza','Ar.','Allah’ın ezelde takdir ettiği şeylerin vakti gelince yaratılıp gerçekleşmesi.'],
+  ['kader','Ar.','Allah’ın ezelî ilmiyle her şeyi ölçü ve hikmetle takdir etmesi.'],
+  ['istiane','Ar.','Yalnız Allah’tan yardım dilemek (“İyyâke nestaîn”).'],
+  ['tecelli','Ar.','Allah’ın isim ve sıfatlarının kalpte veya âlemde zuhur etmesi.'],
+  ['halvet','Ar.','Kalbi Hakk’a yöneltmek için bir süre dünya meşgalelerinden çekilip tefekküre dalmak.'],
+  ['sohbet','Ar.','Allah dostları ve müminlerle Allah’ı anmak, ilim ve edeb paylaşmak üzere bir arada bulunmak.'],
+  ['irşad','Ar.','İnsanlara doğru yolu göstermek, Kur’ân ve Sünnet’e davet edip manen aydınlatmak.'],
+  ['icazet','Ar.','İlim veya irşad alanında yetkinlik ve izin belgesi.'],
+  ['vahdet','Ar.','Birlik; İslâm ümmetinin birliği ve Hakk’ın birliğine şuhud.'],
+  ['ubudiyet','Ar.','Allah’a tam kulluk, acziyetini bilerek O’na ibadet ve itaat etme.'],
+  ['rububiyet','Ar.','Allah’ın bütün âlemleri yaratıp terbiye ve idare etmesi sıfatı.'],
+  ['ulûhiyet','Ar.','Allah’ın ibadete layık yegâne ilah olması.']
+];
+const GLOSSARY_MAP = GLOSSARY.map(([w, org, def]) => ({ w, org, def, k: normWord(w) }));
+function lookupGlossaryWord(raw) {
+  const nw = normWord(raw);
+  if (!nw || nw.length < 3) return null;
+  let hit = GLOSSARY_MAP.find(g => g.k === nw);
+  if (!hit) hit = GLOSSARY_MAP.find(g => g.k.length >= 4 && nw.startsWith(g.k) && nw.length <= g.k.length + 5);
+  if (!hit && nw.length >= 5) hit = GLOSSARY_MAP.find(g => g.k.startsWith(nw));
+  return hit || null;
+}
+function findGlossaryInText(text) {
+  const toks = (text || '').split(/\s+/), found = [], seen = new Set();
+  for (const tk of toks) {
+    const g = lookupGlossaryWord(tk);
+    if (g && !seen.has(g.k)) { seen.add(g.k); found.push(g); }
+  }
+  return found;
+}
+function openGlossaryWordSheet(item) {
+  openSheet(`<h3><span>📖 Lügat: ${esc(item.w)}</span><button class="ib" data-act="close">✕</button></h3>
+    <div class="gl-card"><b>${esc(item.w)}</b><small>(${esc(item.org)})</small><p>${esc(item.def)}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" data-gl-search="${esc(item.w)}">🔍 Bu kavramı 323 sayıda ara</button>
+      <button class="btn gray" data-gl-all="1">📚 Tüm Lügati Aç</button>
+    </div>`);
+}
+function openParaGlossary(text) {
+  const found = findGlossaryInText(text);
+  openSheet(`<h3><span>📖 Paragraftaki Kavramlar (${found.length})</span><button class="ib" data-act="close">✕</button></h3>
+    ${found.length ? found.map(g => `<div class="gl-card"><b>${esc(g.w)}</b><small>(${esc(g.org)})</small><p>${esc(g.def)}</p>
+      <button class="btn sm gray" style="margin-top:6px" data-gl-search="${esc(g.w)}">🔍 Arşivde ara</button></div>`).join('')
+      : '<p class="note">Bu paragrafta kayıtlı özel bir Osmanlıca/tasavvuf kavramı eşleşmedi. Aşağıdan tüm lügatte arama yapabilirsiniz:</p>'}
+    <div class="row" style="border:0"><input type="search" id="glSheetQ" placeholder="Lügat ara (ör. ihlâs, tecellî, müceddid)…" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid #8885;background:var(--bg);color:var(--tx)"></div>
+    <div id="glSheetRes"></div>`);
+}
+function renderGlossaryListHtml(q = '') {
+  const nq = normWord(q);
+  const list = nq ? GLOSSARY_MAP.filter(g => g.k.includes(nq) || normTr(g.def).includes(normTr(q))) : GLOSSARY_MAP;
+  return list.slice(0, 60).map(g => `<div class="gl-card"><b>${esc(g.w)}</b><small>(${esc(g.org)})</small><p>${esc(g.def)}</p>
+    <button class="btn sm gray" style="margin-top:6px" data-gl-search="${esc(g.w)}">🔍 Arşivde ara</button></div>`).join('')
+    || '<p class="empty">Eşleşen kavram bulunamadı.</p>';
+}
+// Okuyucuda herhangi bir kelimeye çift dokununca anında lügat kartı aç
+$('#rbody').addEventListener('dblclick', e => {
+  if (!cur) return;
+  let txt = (window.getSelection && window.getSelection().toString().trim()) || '';
+  if (!txt && e.target.classList?.contains('w-tok')) txt = e.target.textContent;
+  if (!txt) return;
+  const hit = lookupGlossaryWord(txt.split(/\s+/)[0]);
+  if (hit) { hidePbar(); openGlossaryWordSheet(hit); }
+});
+
+/* ---------- 2. Hicrî Takvim, Mübarek Günler & Günlük Hatırlatıcı ---------- */
+const HIJRI_MONTHS = ['Muharrem','Safer','Rebiülevvel','Rebiülahir','Cemaziyelevvel','Cemaziyelahir','Receb','Şaban','Ramazan','Şevval','Zilkade','Zilhicce'];
+const MUBAREK_GUIDE = [
+  { m: 1, d1: 1, d2: 12, name: 'Muharrem & Aşûre', q: 'muharrem aşure kerbelâ', desc: 'Hicrî yılbaşı ve Aşûre gününe dair Hakikat Dergisi yazıları' },
+  { m: 3, d1: 10, d2: 15, name: 'Mevlid Kandili', q: 'mevlid resulullah veladet', desc: 'Âlemlere rahmet Efendimiz’in (s.a.v.) dünyayı teşrifleri' },
+  { m: 7, d1: 1, d2: 10, name: 'Üç Aylar & Regaib Kandili', q: 'üç aylar receb regaib', desc: 'Rahmet ve mağfiret mevsimi Üç Aylar ve Regaib gecesi' },
+  { m: 7, d1: 25, d2: 29, name: 'Miraç Kandili', q: 'miraç isra namaz', desc: 'İsrâ ve Miraç mucizesi ve namazın hediye edilişi' },
+  { m: 7, d1: 1, d2: 30, name: 'Receb-i Şerif (Üç Aylar)', q: 'receb üç aylar istiğfar', desc: 'Receb-i Şerif ayı ve manevî hazırlık yazıları' },
+  { m: 8, d1: 13, d2: 16, name: 'Berat Kandili', q: 'berat şaban mağfiret', desc: 'Bağışlanma ve rahmet gecesi Berat Kandili yazıları' },
+  { m: 8, d1: 1, d2: 30, name: 'Şaban-ı Şerif', q: 'şaban salavat ramazan', desc: 'Şaban ayı ve Ramazan’a hazırlık sohbetleri' },
+  { m: 9, d1: 25, d2: 29, name: 'Kadir Gecesi', q: 'kadir gecesi kuran ramazan', desc: 'Bin aydan hayırlı Kadir Gecesi tefsir ve yazıları' },
+  { m: 9, d1: 1, d2: 30, name: 'Ramazan-ı Şerif', q: 'ramazan oruç teravih iftar', desc: 'On bir ayın sultanı Ramazan-ı Şerif ve oruç yazıları' },
+  { m: 10, d1: 1, d2: 4, name: 'Ramazan Bayramı', q: 'bayram şükür sıla-i rahim', desc: 'Bayram sevinci, şükür ve kardeşlik yazıları' },
+  { m: 12, d1: 1, d2: 14, name: 'Zilhicce, Arefe & Kurban', q: 'kurban hac arefe zilhicce', desc: 'Hac, Arefe günü ve Kurban ibadetinin hikmetleri' }
+];
+function getHijriParts(dt = new Date()) {
+  try {
+    const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+    const parts = fmt.formatToParts(dt);
+    const d = +parts.find(p => p.type === 'day')?.value || 1;
+    const m = +parts.find(p => p.type === 'month')?.value || 1;
+    const y = +parts.find(p => p.type === 'year')?.value || 1448;
+    return { d, m, y, mName: HIJRI_MONTHS[m - 1] || 'Hicrî' };
+  } catch (e) {
+    return { d: 1, m: 7, y: 1448, mName: 'Receb' };
+  }
+}
+function renderHijriBar() {
+  const el = $('#hijriBar'); if (!el) return;
+  const h = getHijriParts();
+  const special = MUBAREK_GUIDE.find(x => x.m === h.m && h.d >= x.d1 && h.d <= x.d2);
+  const label = special ? `${h.d} ${h.mName} ${h.y} · ✨ ${special.name}` : `${h.d} ${h.mName} ${h.y} (Hicrî)`;
+  const sub = special ? special.desc : 'Mübarek gün ve gecelere özel Hakikat Dergisi yazıları';
+  el.hidden = false;
+  el.innerHTML = `<div class="hi"><b>🌙 ${esc(label)}</b><small>${esc(sub)}</small></div>
+    ${special ? `<button class="btn sm" data-hj-q="${esc(special.q)}">📖 Özel Yazılar</button>` : ''}
+    <button class="btn sm gray" data-hj-cal="1">📅 Rehber</button>`;
+}
+function openHijriCalendar() {
+  const h = getHijriParts();
+  openSheet(`<h3><span>🌙 Hicrî Takvim & Mübarek Günler</span><button class="ib" data-act="close">✕</button></h3>
+    <p class="note">Bugün: <b>${h.d} ${h.mName} ${h.y}</b>. Aşağıdaki mübarek gün veya aylardan birine dokunarak arşivdeki özel yazıları listeleyin:</p>
+    <div class="sergrid">${MUBAREK_GUIDE.map(g => `<button class="sercard" data-hj-q="${esc(g.q)}">
+      <div class="sic">🌙</div>
+      <div class="si"><b>${esc(g.name)}</b><small>${HIJRI_MONTHS[g.m - 1]} · ${esc(g.desc)}</small></div>
+      <span style="color:var(--g2)">›</span>
+    </button>`).join('')}</div>`);
+}
+let remTimer = 0;
+function checkDailyReminder() {
+  clearInterval(remTimer);
+  if (!settings.remOn) return;
+  const run = async () => {
+    if (!settings.remOn) return;
+    const [hh, mm] = (settings.remTime || '21:00').split(':').map(Number);
+    const now = new Date();
+    if (now.getHours() < hh || (now.getHours() === hh && now.getMinutes() < mm)) return;
+    const tk = todayKey();
+    if (localStorage.getItem('hk_rem_done') === tk) return;
+    const log = (await DB.get('meta', 'dailyLog')) || {};
+    if ((log[tk] || 0) >= (settings.dailyGoal || 15)) return;
+    localStorage.setItem('hk_rem_done', tk);
+    const msg = `⏰ Günlük ${settings.dailyGoal} dk Hakikat Dergisi okuma vaktiniz geldi.`;
+    banner(msg, 'new', 12000, false, ['Oku', () => { const c = $('#cont'); if (!c.hidden) c.click(); }]);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification('Hakikat Dergisi Hatırlatıcı', { body: msg, icon: 'icon-192.png' }); } catch (e) {}
+    }
+  };
+  run();
+  remTimer = setInterval(run, 60000);
+}
+
+/* ---------- 3. Benzer Yazılar + Hadis & Kavram Fihristi ---------- */
+async function renderSimilarArticles(art) {
+  const box = $('#simBox'); if (!box || !art || !cur) return;
+  const plain = clean((art.html || '').replace(/<[^>]+>/g, ' '));
+  const curSurahs = new Set();
+  const sre = /\(([A-ZÇĞİÖŞÜa-zçğıöşüÂÎÛâîû'’\- ]{2,22})\s*[:;]\s*\d/g; let sm;
+  while ((sm = sre.exec(plain))) { const k = normTr(sm[1]).replace(/[^a-zçğıöşü]/g, ''); if (SURAH_LOOKUP.has(k)) curSurahs.add(k); }
+  const curTerms = new Set(findGlossaryInText(plain).map(g => g.k));
+  const titleWords = new Set(normTr(art.title || '').split(/[^a-zçğıöşü0-9]+/).filter(w => w.length >= 4));
+  const curSer = seriesKeyOf(cur.iss.toc[cur.idx], cur.idx);
+  const scored = [];
+  await new Promise(res => {
+    const t = DB.db.transaction('articles', 'readonly'), s = t.objectStore('articles');
+    const req = s.openCursor();
+    req.onsuccess = () => {
+      const c = req.result; if (!c) return res();
+      const a = c.value;
+      if (a.id === art.id || a.no === cur.iss.no) { c.continue(); return; }
+      const p2 = clean((a.html || '').replace(/<[^>]+>/g, ' '));
+      let sc = 0;
+      for (const w of titleWords) if (normTr(a.title || '').includes(w)) sc += 3;
+      const p2n = normTr(p2.slice(0, 2200));
+      let termHits = 0;
+      for (const k of curTerms) if (p2n.includes(k)) { sc += 2; if (++termHits >= 6) break; }
+      for (const sk of curSurahs) if (p2n.includes('(' + sk)) sc += 4;
+      if (curSer && a.subtitle && normTr(a.subtitle).includes(normTr(curSer).slice(0, 12))) sc += 2;
+      if (sc >= 4) {
+        const mins = Math.max(1, Math.round((p2 ? p2.split(/\s+/).length : 0) / 180));
+        scored.push({ no: a.no, id: a.id, title: a.title, date: a.date || '', mins, sc });
+      }
+      c.continue();
+    };
+    req.onerror = () => res();
+  });
+  scored.sort((a, b) => b.sc - a.sc || b.no - a.no);
+  const top = scored.slice(0, 4);
+  if (!top.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="sim-box"><h4>✨ Benzer Yazılar</h4>${top.map(r => `
+    <button class="sim-item" data-sim-open="${r.no}|${esc(r.id)}">
+      <div class="sic" style="width:36px;height:36px;font-size:12px">${r.no}</div>
+      <div style="flex:1;min-width:0"><b>${esc(r.title)}</b><small>${r.no}. Sayı${r.date ? ' · ' + esc(r.date) : ''} · ~${r.mins} dk</small></div>
+      <span style="color:var(--g2)">›</span>
+    </button>`).join('')}</div>`;
+}
+
+let hadithCache = null, hadithSubMode = 'hadith', activeHadithSrc = null;
+const HADITH_SRCS = [
+  ['Buhârî', /\bbuh[âa]r[îi]\b/i], ['Müslim', /\bm[üu]slim\b/i], ['Tirmizî', /\btirmiz[îi]\b/i],
+  ['Ebû Dâvud', /\beb[ûu]\s*d[âa]v[ûu]d\b/i], ['İbn-i Mâce', /\bibn[- ]?i?\s*m[âa]ce\b/i],
+  ['Nesâî', /\bnes[âa][îi]\b/i], ['Ahmed b. Hanbel', /\bahmed\s*(?:bin|b\.?)\s*hanbel|\bm[üu]sned\b/i],
+  ['Taberânî', /\btaber[âa]n[îi]\b/i], ['Beyhakî', /\bbeyhak[îi]\b/i], ['Hâkim', /\bh[âa]kim\b/i],
+  ['Kudsî Hadis', /\bkuds[îi]\s+had[îi]s/i]
+];
+async function buildHadithIndex() {
+  if (hadithCache) return hadithCache;
+  const map = new Map(HADITH_SRCS.map(([name]) => [name, []]));
+  await new Promise(res => {
+    const t = DB.db.transaction('articles', 'readonly'), s = t.objectStore('articles');
+    const req = s.openCursor();
+    req.onsuccess = () => {
+      const c = req.result; if (!c) return res();
+      const a = c.value;
+      const blocks = (a.html || '').split(/(?:<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>)+/i)
+        .map(x => clean(x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' '))).filter(x => x.length > 20);
+      for (const b of blocks) {
+        for (const [name, re] of HADITH_SRCS) {
+          if (re.test(b)) {
+            const arr = map.get(name);
+            if (!arr.some(x => x.id === a.id)) arr.push({ no: a.no, id: a.id, title: a.title, excerpt: b.slice(0, 170), src: name });
+          }
+        }
+      }
+      c.continue();
+    };
+    req.onerror = () => res();
+  });
+  hadithCache = [...map.entries()].filter(([, arr]) => arr.length).map(([name, refs]) => ({ name, refs: refs.sort((a, b) => b.no - a.no) })).sort((a, b) => b.refs.length - a.refs.length);
+  return hadithCache;
+}
+async function renderHadithGlossaryTab() {
+  const out = $('#serOut');
+  const head = `<div class="seg" style="width:100%;margin-bottom:10px">
+    <button data-hsub="hadith" class="${hadithSubMode === 'hadith' ? 'on' : ''}" style="flex:1">📜 Hadis-i Şerif Fihristi</button>
+    <button data-hsub="lugat" class="${hadithSubMode === 'lugat' ? 'on' : ''}" style="flex:1">📖 Osmanlıca & Tasavvuf Lügati (${GLOSSARY.length})</button>
+  </div>`;
+  if (hadithSubMode === 'lugat') {
+    out.innerHTML = head + `<input type="search" id="glTabQ" placeholder="Kavram ara (ör. ihlâs, tecellî, müceddid, fenâ)…" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #8885;background:var(--card);color:var(--tx);margin-bottom:10px">
+      <div id="glTabList">${renderGlossaryListHtml('')}</div>`;
+    return;
+  }
+  const dlCount = issues.filter(i => i.downloaded).length;
+  if (!dlCount) { out.innerHTML = head + '<p class="empty">Hadis fihristi için önce sayı indirin.<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir</button></p>'; return; }
+  out.innerHTML = head + '<p class="empty">Hadis-i şerif kaynakları taranıyor…</p>';
+  const list = await buildHadithIndex();
+  if (serMode !== 'hadith' || hadithSubMode !== 'hadith') return;
+  if (!list.length) { out.innerHTML = head + '<p class="empty">İndirilen sayılarda hadis kaynağı bulunamadı.</p>'; return; }
+  if (activeHadithSrc) {
+    const g = list.find(x => x.name === activeHadithSrc);
+    if (!g) { activeHadithSrc = null; return renderHadithGlossaryTab(); }
+    out.innerHTML = head + `<div class="shead" style="margin-bottom:10px">
+      <button class="btn sm gray" data-hd-back="1">← Kaynaklar</button>
+      <b style="flex:1;margin:0 6px">${esc(g.name)} (${g.refs.length} yazı)</b></div>
+      <div class="sergrid">${g.refs.slice(0, 120).map(r => `
+        <button class="sercard" data-hd-open="${r.no}|${esc(r.id)}|${esc(g.name.split(' ')[0])}">
+          <div class="sic" style="font-size:12px">${r.no}</div>
+          <div class="si"><b>${esc(r.title)}</b><small>${r.no}. Sayı · ${esc(r.excerpt)}…</small></div>
+          <span style="color:var(--g2)">›</span>
+        </button>`).join('')}</div>`;
+    return;
+  }
+  out.innerHTML = head + `<div class="shead" style="margin-bottom:10px"><span><b>${list.length}</b> hadis kaynağında atıflar (${dlCount} sayıdan)</span></div>
+    <div class="sergrid">${list.map(g => `
+      <button class="sercard" data-hd-src="${esc(g.name)}">
+        <div class="sic">📜</div>
+        <div class="si"><b>${esc(g.name)}</b><small>${g.refs.length} yazıda geçiyor</small></div>
+        <span style="color:var(--mut);font-size:18px">›</span>
+      </button>`).join('')}</div>`;
+}
+
+/* ---------- 4. Kitap (Sağa-Sola Sayfa Çevirme) Modu & Satır Takip Cetveli ---------- */
+const BookMode = {
+  page: 0, total: 1, colW: 0, gap: 32,
+  apply() {
+    const rb = $('#rbody'), art = rb?.querySelector('article');
+    if (!rb) return;
+    rb.classList.toggle('book', !!settings.bookMode);
+    if (!settings.bookMode || !art) {
+      if (art) { art.style.columnWidth = ''; art.style.transform = ''; }
+      this.page = 0; this.total = 1; updateBar(); return;
+    }
+    AutoScroll.stop();
+    const w = rb.clientWidth || window.innerWidth;
+    this.colW = Math.max(240, w - 36);
+    art.style.columnWidth = this.colW + 'px';
+    requestAnimationFrame(() => {
+      const step = this.colW + this.gap;
+      this.total = Math.max(1, Math.round((art.scrollWidth + this.gap) / step));
+      this.goTo(Math.min(this.page, this.total - 1));
+    });
+  },
+  goTo(p) {
+    const rb = $('#rbody'), art = rb?.querySelector('article');
+    if (!settings.bookMode || !art) return;
+    this.page = Math.max(0, Math.min(this.total - 1, p));
+    const step = this.colW + this.gap;
+    art.style.transform = `translateX(${-this.page * step}px)`;
+    const ratio = this.total > 1 ? this.page / (this.total - 1) : 1;
+    $('#rprog i').style.width = (ratio * 100) + '%';
+    const rem = Math.max(0, Math.round((curWords * (1 - ratio)) / 180));
+    $('#rPos').innerHTML = `Sayfa ${this.page + 1}/${this.total}<small>${rem ? '~' + rem + ' dk kaldı' : 'Son sayfa'}</small>`;
+  },
+  turn(delta) {
+    if (!settings.bookMode) return false;
+    if (this.page + delta < 0) { go(-1); return true; }
+    if (this.page + delta >= this.total) { go(1); return true; }
+    this.goTo(this.page + delta); return true;
+  }
+};
+window.addEventListener('resize', () => { if (settings.bookMode && !$('#reader').hidden) BookMode.apply(); });
+let bkTx = 0, bkTy = 0;
+$('#rbody').addEventListener('touchstart', e => { if (!settings.bookMode || !e.touches[0]) return; bkTx = e.touches[0].clientX; bkTy = e.touches[0].clientY; }, { passive: true });
+$('#rbody').addEventListener('touchend', e => {
+  if (!settings.bookMode || !e.changedTouches[0]) return;
+  const dx = e.changedTouches[0].clientX - bkTx, dy = Math.abs(e.changedTouches[0].clientY - bkTy);
+  if (Math.abs(dx) > 45 && dy < 70) BookMode.turn(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+const ReadRuler = {
+  apply() { const el = $('#readRuler'); if (el) el.hidden = !settings.ruler; },
+  move(clientY) {
+    if (!settings.ruler || $('#reader').hidden) return;
+    const wrap = $('.rwrap'), el = $('#readRuler'); if (!wrap || !el) return;
+    const rect = wrap.getBoundingClientRect();
+    const y = Math.max(10, Math.min(rect.height - 54, clientY - rect.top - 22));
+    el.style.top = y + 'px';
+  }
+};
+$('.rwrap').addEventListener('pointermove', e => { if (settings.ruler && e.pointerType !== 'touch') ReadRuler.move(e.clientY); });
+$('.rwrap').addEventListener('touchmove', e => { if (settings.ruler && e.touches[0]) ReadRuler.move(e.touches[0].clientY); }, { passive: true });
+
+/* ---------- 5. Sesli Alıntı Videosu (WhatsApp Durum / Reels — .webm) ---------- */
+const VideoStudio = {
+  busy: false,
+  drawFrame(cv, words, activeIdx, progress) {
+    const W = 720, H = cardState.ratio === 'story' ? 1280 : 720;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const ctx = cv.getContext('2d'), th = CARD_THEMES[cardState.theme] || CARD_THEMES.emerald;
+    const gr = ctx.createLinearGradient(0, 0, W, H); gr.addColorStop(0, th.bg1); gr.addColorStop(1, th.bg2);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = th.frame; ctx.lineWidth = 3; ctx.strokeRect(32, 32, W - 64, H - 64);
+    ctx.fillStyle = th.sub; ctx.textAlign = 'center'; ctx.font = 'bold 22px system-ui, sans-serif';
+    ctx.fillText('HAKİKAT DERGİSİ', W / 2, 92);
+    ctx.fillRect(W / 2 - 44, 108, 88, 2);
+
+    const maxW = W - 120, maxH = H - 280;
+    let fontSize = 36, lineH = 52, lines = [];
+    for (fontSize = 36; fontSize >= 20; fontSize -= 2) {
+      ctx.font = `italic ${fontSize}px Georgia, "Noto Serif", serif`; lineH = Math.round(fontSize * 1.48);
+      lines = []; let curL = [], curW = 0;
+      const spW = ctx.measureText(' ').width;
+      words.forEach((w, idx) => {
+        const ww = ctx.measureText(w).width;
+        if (curL.length && curW + spW + ww > maxW) { lines.push(curL); curL = [{ w, idx, ww }]; curW = ww; }
+        else { curL.push({ w, idx, ww }); curW += (curL.length > 1 ? spW : 0) + ww; }
+      });
+      if (curL.length) lines.push(curL);
+      if (lines.length * lineH <= maxH) break;
+    }
+    const spW = ctx.measureText(' ').width;
+    const startY = 140 + (maxH - lines.length * lineH) / 2 + fontSize * 0.8;
+    ctx.textAlign = 'left';
+    lines.forEach((ln, li) => {
+      const totW = ln.reduce((s, it) => s + it.ww, 0) + spW * Math.max(0, ln.length - 1);
+      let x = (W - totW) / 2, y = startY + li * lineH;
+      for (const it of ln) {
+        if (it.idx === activeIdx) {
+          ctx.fillStyle = '#ffd54f';
+          ctx.fillRect(x - 5, y - fontSize * 0.88, it.ww + 10, fontSize * 1.18);
+          ctx.fillStyle = '#111111';
+        } else {
+          ctx.fillStyle = it.idx < activeIdx ? th.tx : th.tx + 'bb';
+        }
+        ctx.fillText(it.w, x, y);
+        x += it.ww + spW;
+      }
+    });
+    // İlerleme çizgisi & kaynak
+    ctx.fillStyle = th.frame + '55'; ctx.fillRect(90, H - 135, W - 180, 4);
+    ctx.fillStyle = '#ffd54f'; ctx.fillRect(90, H - 135, (W - 180) * Math.min(1, progress), 4);
+    ctx.textAlign = 'center'; ctx.fillStyle = th.sub; ctx.font = 'bold 20px system-ui, sans-serif';
+    ctx.fillText(cardState.src, W / 2, H - 96);
+    ctx.globalAlpha = 0.85; ctx.font = '17px system-ui, sans-serif';
+    ctx.fillText(cardState.artTitle.length > 52 ? cardState.artTitle.slice(0, 49) + '…' : cardState.artTitle, W / 2, H - 68);
+    ctx.globalAlpha = 1;
+  },
+  async record() {
+    if (this.busy) return;
+    const cv = $('#qCanvas'), st = $('#vidStat'), btn = $('#btnVidCard');
+    if (!cv || typeof MediaRecorder === 'undefined' || !cv.captureStream) {
+      return toast('Bu tarayıcı video kaydını desteklemiyor (Chrome/Edge deneyin)');
+    }
+    this.busy = true;
+    if (btn) btn.disabled = true;
+    if (st) { st.hidden = false; st.textContent = '🎬 Video hazırlanıyor…'; }
+    const words = ('“' + cardState.text + '”').split(/\s+/).filter(Boolean);
+    const totalMs = Math.max(4000, Math.min(28000, words.reduce((s, w) => s + (w.length + 1.5) * 62, 0)));
+    const stream = cv.captureStream(30);
+    let ac = null, hasRealAudio = false;
+    // Eğer güncel yazının önbelleklenmiş / CORS erişilebilir MP3'ü varsa gerçek sesi ekle, yoksa yumuşak huzur tonu ekle
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        ac = new AC();
+        const dest = ac.createMediaStreamDestination();
+        const tr = cur ? getAudioTrack(cur.iss.no, cur.idx) : null;
+        if (tr && WordSync.active && WordSync.exact && WordSync.words.length) {
+          const nwFirst = normWord(cardState.text.split(/\s+/)[0] || '');
+          const wi = WordSync.words.findIndex(w => w.w === nwFirst);
+          const startSec = wi >= 0 ? Math.max(0, (WordSync.times[wi] + WordSync.trackLeadMs()) / 1000) : 0;
+          try {
+            const c = 'caches' in window ? await caches.open(MP3_CACHE_NAME) : null;
+            const hit = c ? await c.match(tr.url, { ignoreSearch: true }) : null;
+            const resp = hit && hit.type !== 'opaque' ? hit : await fetch(tr.url);
+            if (resp && resp.ok) {
+              const ab = await resp.arrayBuffer();
+              const buf = await ac.decodeAudioData(ab);
+              const src = ac.createBufferSource(); src.buffer = buf; src.connect(dest);
+              src.start(0, startSec, totalMs / 1000 + 0.5);
+              hasRealAudio = true;
+            }
+          } catch (e) {}
+        }
+        if (!hasRealAudio) {
+          // Sessiz ses kanalı (bazı telefon galerileri ses kanalsız videoyu oynatmaz)
+          const g = ac.createGain(); g.gain.value = 0.0001;
+          const osc = ac.createOscillator(); osc.frequency.value = 220; osc.connect(g); g.connect(dest);
+          osc.start(); osc.stop(ac.currentTime + totalMs / 1000 + 0.5);
+        }
+        dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      }
+    } catch (e) {}
+
+    const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    const chunks = [];
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 1800000 } : undefined);
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const doneP = new Promise(res => { rec.onstop = res; });
+    rec.start(200);
+    const t0 = performance.now();
+    await new Promise(res => {
+      const loop = () => {
+        const el = performance.now() - t0;
+        const p = Math.min(1, el / totalMs);
+        const wi = Math.min(words.length - 1, Math.floor(p * words.length));
+        this.drawFrame(cv, words, wi, p);
+        if (st) st.textContent = `🎬 ${hasRealAudio ? 'Sesli' : 'Kelime takipli'} video kaydediliyor… %${Math.round(p * 100)}`;
+        if (el < totalMs) requestAnimationFrame(loop);
+        else res();
+      };
+      requestAnimationFrame(loop);
+    });
+    rec.stop();
+    await doneP;
+    if (ac) ac.close().catch(() => {});
+    const blob = new Blob(chunks, { type: mime || 'video/webm' });
+    const fname = `hakikat-alinti-${Date.now().toString().slice(-6)}.webm`;
+    const file = new File([blob], fname, { type: 'video/webm' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Hakikat Dergisi', text: cardState.src }); } catch (e) { if (e.name !== 'AbortError') triggerDownload(blob, fname); }
+    } else {
+      triggerDownload(blob, fname);
+    }
+    drawQuoteCard();
+    if (st) st.textContent = `✓ Video hazır (${(blob.size / 1048576).toFixed(2)} MB)${hasRealAudio ? ' · MP3 sesli' : ''}`;
+    if (btn) btn.disabled = false;
+    this.busy = false;
+    toast('Alıntı videosu indirildi 🎬');
+  }
+};
+
+/* ---------- Pro v5 Olay Bağlantıları ---------- */
+$('#hijriBar').addEventListener('click', e => {
+  const q = e.target.closest('[data-hj-q]');
+  if (q) { switchTab('search'); $('#sq').value = q.dataset.hjQ; executeSearch(false, true); return; }
+  if (e.target.closest('[data-hj-cal]')) openHijriCalendar();
+});
+$('#rbody').addEventListener('click', e => {
+  const sim = e.target.closest('[data-sim-open]');
+  if (sim) { const [no, id] = sim.dataset.simOpen.split('|'); saveProgress(); return openIssue(+no, { artId: id }); }
+});
+$('#rPrev').addEventListener('click', e => { if (settings.bookMode) { e.stopImmediatePropagation(); BookMode.turn(-1); } }, true);
+$('#rNext').addEventListener('click', e => { if (settings.bookMode) { e.stopImmediatePropagation(); BookMode.turn(1); } }, true);
+$('#serOut').addEventListener('click', e => {
+  const hs = e.target.closest('[data-hsub]');
+  if (hs) { hadithSubMode = hs.dataset.hsub; activeHadithSrc = null; return renderHadithGlossaryTab(); }
+  if (e.target.closest('[data-hd-back]')) { activeHadithSrc = null; return renderHadithGlossaryTab(); }
+  const src = e.target.closest('[data-hd-src]');
+  if (src) { activeHadithSrc = src.dataset.hdSrc; return renderHadithGlossaryTab(); }
+  const ho = e.target.closest('[data-hd-open]');
+  if (ho) { const [no, id, term] = ho.dataset.hdOpen.split('|'); return openIssue(+no, { artId: id, findTerm: term }); }
+  const gs = e.target.closest('[data-gl-search]');
+  if (gs) { switchTab('search'); $('#sq').value = gs.dataset.glSearch; executeSearch(false); }
+});
+$('#serOut').addEventListener('input', e => {
+  if (e.target.id === 'glTabQ') { const el = $('#glTabList'); if (el) el.innerHTML = renderGlossaryListHtml(e.target.value); }
+});
+$('#sheet').addEventListener('input', e => {
+  if (e.target.id === 'glSheetQ') { const el = $('#glSheetRes'); if (el) el.innerHTML = renderGlossaryListHtml(e.target.value); }
+  if (e.target.id === 'remTimeIn') { settings.remTime = e.target.value || '21:00'; saveSettings(); checkDailyReminder(); }
+});
+$('#sheet').addEventListener('click', e => {
+  const gs = e.target.closest('[data-gl-search]');
+  if (gs) { closeSheet(); if (!$('#reader').hidden) closeReader(); switchTab('search'); $('#sq').value = gs.dataset.glSearch; executeSearch(false); return; }
+  if (e.target.closest('[data-gl-all]')) { closeSheet(); if (!$('#reader').hidden) closeReader(); switchTab('series'); serMode = 'hadith'; hadithSubMode = 'lugat'; document.querySelectorAll('#serSeg button').forEach(x => x.classList.toggle('on', x.dataset.smode === 'hadith')); return renderHadithGlossaryTab(); }
+  const hj = e.target.closest('[data-hj-q]');
+  if (hj) { closeSheet(); switchTab('search'); $('#sq').value = hj.dataset.hjQ; executeSearch(false, true); return; }
+  const rm = e.target.closest('[data-rem]');
+  if (rm) {
+    settings.remOn = rm.dataset.rem === '1'; saveSettings();
+    rm.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === rm));
+    if (settings.remOn && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+    checkDailyReminder();
+    toast(settings.remOn ? `⏰ Günlük hatırlatıcı açıldı (${settings.remTime})` : 'Hatırlatıcı kapatıldı');
+  }
+});
+
 /* ---------------- Başlat ---------------- */
 (async function init() {
   try { await DB.open(); } catch (e) { banner('Yerel veritabanı açılamadı: ' + e.message, 'err'); return; }
+  renderHijriBar();
+  checkDailyReminder();
   await refreshLibrary();
   loadAudioCatalog();
   checkUpdates();
