@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       issues:
-        description: 'MP3 yapılacak sayı numaraları (ör: 399 veya 399,398,397 — boş bırakılırsa son sayı)'
+        description: 'MP3 yapılacak sayı numaraları (ör: 399 veya 399,398 — boş bırakılırsa son sayı)'
         required: false
         default: ''
       voice:
@@ -20,7 +20,6 @@ on:
           - tr-TR-AhmetNeural
           - tr-TR-EmelNeural
   schedule:
-    # Her gün Türkiye saatiyle 09:30'da yeni sayı çıktıysa otomatik MP3 oluşturur
     - cron: '30 6 * * *'
 
 permissions:
@@ -45,41 +44,22 @@ jobs:
         run: |
           git clone --branch gh-pages --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
 
-      - name: edge-tts kur
-        run: pip install --quiet edge-tts
+      - name: Ses kütüphanelerini kur (edge-tts ve gTTS)
+        run: python3 -m pip install --quiet --upgrade edge-tts gTTS
 
-      - name: Hangi sayıların MP3 yapılacağını belirle ve üret
+      - name: MP3 dosyalarını üret
         id: gen
         env:
           IN_ISSUES: ${{ inputs.issues }}
           IN_VOICE: ${{ inputs.voice || 'tr-TR-AhmetNeural' }}
         run: |
-          python3 - << 'PY'
-          import json, os, subprocess, sys
-          in_issues = (os.environ.get("IN_ISSUES") or "").strip()
-          voice = os.environ.get("IN_VOICE") or "tr-TR-AhmetNeural"
-          audio_p = "site/data/audio.json"
-          existing = json.load(open(audio_p, encoding="utf-8")) if os.path.isfile(audio_p) else {}
-          if in_issues:
-              targets = [x.strip() for x in in_issues.split(",") if x.strip().isdigit()]
-          else:
-              lst = json.load(open("site/data/list.json", encoding="utf-8"))
-              latest_no = str(lst[0]["no"])
-              targets = [] if latest_no in existing else [latest_no]
-          if not targets:
-              print("Yeni MP3 gerektiren sayı yok.")
-              sys.exit(0)
-          print("MP3 üretilecek sayılar:", targets)
-          subprocess.check_call([
-              "python3", "src/mp3_uret.py",
-              "--issues", ",".join(targets),
-              "--voice", voice,
-              "--data-dir", "site/data",
-              "--out-dir", "mp3_out"
-          ])
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write("targets=" + ",".join(targets) + "\n")
-          PY
+          python3 src/mp3_uret.py \
+            --issues "$IN_ISSUES" \
+            --auto \
+            --voice "$IN_VOICE" \
+            --data-dir site/data \
+            --out-dir mp3_out \
+            --gh-output "$GITHUB_OUTPUT"
 
       - name: MP3 dosyalarını GitHub Release'e yükle ve audio.json güncelle
         if: steps.gen.outputs.targets != ''
@@ -99,7 +79,7 @@ jobs:
             fi
           done
 
-          python3 - << 'PY'
+          python3 -c '
           import glob, json, os
           audio_p = "site/data/audio.json"
           idx = json.load(open(audio_p, encoding="utf-8")) if os.path.isfile(audio_p) else {}
@@ -108,8 +88,8 @@ jobs:
               idx[str(m["no"])] = m
           with open(audio_p, "w", encoding="utf-8") as f:
               json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
-          print("audio.json güncellendi. Toplam MP3'lü sayı:", len(idx))
-          PY
+          print("audio.json güncellendi. Toplam MP3lü sayı:", len(idx))
+          '
 
           cd site
           git config user.name "github-actions[bot]"
