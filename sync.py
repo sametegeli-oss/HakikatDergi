@@ -309,9 +309,18 @@ def main():
                 fail += 1
                 print(f"  ✗ {it['no']}. sayı hata: {e}", file=sys.stderr)
 
-    # list.json'a hangi sayıların hazır olduğunu da ekle
+    # list.json'a hangi sayıların hazır olduğunu ve eksik kapak görsellerini ekle
     for it in items:
-        it["ready"] = os.path.isfile(os.path.join(issues_dir, f"{it['no']}.json"))
+        ip = os.path.join(issues_dir, f"{it['no']}.json")
+        it["ready"] = os.path.isfile(ip)
+        if it["ready"] and not it.get("cover"):
+            try:
+                with open(ip, "r", encoding="utf-8") as jf:
+                    c = json.load(jf).get("cover")
+                    if c:
+                        it["cover"] = c
+            except Exception:
+                pass
     with open(os.path.join(out_dir, "list.json"), "w", encoding="utf-8") as f:
         json.dump(items, f, ensure_ascii=False, separators=(",", ":"))
 

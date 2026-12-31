@@ -27,7 +27,7 @@ permissions:
 
 concurrency:
   group: audio-mp3
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-mp3:
@@ -44,8 +44,12 @@ jobs:
         run: |
           git clone --branch gh-pages --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
 
-      - name: Ses kütüphanelerini kur (edge-tts ve gTTS)
-        run: python3 -m pip install --quiet --upgrade edge-tts gTTS
+      - name: Ses kütüphanelerini ve Türkçe Neural modeli kur
+        run: |
+          python3 -m pip install --quiet --upgrade edge-tts piper-tts gTTS
+          mkdir -p /tmp/piper
+          curl -fsSL -o /tmp/piper/tr.onnx "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx" || true
+          curl -fsSL -o /tmp/piper/tr.onnx.json "https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/fahrettin/medium/tr_TR-fahrettin-medium.onnx.json" || true
 
       - name: MP3 dosyalarını üret
         id: gen
@@ -57,6 +61,7 @@ jobs:
             --issues "$IN_ISSUES" \
             --auto \
             --voice "$IN_VOICE" \
+            --piper-model /tmp/piper/tr.onnx \
             --data-dir site/data \
             --out-dir mp3_out \
             --gh-output "$GITHUB_OUTPUT"
