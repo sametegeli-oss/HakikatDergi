@@ -1,25 +1,16 @@
-# Hakikat Dergisi Mobil Okuyucu — Pro Sürüm (v3)
+# Hakikat Dergisi Mobil Okuyucu — Pro Sürüm (v4)
 
-`https://www.hakikat.com/hakikat-dergisi` adresindeki tüm dergi sayılarını (**323 sayı**) cep telefonunda kitap ve sesli kitap kalitesinde okumak, aramak ve paylaşmak için hazırlanmış çevrimdışı (IndexedDB + PWA) mobil web uygulamasıdır.
+`https://www.hakikat.com/hakikat-dergisi` adresindeki tüm dergi sayılarını (**323 sayı**) cep telefonunda kitap ve **stüdyo kalitesinde sesli dergi (MP3)** olarak okumak, dinlemek, aramak ve paylaşmak için hazırlanmış çevrimdışı (IndexedDB + PWA + Android APK) uygulamadır.
 
-**Canlı Adres:** https://sametegeli-oss.github.io/HakikatDergi/
+- **Web / Telefon (PWA):** https://sametegeli-oss.github.io/HakikatDergi/
+- **Android APK İndir:** https://github.com/sametegeli-oss/HakikatDergi/releases/download/apk-latest/HakikatDergisi.apk
+- **Yeni Sayıları MP3'e Çevir (GitHub Actions):** https://github.com/sametegeli-oss/HakikatDergi/actions/workflows/audio.yml
 
-## Özellikler
-- **IndexedDB yerel depolama & çevrimdışı kapaklar:** Tüm sayılar tek tıkla (**⬇ Tümünü İndir**) 4 paralel kanaldan telefonun IndexedDB veritabanına indirilir; okurken belleğe yalnızca açık tek yazı yüklenir. Kapak görselleri de Service Worker ile çevrimdışı önbelleğe alınır.
-- **4 Sekmeli Mobil Arayüz (Alt Menü):**
-  - **📚 Kütüphane:** Kaldığınız yerden devam kartı, yıla göre hızlı filtre (`2026..2000`), Kapak / Liste görünümü, açılışta yeni sayı otomatik kontrolü ve indirme.
-  - **🔍 Arşivde Ara:** Tüm indirilen sayılarda çoklu kelime (`sabır şükür`), şapkasız Türkçe uyum (`islam` → `İslâm`, `teala` → `Teâlâ`), yıl ve kategori (Başyazı / Dizi) filtresi, arama geçmişi, tekli veya toplu seçimle paylaşım.
-  - **📖 Diziler:** *Tefsir, İnciler ve Hatıralar, Başyazılar, Tasavvuf, İslâm İlmihali, Ashâb-ı Kiram* gibi serileri sayılar arasında sıralı (Eskiden Yeniye / Yeniden Eskiye) kitap gibi takip etme.
-  - **🔖 Notlarım:** Renkli vurgulamalar (sarı/yeşil/mavi), kişisel notlar ve yer imleri (türe göre filtreleme ve tek tıkla ilgili paragrafa dönüş).
-- **Sesli Kitap Kalitesinde TTS (Satır Satır):**
-  - Satır satır okuma, canlı satır vurgulama, satır bazlı ileri/geri (`⏮ / ⏭`) ve herhangi bir satıra dokunup oradan devam etme.
-  - **Doğal Türkçe telaffuz filtresi:** `s.a.v.`, `k.s.`, `r.a.`, `c.c.`, `Hz.` ve ayet parantezlerini akıcı Türkçe okur.
-  - **Kalıcı mini oynatıcı:** Okuyucudan çıkıp kütüphanede gezerken altta kesintisiz çalmaya devam eder; kaldığınız satır otomatik kaydedilir.
-  - Hız (`0.5x–2.0x`), ses tonu, Türkçe ses seçimi, uyku zamanlayıcısı (`10–60 dk` veya `Yazı bitince`), sonraki yazıya otomatik geçiş ve ekranı açık tutma (Wake Lock).
-- **🎨 Görsel Alıntı Kartı (PNG):** Beğendiğiniz veya aramada bulduğunuz herhangi bir paragrafı **4 şık tema** (Zümrüt, Krem, Gece, Sade) ve **Kare / Dikey** boyut seçenekleriyle yüksek çözünürlüklü PNG karta çevirip doğrudan WhatsApp/Instagram'da paylaşabilir veya galeriye indirebilirsiniz.
-- **Okuma Konforu & Yedekleme:** 4 tema (Açık / Sepya / Koyu / AMOLED), **Gece Karartma sürgüsü**, iki yana yaslama, kenar boşluğu, otomatik kaydırma (teleprompter), Odak Modu ve **Yedek İndir / Yedekten Yükle (.json)**.
-
-## Telefona Uygulama Olarak Kurma
-1. Telefon tarayıcısında **https://sametegeli-oss.github.io/HakikatDergi/** adresini açın.
-2. **Android (Chrome):** Sağ üst `⋮` → **"Uygulamayı yükle / Ana ekrana ekle"**
-3. **iPhone (Safari):** Paylaş simgesi → **"Ana Ekrana Ekle"**
+## Öne Çıkan Özellikler
+- **🎧 Gerçek İnsan Sesinde MP3 Sesli Dergi:** Microsoft Neural Türkçe sesleri (`tr-TR-AhmetNeural` / `tr-TR-EmelNeural`) ile GitHub Actions üzerinden dergi sayıları gerçek MP3'e çevrilir. Telefon ekranı kapalıyken veya arabada Bluetooth'tan podcast gibi kesintisiz dinlenir ve tek tıkla `.mp3` olarak telefona indirilebilir.
+- **🔊 Satır Satır Çevrimdışı Sesli Okuma (TTS):** İnternetsiz ortamda tüm 323 sayı satır satır vurgulanarak okunur; doğal Türkçe telaffuz filtresi (`s.a.v.`, `k.s.`, `r.a.`, `c.c.`, ayet parantezleri), kalıcı mini oynatıcı ve uyku zamanlayıcısı içerir.
+- **📚 Çevrimdışı EPUB 3 & PDF E-Kitap Oluşturma:** Herhangi bir sayıyı veya komple bir **Dizi Yazıyı** (ör. Fâtiha Tefsiri'nin tüm bölümlerini) tek tıkla **`.epub`** e-kitap veya yazdırılabilir **PDF** kitap olarak indirebilirsiniz.
+- **📜 Otomatik 114 Sûre / Âyet Fihristi & Konular:** İndirilen sayılardaki tüm âyet atıfları sûrelere göre otomatik listelenir (ör. Bakara, İsrâ, Kehf…); ayrıca 10 hazır konu kartıyla arşivde tek tıkla keşif yapılabilir.
+- **✨ Günün Alıntısı, 🎯 Günlük Hedef / Seri & 🎵 Dinleme Listesi:** Her gün arşivden ilham verici alıntı kartı, günlük okuma hedefi/serisi ve farklı sayılardan seçilen yazıları art arda dinleme kuyruğu.
+- **🎨 Görsel Alıntı Kartı (PNG), Gelişmiş Arama & Yedekleme:** 4 temalı yüksek çözünürlüklü PNG kart paylaşımı, çoklu kelime + şapkasız Türkçe arama (`islam` → `İslâm`), renkli vurgulama/not alma ve JSON yedekleme.
+- **📱 Otomatik Android `.APK`:** Her güncellemede GitHub Actions tarafından imzalı kurulum paketi (`HakikatDergisi.apk`) otomatik derlenir.

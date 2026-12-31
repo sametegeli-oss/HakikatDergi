@@ -1,0 +1,86 @@
+name: Android APK Oluştur
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - 'icon-512.png'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+
+      - name: Node.js ve Java 21 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Capacitor Android projesini hazırla ve APK derle
+        run: |
+          mkdir -p /tmp/hk-apk/www
+          cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png /tmp/hk-apk/www/
+          cd /tmp/hk-apk
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json << 'EOF'
+          {
+            "appId": "com.hakikat.okuyucu",
+            "appName": "Hakikat Dergisi",
+            "webDir": "www",
+            "android": {
+              "allowMixedContent": false
+            },
+            "plugins": {
+              "CapacitorHttp": {
+                "enabled": true
+              }
+            }
+          }
+          EOF
+          npx cap add android
+          # Uygulama simgesini icon-512.png ile güncelle (anydpi-v26 hariç)
+          for d in android/app/src/main/res/mipmap-*dpi; do
+            [ -d "$d" ] || continue
+            cp www/icon-512.png "$d/ic_launcher.png"
+            cp www/icon-512.png "$d/ic_launcher_round.png"
+            cp www/icon-512.png "$d/ic_launcher_foreground.png"
+          done
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/HakikatDergisi.apk
+          ls -lh /tmp/HakikatDergisi.apk
+
+      - name: APK dosyasını GitHub Release'e yayınla
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-latest"
+          NOTES="Hakikat Dergisi Android uygulaması (otomatik derleme: $(date -u '+%Y-%m-%d %H:%M UTC')). İndirip doğrudan Android telefonunuza kurabilirsiniz."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" /tmp/HakikatDergisi.apk --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" /tmp/HakikatDergisi.apk \
+              --title "Hakikat Dergisi Android APK (Son Sürüm)" \
+              --notes "$NOTES"
+          fi

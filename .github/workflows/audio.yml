@@ -1,0 +1,121 @@
+name: Dergiyi MP3'e Çevir (Sesli Dergi)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mp3_uret.py'
+      - '.github/workflows/audio.yml'
+  workflow_dispatch:
+    inputs:
+      issues:
+        description: 'MP3 yapılacak sayı numaraları (ör: 399 veya 399,398,397 — boş bırakılırsa son sayı)'
+        required: false
+        default: ''
+      voice:
+        description: 'Türkçe Neural Ses'
+        type: choice
+        default: 'tr-TR-AhmetNeural'
+        options:
+          - tr-TR-AhmetNeural
+          - tr-TR-EmelNeural
+  schedule:
+    # Her gün Türkiye saatiyle 09:30'da yeni sayı çıktıysa otomatik MP3 oluşturur
+    - cron: '30 6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audio-mp3
+  cancel-in-progress: false
+
+jobs:
+  build-mp3:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: gh-pages dalını al
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --branch gh-pages --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
+
+      - name: edge-tts kur
+        run: pip install --quiet edge-tts
+
+      - name: Hangi sayıların MP3 yapılacağını belirle ve üret
+        id: gen
+        env:
+          IN_ISSUES: ${{ inputs.issues }}
+          IN_VOICE: ${{ inputs.voice || 'tr-TR-AhmetNeural' }}
+        run: |
+          python3 - << 'PY'
+          import json, os, subprocess, sys
+          in_issues = (os.environ.get("IN_ISSUES") or "").strip()
+          voice = os.environ.get("IN_VOICE") or "tr-TR-AhmetNeural"
+          audio_p = "site/data/audio.json"
+          existing = json.load(open(audio_p, encoding="utf-8")) if os.path.isfile(audio_p) else {}
+          if in_issues:
+              targets = [x.strip() for x in in_issues.split(",") if x.strip().isdigit()]
+          else:
+              lst = json.load(open("site/data/list.json", encoding="utf-8"))
+              latest_no = str(lst[0]["no"])
+              targets = [] if latest_no in existing else [latest_no]
+          if not targets:
+              print("Yeni MP3 gerektiren sayı yok.")
+              sys.exit(0)
+          print("MP3 üretilecek sayılar:", targets)
+          subprocess.check_call([
+              "python3", "src/mp3_uret.py",
+              "--issues", ",".join(targets),
+              "--voice", voice,
+              "--data-dir", "site/data",
+              "--out-dir", "mp3_out"
+          ])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("targets=" + ",".join(targets) + "\n")
+          PY
+
+      - name: MP3 dosyalarını GitHub Release'e yükle ve audio.json güncelle
+        if: steps.gen.outputs.targets != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGETS: ${{ steps.gen.outputs.targets }}
+        run: |
+          IFS=',' read -ra ARR <<< "$TARGETS"
+          for NO in "${ARR[@]}"; do
+            TAG="audio-${NO}"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" mp3_out/${NO}/*.mp3 --clobber
+            else
+              gh release create "$TAG" mp3_out/${NO}/*.mp3 \
+                --title "Hakikat Dergisi ${NO}. Sayı (Sesli MP3)" \
+                --notes "Hakikat Dergisi ${NO}. sayı sesli dergi MP3 dosyaları."
+            fi
+          done
+
+          python3 - << 'PY'
+          import glob, json, os
+          audio_p = "site/data/audio.json"
+          idx = json.load(open(audio_p, encoding="utf-8")) if os.path.isfile(audio_p) else {}
+          for mp in glob.glob("mp3_out/*/meta.json"):
+              m = json.load(open(mp, encoding="utf-8"))
+              idx[str(m["no"])] = m
+          with open(audio_p, "w", encoding="utf-8") as f:
+              json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
+          print("audio.json güncellendi. Toplam MP3'lü sayı:", len(idx))
+          PY
+
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/audio.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sesli MP3 arşivi güncellendi: ${TARGETS}"
+            git push origin gh-pages
+          fi
