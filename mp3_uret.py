@@ -133,12 +133,15 @@ def _piper_chunk_to_mp3(args):
     cmd = [piper_bin] if piper_bin else [sys.executable, "-m", "piper"]
     wav_p = os.path.join(tmp_dir, f"c_{idx:04d}.wav")
     mp3_p = os.path.join(tmp_dir, f"c_{idx:04d}.mp3")
+    env = os.environ.copy()
+    env["OMP_NUM_THREADS"] = "1"
+    env["ORT_NUM_THREADS"] = "1"
     try:
         r1 = subprocess.run(
             cmd + ["--model", model_path, "--output_file", wav_p],
             input=ch.encode("utf-8"),
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-            timeout=180
+            env=env, timeout=180
         )
         if r1.returncode != 0:
             raise RuntimeError("piper hata: " + r1.stderr.decode("utf-8", "replace")[:300])
@@ -246,8 +249,21 @@ async def main_async():
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--out-dir", default="mp3_out")
     ap.add_argument("--gh-output", default="")
+    ap.add_argument("--update-index", default="", help="audio.json dosyasını mp3_out/*/meta.json ile güncelle")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "sametegeli-oss/HakikatDergi"))
     args = ap.parse_args()
+
+    if args.update_index:
+        import glob
+        idx = json.load(open(args.update_index, encoding="utf-8")) if os.path.isfile(args.update_index) else {}
+        for mp in glob.glob(os.path.join(args.out_dir, "*", "meta.json")):
+            m = json.load(open(mp, encoding="utf-8"))
+            idx[str(m["no"])] = m
+        os.makedirs(os.path.dirname(os.path.abspath(args.update_index)), exist_ok=True)
+        with open(args.update_index, "w", encoding="utf-8") as f:
+            json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"audio.json güncellendi. Toplam MP3'lü sayı: {len(idx)}")
+        return
 
     nos = [int(x.strip()) for x in args.issues.split(",") if x.strip().isdigit()]
     if not nos and args.auto:

@@ -83,26 +83,20 @@ jobs:
           IFS=',' read -ra ARR <<< "$TARGETS"
           for NO in "${ARR[@]}"; do
             TAG="audio-${NO}"
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" mp3_out/${NO}/*.mp3 --clobber
+            if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" mp3_out/${NO}/*.mp3 -R "$GITHUB_REPOSITORY" --clobber
             else
-              gh release create "$TAG" mp3_out/${NO}/*.mp3 \
+              gh release create "$TAG" mp3_out/${NO}/*.mp3 -R "$GITHUB_REPOSITORY" \
                 --title "Hakikat Dergisi ${NO}. Sayı (Sesli MP3)" \
                 --notes "Hakikat Dergisi ${NO}. sayı sesli dergi MP3 dosyaları."
             fi
           done
 
-          python3 -c '
-          import glob, json, os
-          audio_p = "site/data/audio.json"
-          idx = json.load(open(audio_p, encoding="utf-8")) if os.path.isfile(audio_p) else {}
-          for mp in glob.glob("mp3_out/*/meta.json"):
-              m = json.load(open(mp, encoding="utf-8"))
-              idx[str(m["no"])] = m
-          with open(audio_p, "w", encoding="utf-8") as f:
-              json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
-          print("audio.json güncellendi. Toplam MP3lü sayı:", len(idx))
-          '
+          cd site
+          git fetch origin gh-pages --depth 1
+          git reset --hard origin/gh-pages
+          cd ..
+          python3 src/mp3_uret.py --out-dir mp3_out --update-index site/data/audio.json
 
           cd site
           git config user.name "github-actions[bot]"
@@ -110,5 +104,6 @@ jobs:
           git add data/audio.json
           if ! git diff --cached --quiet; then
             git commit -m "Sesli MP3 arşivi güncellendi: ${TARGETS}"
+            git pull --rebase origin gh-pages
             git push origin gh-pages
           fi
