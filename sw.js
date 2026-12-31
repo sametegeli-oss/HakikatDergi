@@ -1,6 +1,6 @@
 // Uygulama kabuğu + çevrimdışı kapak görseli önbelleği.
 // Dergi yazıları ve notlar IndexedDB'de tutulur.
-const CACHE = 'hk-shell-v12';
+const CACHE = 'hk-shell-v13';
 const COVER_CACHE = 'hk-covers-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
