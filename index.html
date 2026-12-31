@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Hakikat Dergisi Okuyucu</title>
 <style>
-:root{--g:#1d6b5a;--g2:#36a893;--bg:#f4f2ee;--card:#fff;--tx:#222;--mut:#777;--line:#0001;--rbg:#fff;--rtx:#1d1d1d;--fs:19px;--lh:1.7;--pad:18px;--align:left;--ttsbg:#e6f6f2;--hly:#fff3a6;--hlg:#d6f5dc;--hlb:#d8ecff}
+:root{--g:#1d6b5a;--g2:#36a893;--gold:#c6a15b;--bg:#f4f2ee;--card:#fff;--tx:#222;--mut:#707070;--line:#0001;--rbg:#fff;--rtx:#1d1d1d;--fs:19px;--lh:1.7;--pad:18px;--align:left;--ttsbg:#dff5ef;--hly:#fff3a6;--hlg:#d6f5dc;--hlb:#d8ecff;--navh:58px}
 [data-theme=sepia]{--bg:#efe6d2;--card:#fbf4e4;--rbg:#f8efd9;--rtx:#3b2f1e;--mut:#86735a;--ttsbg:#eadbb9;--hly:#f3dd85;--hlg:#cfe5b8;--hlb:#cde0ea}
 [data-theme=dark]{--g:#123f36;--bg:#101010;--card:#1c1c1c;--tx:#ddd;--mut:#999;--line:#fff1;--rbg:#141414;--rtx:#d2d2d2;--ttsbg:#17352e;--hly:#4c4312;--hlg:#1a3d24;--hlb:#18334a}
 [data-theme=amoled]{--g:#0c2b25;--bg:#000;--card:#121212;--tx:#d4d4d4;--mut:#888;--line:#fff2;--rbg:#000;--rtx:#c8c8c8;--ttsbg:#102b24;--hly:#453c0e;--hlg:#13331c;--hlb:#11293d}
@@ -21,14 +21,19 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid #8885;border-radius:8px;padding:8px}
-.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 6px 8px 12px;display:flex;align-items:center;gap:2px;box-shadow:0 1px 4px #0003}
-.top h1{font-size:18px;margin:0;flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dimmer{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:90}
+
+/* ===== ÜST BAR ===== */
+.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 6px 8px 14px;display:flex;align-items:center;gap:2px;box-shadow:0 1px 5px #0003}
+.top h1{font-size:18px;margin:0;flex:1;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .tt{flex:1;min-width:0;margin-right:4px}
 .top .tt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .tt small{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{background:none;border:0;color:inherit;font-size:19px;padding:6px 8px;border-radius:8px;line-height:1;flex:none}
 .ib:active,.ib.on{background:#fff3}
-#banner{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14px;background:#e8f4f0;color:#134;border-bottom:1px solid var(--line)}
+
+/* ===== BİLDİRİM BANNER ===== */
+#banner{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13.5px;background:#e8f4f0;color:#134;border-bottom:1px solid var(--line)}
 #banner.new{background:#fff3cd;color:#5c4400;font-weight:600}
 #banner.ok{background:#d9f2e6;color:#0d4a2f}
 #banner.err{background:#fde2e1;color:#7a1712}
@@ -36,35 +41,75 @@ select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px sol
 #banner button{border:0;background:#0002;border-radius:6px;padding:4px 10px;font-size:13px}
 .spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
-.cont{display:flex;gap:12px;margin:12px 12px 4px;padding:12px;background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0002;align-items:center;border:0;width:calc(100% - 24px);text-align:left}
-.cont img{width:58px;aspect-ratio:300/415;object-fit:cover;border-radius:6px;background:#ccc}
+
+/* ===== ANA GÖRÜNÜM & ALT MENÜ ===== */
+#shell{min-height:100%;padding-bottom:calc(var(--navh) + 74px + env(safe-area-inset-bottom))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px #0001}
+.bnav button{flex:1;border:0;background:none;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);position:relative}
+.bnav button .ni{font-size:20px;line-height:1.1}
+.bnav button.on{color:var(--g2);font-weight:700}
+.bnav button.on::before{content:'';position:absolute;top:0;left:22%;right:22%;height:2.5px;background:var(--g2);border-radius:0 0 3px 3px}
+
+/* Kalıcı Mini TTS Çubuğu (kütüphanede gezerken çalmaya devam eder) */
+#miniTts{position:fixed;left:8px;right:8px;bottom:calc(var(--navh) + 8px + env(safe-area-inset-bottom));z-index:9;background:var(--g);color:#fff;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 18px #0005}
+#miniTts .mi{flex:1;min-width:0;cursor:pointer}
+#miniTts .mi b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#miniTts .mi small{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#miniTts button{border:0;background:#fff2;color:#fff;border-radius:9px;padding:6px 9px;font-size:14px;flex:none}
+#miniTts button:active{background:#fff4}
+
+/* ===== KÜTÜPHANE ===== */
+.cont{display:flex;gap:12px;margin:12px 12px 6px;padding:12px;background:var(--card);border-radius:14px;box-shadow:0 2px 8px #0001;align-items:center;border:1px solid var(--line);width:calc(100% - 24px);text-align:left}
+.cont img{width:56px;aspect-ratio:300/415;object-fit:cover;border-radius:7px;background:#2a7d6b}
 .cont .ci{flex:1;min-width:0}
-.cont small{color:var(--g2);font-weight:700;font-size:12px;letter-spacing:.3px}
-.cont b{display:block;font-size:16px;margin:2px 0}
+.cont small{color:var(--g2);font-weight:700;font-size:11px;letter-spacing:.4px}
+.cont b{display:block;font-size:15.5px;margin:2px 0}
 .cont .ca{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tools{display:flex;gap:6px;padding:10px 12px;align-items:center;flex-wrap:wrap}
-.tools input{flex:1 1 160px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px}
+.tools{display:flex;gap:6px;padding:8px 12px 6px;align-items:center}
+.tools input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14.5px}
 .seg{display:flex;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line);flex-shrink:0}
 .seg button{border:0;background:none;padding:8px 10px;font-size:12.5px;white-space:nowrap}
-.seg button.on{background:var(--g2);color:#fff}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px;padding:4px 12px 60px}
+.seg button.on{background:var(--g2);color:#fff;font-weight:600}
+.chips{display:flex;gap:6px;padding:2px 12px 8px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:5px 11px;border-radius:16px;font-size:12.5px;white-space:nowrap;flex:none}
+.chip.on{background:var(--g2);color:#fff;border-color:var(--g2);font-weight:600}
+#dlBar{margin:2px 12px 8px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+#dlBar .dli{flex:1;min-width:140px}
+#dlBar .dli b{display:block;font-size:13px}
+#dlBar .dli small{color:var(--mut);font-size:11.5px}
+#dlBar .pb{width:100%;margin-top:5px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:15px 10px;padding:4px 12px 20px}
+#grid.list{display:flex;flex-direction:column;gap:8px}
 .card{border:0;background:none;padding:0;text-align:left;min-width:0}
-.cv{position:relative;aspect-ratio:300/415;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#2a7d6b,#16483e);box-shadow:0 2px 6px #0003}
+.cv{position:relative;aspect-ratio:300/415;border-radius:9px;overflow:hidden;background:linear-gradient(135deg,#2a7d6b,#16483e);box-shadow:0 2px 6px #0003}
 .cv img{width:100%;height:100%;object-fit:cover;display:block}
 .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700}
-.badge{position:absolute;right:5px;bottom:5px;background:#000b;color:#fff;font-size:11px;padding:3px 7px;border-radius:10px}
+.badge{position:absolute;right:5px;bottom:5px;background:#000b;color:#fff;font-size:10.5px;padding:3px 7px;border-radius:10px}
 .badge.ok{background:var(--g2)}
 .badge.dl{background:#c58a00}
 .new{position:absolute;left:0;top:8px;background:#d33;color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:0 6px 6px 0}
-.ct{font-weight:600;font-size:14px;margin-top:6px}
-.cd{font-size:12px;color:var(--mut)}
+.ct{font-weight:600;font-size:13.5px;margin-top:5px}
+.cd{font-size:11.5px;color:var(--mut)}
+.lcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;text-align:left;width:100%}
+.lcard .cv{width:46px;flex:none;border-radius:6px}
+.lcard .li{flex:1;min-width:0}
+.lcard b{display:block;font-size:14.5px}
+.lcard small{color:var(--mut);font-size:12px}
 .pb{height:4px;background:#8884;border-radius:2px;margin-top:4px;overflow:hidden}
 .pb i{display:block;height:100%;background:var(--g2)}
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;line-height:1.5}
-.sres{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
-.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:34px 14px;line-height:1.55;font-size:14px}
+
+/* ===== ARAMA SEKME ===== */
+.spane{padding:10px 12px}
+.sbox{display:flex;gap:6px;margin-bottom:8px}
+.sbox input{flex:1;min-width:0;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px}
+.sfilters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.sfilters select{flex:1;min-width:120px;padding:7px 9px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+.sres{display:flex;flex-direction:column;gap:10px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:13px}
 .shead b{color:var(--g2)}
-.sitem{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-align:left;width:100%}
+.sitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-align:left;width:100%}
 .sitem .sh{display:flex;align-items:flex-start;gap:8px}
 .sitem .sck{width:18px;height:18px;margin-top:2px;accent-color:var(--g2);flex:none}
 .sitem .st{flex:1;min-width:0;cursor:pointer}
@@ -76,16 +121,27 @@ select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px sol
 .sact button.pri{background:var(--g2);color:#fff;font-weight:600}
 .sitem mark,mark.srch{background:#ffdf5d;color:#111;padding:0 2px;border-radius:3px}
 mark.srch.cur{background:#ff8c00;color:#fff}
-#dlBar{margin:0 12px 8px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
-#dlBar .dli{flex:1;min-width:140px}
-#dlBar .dli b{display:block;font-size:13.5px}
-#dlBar .dli small{color:var(--mut);font-size:12px}
-#dlBar .pb{width:100%;margin-top:5px}
+
+/* ===== DİZİLER & NOTLAR SEKME ===== */
+.sergrid{display:flex;flex-direction:column;gap:8px}
+.sercard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;text-align:left;width:100%}
+.sercard .sic{width:40px;height:40px;border-radius:10px;background:var(--ttsbg);color:var(--g2);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;font-weight:700}
+.sercard .si{flex:1;min-width:0}
+.sercard b{display:block;font-size:14.5px}
+.sercard small{color:var(--mut);font-size:12px}
+.bmlist{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.bmitem{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;border-left:4px solid var(--g2)}
+.bmitem.y{border-left-color:#e0b800}.bmitem.g{border-left-color:#2e9e4f}.bmitem.b{border-left-color:#2f80ed}
+.bmitem .bmh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.bmitem .bmt{font-size:14px;margin:5px 0;line-height:1.45;cursor:pointer}
+.bmitem .bmn{font-size:13px;color:var(--g2);background:var(--bg);padding:6px 8px;border-radius:6px;margin-top:4px}
+
+/* ===== OKUYUCU ===== */
 #reader{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--rbg);color:var(--rtx);z-index:10}
 #reader.focus .top,#reader.focus .rbar,#reader.focus #findBar{display:none!important}
 #exitFocus{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;border:0;background:#0009;color:#fff;padding:8px 13px;border-radius:20px;font-size:13px;box-shadow:0 2px 8px #0004}
 #rbody{flex:1;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-article{max-width:740px;margin:0 auto;padding:20px var(--pad) 50px;font-size:var(--fs);line-height:var(--lh);text-align:var(--align);word-wrap:break-word}
+article{max-width:740px;margin:0 auto;padding:20px var(--pad) 60px;font-size:var(--fs);line-height:var(--lh);text-align:var(--align);word-wrap:break-word}
 [data-font=serif] article{font-family:Georgia,"Noto Serif","Times New Roman",serif}
 article img{max-width:100%;height:auto;border-radius:4px}
 article h1,article h2,article h3,article h4,article h5,article h6{line-height:1.35;margin:.9em 0 .5em;text-align:left}
@@ -109,12 +165,10 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 .p-sel{outline:2px dashed var(--g2);outline-offset:2px;border-radius:5px}
 .inote{font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;background:var(--card);border-left:3px solid var(--g2);padding:6px 10px;margin:4px 0 10px;border-radius:0 6px 6px 0;color:var(--tx);box-shadow:0 1px 3px #0001;text-align:left}
 .inote small{color:var(--g2);font-weight:700;margin-right:6px}
-/* Yazı içi arama çubuğu */
 #findBar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);font-size:14px}
 #findBar input{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid #8885;background:var(--bg);color:var(--tx);font-size:14px}
 #findBar button{border:0;background:var(--line);padding:6px 10px;border-radius:8px;font-size:13px}
 #findCount{font-size:12px;color:var(--mut);white-space:nowrap}
-/* Sesli okuma (TTS) mini oynatıcı */
 #ttsBar{background:var(--card);border-top:2px solid var(--g2);padding:8px 10px;box-shadow:0 -2px 10px #0002;font-size:13px}
 .tts-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .tts-stat{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);font-size:12px}
@@ -124,12 +178,10 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 .tts-ctl .play{background:var(--g2);color:#fff;font-weight:700;padding:8px 20px;font-size:16px}
 .tts-pill{font-size:12px!important;padding:6px 9px!important;font-weight:600}
 .tts-pill.on{background:var(--g2)!important;color:#fff}
-/* Otomatik kaydırma çubuğu */
 #asBar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--card);border-top:1px solid var(--g2);font-size:13px}
 #asBar span{flex:1;font-weight:600;color:var(--g2)}
 #asBar button{border:0;background:var(--line);padding:6px 11px;border-radius:8px}
-/* Paragraf hızlı işlem çubuğu */
-#pbar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;box-shadow:0 -2px 8px #0002}
+#pbar{display:flex;align-items:center;gap:5px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto;box-shadow:0 -2px 8px #0002}
 #pbar button{border:0;background:var(--line);padding:7px 10px;border-radius:9px;font-size:12.5px;white-space:nowrap;flex:none}
 #pbar button.pri{background:var(--g2);color:#fff;font-weight:600}
 .rbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--rbg);font-size:13px}
@@ -140,8 +192,10 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 #rprog{position:absolute;left:0;right:0;height:3px;top:0;z-index:2;pointer-events:none}
 #rprog i{display:block;height:100%;width:0;background:var(--g2)}
 .rwrap{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+
+/* ===== ALT SAYFA (SHEET) & KART STÜDYOSU ===== */
 .sheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet .in{background:var(--card);color:var(--tx);width:100%;max-width:720px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet .in{background:var(--card);color:var(--tx);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet h3{margin:12px 0 8px;font-size:16px;display:flex;align-items:center;gap:6px}
 .sheet h3 span{flex:1}
 .toc{list-style:none;margin:0;padding:0}
@@ -160,12 +214,6 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 .btn.red{background:#c0392b}
 .btn.sm{padding:6px 10px;font-size:12.5px}
 .note{font-size:12px;color:var(--mut);line-height:1.5}
-.bmlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.bmitem{background:var(--bg);border-radius:10px;padding:10px 12px;border-left:4px solid var(--g2)}
-.bmitem.y{border-left-color:#e0b800}.bmitem.g{border-left-color:#2e9e4f}.bmitem.b{border-left-color:#2f80ed}
-.bmitem .bmh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
-.bmitem .bmt{font-size:14px;margin:4px 0;line-height:1.45;cursor:pointer}
-.bmitem .bmn{font-size:13px;color:var(--g2);background:var(--card);padding:6px 8px;border-radius:6px;margin-top:4px}
 .swatches{display:flex;gap:8px}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent}
 .sw.on{border-color:var(--tx);transform:scale(1.1)}
@@ -173,30 +221,88 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 .stat{background:var(--bg);border-radius:10px;padding:10px 6px;text-align:center}
 .stat b{display:block;font-size:18px;color:var(--g2)}
 .stat small{font-size:11px;color:var(--mut)}
+#qCanvas{width:100%;max-width:340px;display:block;margin:8px auto;border-radius:12px;box-shadow:0 4px 16px #0003}
 #toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222e;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:50;max-width:90vw;text-align:center;transition:opacity .3s;pointer-events:none}
 </style>
 </head>
 <body>
-<!-- ===== KÜTÜPHANE ===== -->
-<div id="library">
+<div id="dimmer"></div>
+
+<!-- ===== ANA KABUK (4 SEKME) ===== -->
+<div id="shell">
   <header class="top">
-    <h1>Hakikat Dergisi</h1>
-    <button class="ib" id="btnBookmarks" title="Yer İmleri ve Notlar">🔖</button>
+    <h1 id="topTitle">Hakikat Dergisi</h1>
+    <button class="ib" id="btnView" title="Görünüm (Kapak / Liste)">☷</button>
     <button class="ib" id="btnRefresh" title="Yeni sayıları kontrol et">⟳</button>
     <button class="ib" id="btnSettings" title="Ayarlar">⚙</button>
   </header>
   <div id="banner" hidden><div class="spin" id="bSpin"></div><span id="bText"></span><button id="bBtn" hidden></button></div>
-  <button class="cont" id="cont" hidden></button>
-  <div class="tools">
-    <input id="q" type="search" placeholder="Sayı no veya yıl ara…" autocomplete="off">
-    <div class="seg">
-      <button data-f="all" class="on">Tümü</button>
-      <button data-f="dl">İndirilen</button>
-      <button data-f="txt">Metin Ara</button>
+
+  <!-- SEKME 1: KÜTÜPHANE -->
+  <div id="tab-lib">
+    <button class="cont" id="cont" hidden></button>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Sayı no veya ay/yıl ara…" autocomplete="off">
+      <div class="seg">
+        <button data-f="all" class="on">Tümü</button>
+        <button data-f="dl">İndirilen</button>
+      </div>
     </div>
+    <div class="chips" id="yearChips"></div>
+    <div id="dlBar" hidden></div>
+    <div id="grid"></div>
   </div>
-  <div id="dlBar" hidden></div>
-  <div id="grid"></div>
+
+  <!-- SEKME 2: ARŞİVDE ARA -->
+  <div id="tab-search" class="spane" hidden>
+    <div class="sbox">
+      <input id="sq" type="search" placeholder="Tüm sayılarda ara (ör. sabır şükür)…" autocomplete="off">
+      <button class="btn" id="sGo">Ara</button>
+    </div>
+    <div class="sfilters">
+      <select id="sYear"><option value="">Tüm yıllar</option></select>
+      <select id="sCat">
+        <option value="">Tüm yazılar</option>
+        <option value="basyazi">Sadece Başyazılar</option>
+        <option value="dizi">Sadece Dizi Yazılar</option>
+      </select>
+    </div>
+    <div class="chips" id="sHist" style="padding-left:0;padding-right:0"></div>
+    <div id="sOut"></div>
+  </div>
+
+  <!-- SEKME 3: DİZİLER & KATEGORİLER -->
+  <div id="tab-series" class="spane" hidden>
+    <div id="serOut"></div>
+  </div>
+
+  <!-- SEKME 4: NOTLARIM & YER İMLERİ -->
+  <div id="tab-notes" class="spane" hidden>
+    <div class="chips" id="bmFilter" style="padding-left:0;padding-right:0">
+      <button class="chip on" data-bmf="all">Tümü</button>
+      <button class="chip" data-bmf="hl">🖍️ Vurgular</button>
+      <button class="chip" data-bmf="note">📝 Notlar</button>
+      <button class="chip" data-bmf="bm">🔖 Yer İmleri</button>
+    </div>
+    <div id="notesOut"></div>
+  </div>
+
+  <!-- Kalıcı Mini Sesli Oynatıcı -->
+  <div id="miniTts" hidden>
+    <div class="mi" id="miniTtsOpen"><b id="miniTtsTitle"></b><small id="miniTtsSub"></small></div>
+    <button id="miniPrev" title="Önceki satır">⏮</button>
+    <button id="miniPlay" title="Oynat/Duraklat">⏸</button>
+    <button id="miniNext" title="Sonraki satır">⏭</button>
+    <button id="miniClose" title="Kapat">✕</button>
+  </div>
+
+  <!-- Alt Menü Çubuğu -->
+  <nav class="bnav" id="bnav">
+    <button class="on" data-tab="lib"><span class="ni">📚</span><span>Kütüphane</span></button>
+    <button data-tab="search"><span class="ni">🔍</span><span>Arşivde Ara</span></button>
+    <button data-tab="series"><span class="ni">📖</span><span>Diziler</span></button>
+    <button data-tab="notes"><span class="ni">🔖</span><span>Notlarım</span></button>
+  </nav>
 </div>
 
 <!-- ===== OKUYUCU ===== -->
@@ -224,6 +330,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
   <!-- Paragraf hızlı işlem çubuğu -->
   <div id="pbar" hidden>
     <button class="pri" data-pa="tts">🔊 Buradan oku</button>
+    <button data-pa="card">🎨 Kart</button>
     <button data-pa="hl">🖍️ Vurgula / Not</button>
     <button data-pa="bm">🔖 Yer imi</button>
     <button data-pa="copy">📋 Kopyala</button>
@@ -261,18 +368,19 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
   <button id="exitFocus" hidden>⤢ Menüleri Göster</button>
 </section>
 
-<!-- ===== SAYFALAR (sheet) ===== -->
+<!-- ===== SAYFALAR (sheet) & GİZLİ YEDEK YÜKLEYİCİ ===== -->
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
 <div id="toast" hidden></div>
 
 <script>
 'use strict';
 /* =========================================================
-   Hakikat Dergisi Okuyucu — Gelişmiş Mobil Sürüm
+   Hakikat Dergisi Okuyucu — Pro Sürüm (v3)
    - IndexedDB v2: issues, articles, progress, bookmarks, meta
-   - Paragraf bazlı Sesli Okuma (TTS), uyku zamanlayıcısı, hız/ses/ton
-   - Yazı içi ve tüm arşivde metin arama, yer imi, vurgulama, not alma
-   - Otomatik kaydırma (teleprompter), odak modu, ekranı açık tutma
+   - 4 Sekmeli mobil arayüz: Kütüphane, Arşivde Ara, Diziler, Notlarım
+   - Satır satır TTS + Türkçe telaffuz filtresi + kalıcı mini oynatıcı + satır kaydı
+   - Çoklu kelime Türkçe arama, Görsel Alıntı Kartı (PNG), Yedekle/Geri Yükle
    ========================================================= */
 const SITE = 'https://www.hakikat.com';
 const LIST_URL = SITE + '/hakikat-dergisi';
@@ -280,9 +388,10 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean = s => (s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
 const normTr = s => (s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr').replace(/[âÂ]/g, 'a').replace(/[îÎ]/g, 'i').replace(/[ûÛ]/g, 'u');
-function buildAccentRegex(term) {
-  const escRe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pat = [...escRe].map(ch => {
+
+function buildWordRegex(word) {
+  const escRe = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return [...escRe].map(ch => {
     const l = normTr(ch);
     if (l === 'a') return '[aAâÂ]';
     if (l === 'i') return '[iİîÎ]';
@@ -290,13 +399,29 @@ function buildAccentRegex(term) {
     if (l === 'u') return '[uUûÛ]';
     return ch;
   }).join('');
-  return new RegExp('(' + pat + ')', 'gi');
+}
+function parseSearchTerms(raw) {
+  const s = (raw || '').trim();
+  const terms = [];
+  const re = /"([^"]+)"|(\S+)/g; let m;
+  while ((m = re.exec(s))) {
+    const t = (m[1] || m[2] || '').trim();
+    if (t.length >= 2) terms.push(t);
+  }
+  return terms.length ? terms : (s.length >= 2 ? [s] : []);
+}
+function buildAccentRegex(term) {
+  const words = parseSearchTerms(term);
+  if (!words.length) return /(?!)/g;
+  return new RegExp('(' + words.map(buildWordRegex).join('|') + ')', 'gi');
 }
 
 /* ---------------- Ayarlar ---------------- */
 let settings = Object.assign({
   fs: 19, lh: 1.7, pad: 18, align: 'left', theme: 'light', font: 'serif', proxy: '',
-  ttsRate: 1.0, ttsPitch: 1.0, ttsVoice: '', ttsAutoNext: true, wakeLock: false, asSpeed: 3
+  dim: 0, view: 'grid', autoHide: false,
+  ttsRate: 1.0, ttsPitch: 1.0, ttsVoice: '', ttsAutoNext: true, ttsNatural: true,
+  wakeLock: false, asSpeed: 3
 }, JSON.parse(localStorage.getItem('hk_settings') || '{}'));
 
 function applySettings() {
@@ -306,6 +431,7 @@ function applySettings() {
   r.style.setProperty('--lh', settings.lh);
   r.style.setProperty('--pad', settings.pad + 'px');
   r.style.setProperty('--align', settings.align);
+  $('#dimmer').style.opacity = Math.max(0, Math.min(0.65, settings.dim || 0));
   const tc = settings.theme === 'amoled' ? '#0c2b25' : settings.theme === 'dark' ? '#123f36' : '#1d6b5a';
   document.querySelector('meta[name=theme-color]').content = tc;
 }
@@ -350,9 +476,13 @@ const DB = {
       c.onsuccess = () => { const k = c.result; if (k) { s.delete(k.primaryKey); k.continue(); } };
     });
   },
-  // Bellek dostu akış araması: tüm indirilen yazıları tek tek cursor ile tarar, eşleşen tam paragrafları döndürür
-  searchArticles(term, maxHits = 300) {
-    const q = normTr(term.trim());
+  // Çoklu kelime (VE) + yıl + kategori filtreli bellek dostu akış araması
+  searchArticles(term, opts = {}, maxHits = 300) {
+    const terms = parseSearchTerms(term).map(normTr);
+    if (!terms.length) return Promise.resolve({ hits: [], totalMatches: 0, totalIssues: 0, scannedArticles: 0 });
+    const yearFilter = opts.year || '';
+    const catFilter = opts.cat || '';
+    const yearMap = new Map(issues.map(i => [i.no, yearOf(i)]));
     return new Promise((res, rej) => {
       const hits = [], issueSet = new Set();
       let totalMatches = 0, scannedArticles = 0;
@@ -365,28 +495,36 @@ const DB = {
           res({ hits, totalMatches, totalIssues: issueSet.size, scannedArticles });
           return;
         }
-        scannedArticles++;
         const a = c.value;
+        if (yearFilter && yearMap.get(a.no) !== yearFilter) { c.continue(); return; }
+        const sub = a.subtitle || '';
+        if (catFilter === 'basyazi' && !/ismail yavuz|başyazı/i.test(sub)) { c.continue(); return; }
+        if (catFilter === 'dizi' && !/^dizi yazı/i.test(sub)) { c.continue(); return; }
+        scannedArticles++;
         const blocks = (a.html || '')
           .split(/(?:<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>)+/i)
           .map(x => clean(x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ')))
           .filter(x => x.length > 2);
         let artHits = 0;
         for (const para of blocks) {
-          if (normTr(para).includes(q)) {
+          const np = normTr(para);
+          if (terms.every(w => np.includes(w))) {
             totalMatches++;
             issueSet.add(a.no);
             if (hits.length < maxHits && artHits < 5) {
-              hits.push({ id: a.id, no: a.no, title: a.title, subtitle: a.subtitle || '', date: a.date || '', para });
+              hits.push({ id: a.id, no: a.no, title: a.title, subtitle: sub, date: a.date || '', para });
               artHits++;
             }
           }
         }
-        if (!artHits && normTr(a.title + ' ' + (a.subtitle || '')).includes(q)) {
-          totalMatches++;
-          issueSet.add(a.no);
-          if (hits.length < maxHits) {
-            hits.push({ id: a.id, no: a.no, title: a.title, subtitle: a.subtitle || '', date: a.date || '', para: blocks[0] || a.title });
+        if (!artHits) {
+          const nh = normTr(a.title + ' ' + sub);
+          if (terms.every(w => nh.includes(w))) {
+            totalMatches++;
+            issueSet.add(a.no);
+            if (hits.length < maxHits) {
+              hits.push({ id: a.id, no: a.no, title: a.title, subtitle: sub, date: a.date || '', para: blocks[0] || a.title });
+            }
           }
         }
         c.continue();
@@ -399,7 +537,7 @@ const DB = {
 /* ---------------- Ekranı Açık Tutma (Wake Lock) ---------------- */
 let wakeLockObj = null;
 async function updateWakeLock() {
-  const need = Boolean(cur && (TTS.playing || AutoScroll.active || settings.wakeLock));
+  const need = Boolean((cur && (AutoScroll.active || settings.wakeLock)) || TTS.playing);
   if (!('wakeLock' in navigator)) return;
   if (need && !wakeLockObj) {
     try { wakeLockObj = await navigator.wakeLock.request('screen'); wakeLockObj.addEventListener('release', () => { wakeLockObj = null; }); } catch (e) {}
@@ -408,7 +546,7 @@ async function updateWakeLock() {
   }
 }
 
-/* ---------------- Ağ (CORS çözümü) ---------------- */
+/* ---------------- Ağ & Statik JSON ---------------- */
 const PUBLIC_PROXIES = ['https://corsproxy.io/?url={url}', 'https://api.allorigins.win/raw?url={url}', 'https://api.codetabs.com/v1/proxy?quest={url}'];
 function candidates() {
   const list = [];
@@ -471,6 +609,7 @@ const parseDoc = h => new DOMParser().parseFromString(h, 'text/html');
 const abs = s => { try { return new URL(s, SITE + '/').href; } catch (e) { return s; } };
 const thumb = u => u ? u + '?width=300&height=415&mode=crop&quality=75' : '';
 const dateOf = i => (i.title || '').split(',').slice(1).join(',').trim();
+const yearOf = i => ((i.title || '').match(/\b(19|20)\d{2}\b/) || [''])[0];
 
 function parseList(html) {
   const d = parseDoc(html), map = new Map();
@@ -489,7 +628,6 @@ function parseList(html) {
   });
   return [...map.values()];
 }
-
 function parseIssue(html, no) {
   const d = parseDoc(html);
   const img = d.querySelector('.DergiDetay-Img img');
@@ -506,7 +644,6 @@ function parseIssue(html, no) {
     links
   };
 }
-
 function parseArticle(html) {
   const d = parseDoc(html);
   const t = s => clean(d.querySelector(s)?.textContent);
@@ -516,7 +653,6 @@ function parseArticle(html) {
     html: sanitize(d.querySelector('.EserleriDetayOkumaContent'))
   };
 }
-
 function sanitize(el) {
   if (!el) return '';
   el = el.cloneNode(true);
@@ -560,7 +696,6 @@ function downloadIssue(no) {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const iss = (await DB.get('issues', no)) || { no, title: no + '.SAYI', path: `/hakikat-dergisi/${no}-sayi` };
     setCardProgress(no, 0);
-    // 1) GitHub Pages statik JSON arşivi varsa tek istekte indirip yazı yazı IndexedDB'ye kaydet
     const jData = await fetchStaticJson(`data/issues/${no}.json`);
     if (jData && Array.isArray(jData.articles) && jData.articles.length) {
       localStorage.setItem('hk_working', '{github-pages}');
@@ -573,7 +708,6 @@ function downloadIssue(no) {
       const ix = issues.findIndex(x => x.no === no); if (ix >= 0) issues[ix] = iss;
       return iss;
     }
-    // 2) Aksi halde hakikat.com üzerinden canlı çek
     const info = parseIssue(await retry(() => fetchText(SITE + iss.path)), no);
     if (!info.links.length && !info.intro) throw new Error('Sayı içeriği bulunamadı');
     const toc = [];
@@ -615,11 +749,8 @@ async function checkUpdates(manual) {
     if (!navigator.onLine) { banner('Çevrimdışısınız — indirilen sayıları okuyabilirsiniz.', 'err', 5000); return; }
     banner('Yeni sayılar kontrol ediliyor…', '', 0, true);
     let list = await fetchStaticJson('data/list.json');
-    if (Array.isArray(list) && list.length) {
-      localStorage.setItem('hk_working', '{github-pages}');
-    } else {
-      list = parseList(await retry(() => fetchText(LIST_URL), 1));
-    }
+    if (Array.isArray(list) && list.length) localStorage.setItem('hk_working', '{github-pages}');
+    else list = parseList(await retry(() => fetchText(LIST_URL), 1));
     if (!list.length) throw new Error('Sayı listesi okunamadı');
     const old = new Map((await DB.all('issues')).map(i => [i.no, i]));
     await DB.putMany('issues', list.map(x => { const e = old.get(x.no); return e ? Object.assign(e, { title: x.title, path: x.path, cover: e.cover || x.cover, ready: x.ready }) : x; }));
@@ -651,14 +782,44 @@ async function checkUpdates(manual) {
   } finally { checking = false; }
 }
 
-/* ---------------- Kütüphane ekranı, Paylaşım & Tam Metin Arama ---------------- */
-let issues = [], progressMap = new Map(), filter = 'all', query = '', srchT = 0;
-let lastSearch = { term: '', hits: [], totalMatches: 0, totalIssues: 0, scannedArticles: 0, shown: 30, selected: new Set() };
+/* =========================================================
+   SEKMELER, KÜTÜPHANE, ARŞİV ARAMA, DİZİLER, NOTLAR
+   ========================================================= */
+let activeTab = 'lib', issues = [], progressMap = new Map(), filter = 'all', yearFilter = '', query = '';
+let searchHist = JSON.parse(localStorage.getItem('hk_shist') || '[]');
+let lastSearch = { term: '', hits: [], totalMatches: 0, totalIssues: 0, shown: 30, selected: new Set() };
+let activeSeries = null, seriesAsc = false, bmFilter = 'all';
+
+function switchTab(tab) {
+  activeTab = tab;
+  ['lib', 'search', 'series', 'notes'].forEach(t => { $('#tab-' + t).hidden = t !== tab; });
+  document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const titles = { lib: 'Hakikat Dergisi', search: 'Arşivde Ara', series: 'Dizi Yazılar', notes: 'Yer İmleri & Notlarım' };
+  $('#topTitle').textContent = titles[tab] || 'Hakikat Dergisi';
+  $('#btnView').hidden = tab !== 'lib';
+  if (tab === 'search') { renderSearchMeta(); if (!$('#sq').value.trim()) renderSearchEmpty(); }
+  else if (tab === 'series') renderSeries();
+  else if (tab === 'notes') renderNotesTab();
+}
+
 async function refreshLibrary() {
   issues = (await DB.all('issues')).sort((a, b) => b.no - a.no);
   progressMap = new Map((await DB.all('progress')).map(p => [p.no, p]));
-  renderDlBar(); renderLibrary(); renderContinue();
+  renderYearChips(); renderDlBar(); renderLibrary(); renderContinue();
+  if (activeTab === 'series') renderSeries();
+  if (activeTab === 'notes') renderNotesTab();
+  if (activeTab === 'search') renderSearchMeta();
 }
+
+function renderYearChips() {
+  const years = [...new Set(issues.map(yearOf).filter(Boolean))].sort((a, b) => b - a);
+  $('#yearChips').innerHTML = `<button class="chip ${!yearFilter ? 'on' : ''}" data-yr="">Tüm Yıllar</button>`
+    + years.map(y => `<button class="chip ${yearFilter === y ? 'on' : ''}" data-yr="${y}">${y}</button>`).join('');
+  const sy = $('#sYear'), curY = sy.value;
+  sy.innerHTML = `<option value="">Tüm yıllar (${years.length})</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+  sy.value = curY;
+}
+
 function renderDlBar(done = 0, total = 0, curNo = 0) {
   const bar = $('#dlBar');
   if (!issues.length) { bar.hidden = true; return; }
@@ -669,18 +830,236 @@ function renderDlBar(done = 0, total = 0, curNo = 0) {
   if (allRunning) {
     const pct = total ? Math.round(done / total * 100) : 0;
     bar.innerHTML = `<div class="dli"><b>Tüm sayılar indiriliyor: ${done} / ${total} (%${pct})</b>
-      <small>${curNo ? curNo + '. sayı işleniyor…' : 'Hazırlanıyor…'} (İndirilen: ${dlCount}/${avail.length})</small>
+      <small>${curNo ? curNo + '. sayı işleniyor…' : 'Hazırlanıyor…'} (Cihazda: ${dlCount}/${avail.length})</small>
       <div class="pb"><i style="width:${pct}%"></i></div></div>
       <button class="btn sm red" data-dl="stop">Durdur</button>`;
   } else if (remCount > 0) {
     bar.innerHTML = `<div class="dli"><b>📥 ${dlCount} / ${avail.length} sayı cihazda</b>
-      <small>Tüm sayılarda arama ve çevrimdışı okuma için indirin</small></div>
+      <small>Tam arşivde arama, diziler ve çevrimdışı okuma için indirin</small></div>
       <button class="btn sm" data-dl="start">⬇ Tümünü İndir (${remCount})</button>`;
   } else {
     bar.innerHTML = `<div class="dli"><b>✓ Tüm sayılar cihazda (${dlCount} / ${issues.length})</b>
-      <small>Tüm arşivde çevrimdışı okuma ve metin arama hazır</small></div>`;
+      <small>Tüm arşivde çevrimdışı okuma, diziler ve anlık arama hazır</small></div>`;
   }
 }
+
+function pctOf(i) {
+  const p = progressMap.get(i.no);
+  if (!p || !i.toc || !i.toc.length) return 0;
+  return Math.max(1, Math.min(100, Math.round((p.idx + (p.ratio || 0)) / i.toc.length * 100)));
+}
+function cardInner(i) {
+  const pct = pctOf(i);
+  const st = downloading.has(i.no) ? `<span class="badge dl" data-pct="${i.no}">İndiriliyor…</span>`
+    : i.downloaded ? `<span class="badge ok">${pct >= 100 ? '✓ Okundu' : pct ? '%' + pct : '✓'}</span>` : '<span class="badge">⬇</span>';
+  if (settings.view === 'list') {
+    const nArt = i.toc ? `${i.toc.length} yazı` : (i.downloaded ? 'İndirildi' : 'İndirmek için dokunun');
+    return `<div class="cv"><div class="ph" style="font-size:16px">${i.no}</div>${i.cover ? `<img loading="lazy" src="${esc(thumb(i.cover))}" alt="" onerror="this.remove()">` : ''}</div>
+      <div class="li"><b>${i.no}. Sayı · ${esc(dateOf(i))}</b><small>${nArt}${i.isNew ? ' · 🆕 YENİ' : ''}</small>${pct ? `<div class="pb"><i style="width:${pct}%"></i></div>` : ''}</div>
+      <span class="badge ${downloading.has(i.no) ? 'dl' : i.downloaded ? 'ok' : ''}" style="position:static" ${downloading.has(i.no) ? `data-pct="${i.no}"` : ''}>${downloading.has(i.no) ? '…' : i.downloaded ? (pct ? '%' + pct : '✓') : '⬇'}</span>`;
+  }
+  return `<div class="cv"><div class="ph">${i.no}</div>${i.cover ? `<img loading="lazy" src="${esc(thumb(i.cover))}" alt="" onerror="this.remove()">` : ''}${st}${i.isNew ? '<span class="new">YENİ</span>' : ''}</div>
+    <div class="ct">${i.no}. Sayı</div><div class="cd">${esc(dateOf(i)) || '&nbsp;'}</div>
+    ${pct ? `<div class="pb"><i style="width:${pct}%"></i></div>` : ''}`;
+}
+function renderLibrary() {
+  const g = $('#grid');
+  g.classList.toggle('list', settings.view === 'list');
+  const q = normTr(query.trim());
+  const list = issues.filter(i =>
+    (filter === 'all' || i.downloaded) &&
+    (!yearFilter || yearOf(i) === yearFilter) &&
+    (!q || String(i.no).includes(q) || normTr(i.title).includes(q))
+  );
+  const cls = settings.view === 'list' ? 'lcard card' : 'card';
+  g.innerHTML = list.map(i => `<button class="${cls}" data-no="${i.no}">${cardInner(i)}</button>`).join('')
+    || `<p class="empty">${issues.length ? 'Eşleşen sayı yok.' : 'Sayı listesi henüz yüklenmedi.<br>İnternet bağlantınızı kontrol edip ⟳ tuşuna basın.'}</p>`;
+}
+function updateCard(no) {
+  const el = document.querySelector(`.card[data-no="${no}"]`), i = issues.find(x => x.no === no);
+  if (el && i) el.innerHTML = cardInner(i);
+}
+function setCardProgress(no, f) {
+  let b = document.querySelector(`[data-pct="${no}"]`);
+  if (!b) { updateCard(no); b = document.querySelector(`[data-pct="${no}"]`); }
+  if (b) b.textContent = '%' + Math.round(f * 100);
+}
+async function renderContinue() {
+  const no = await DB.get('meta', 'lastRead'), el = $('#cont');
+  const i = issues.find(x => x.no === no), p = progressMap.get(no);
+  if (!i || !i.downloaded || !p) { el.hidden = true; return; }
+  el.hidden = false; el.dataset.no = no;
+  el.innerHTML = `${i.cover ? `<img src="${esc(thumb(i.cover))}" alt="">` : ''}<div class="ci"><small>OKUMAYA DEVAM ET</small><b>${i.no}. Sayı · ${esc(dateOf(i))}</b>
+    <div class="ca">${esc(p.title || '')}</div><div class="pb"><i style="width:${pctOf(i)}%"></i></div></div><span style="font-size:24px;color:var(--g2)">▶</span>`;
+}
+
+/* ---------------- Arşivde Ara sekmesi ---------------- */
+function highlightTerm(text, term) {
+  if (!term) return esc(text);
+  const re = buildAccentRegex(term);
+  let out = '', last = 0, m;
+  while ((m = re.exec(text))) {
+    out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+    last = m.index + m[0].length;
+    if (!m[0].length) break;
+  }
+  return out + esc(text.slice(last));
+}
+function renderSearchMeta() {
+  $('#sHist').innerHTML = searchHist.length
+    ? searchHist.map(h => `<button class="chip" data-shist="${esc(h)}">🕒 ${esc(h)}</button>`).join('') + `<button class="chip" data-shist-clr="1">✕ Temizle</button>`
+    : '';
+}
+function renderSearchEmpty() {
+  const dlCount = issues.filter(i => i.downloaded).length;
+  const availCount = issues.filter(i => i.ready !== false).length;
+  $('#sOut').innerHTML = `<p class="empty">İndirilen <b>${dlCount}</b> sayının tüm yazılarında arama yapın.<br><br>
+    <small>• Birden fazla kelime yazabilirsiniz (ör. <b>sabır şükür</b>)<br>
+    • Şapkalı harfler otomatik eşleşir (<b>islam</b> → <b>İslâm</b>, <b>teala</b> → <b>Teâlâ</b>)<br>
+    • Bulunan her paragrafı metin veya <b>🎨 görsel kart</b> olarak paylaşabilirsiniz</small>
+    ${dlCount < availCount ? `<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir (${availCount - dlCount})</button>` : ''}</p>`;
+}
+async function executeSearch(saveHist = true) {
+  const term = $('#sq').value.trim();
+  if (term.length < 2) { renderSearchEmpty(); return; }
+  const dlCount = issues.filter(i => i.downloaded).length;
+  $('#sOut').innerHTML = `<p class="empty">${dlCount} sayı taranıyor…</p>`;
+  if (saveHist) {
+    searchHist = [term, ...searchHist.filter(x => x !== term)].slice(0, 8);
+    localStorage.setItem('hk_shist', JSON.stringify(searchHist));
+    renderSearchMeta();
+  }
+  const r = await DB.searchArticles(term, { year: $('#sYear').value, cat: $('#sCat').value }, 300);
+  if ($('#sq').value.trim() !== term) return;
+  lastSearch = { term, hits: r.hits, totalMatches: r.totalMatches, totalIssues: r.totalIssues, shown: 30, selected: new Set() };
+  drawSearchResults();
+}
+function drawSearchResults() {
+  const { term, hits, totalMatches, totalIssues, shown, selected } = lastSearch;
+  const dlCount = issues.filter(i => i.downloaded).length;
+  const availCount = issues.filter(i => i.ready !== false).length;
+  if (!hits.length) {
+    $('#sOut').innerHTML = `<p class="empty">"${esc(term)}" indirilen ${dlCount} sayıda bulunamadı.${dlCount < availCount ? '<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir ve Hepsinde Ara</button>' : ''}</p>`;
+    return;
+  }
+  const slice = hits.slice(0, shown), selCount = selected.size;
+  $('#sOut').innerHTML = `<div class="sres">
+    <div class="shead">
+      <span><b>${totalMatches}</b> eşleşme · <b>${totalIssues}</b> sayıda <small style="color:var(--mut)">(${dlCount}/${availCount})</small></span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm" data-sbulk="share">${selCount ? `📤 Seçilenler (${selCount})` : '📤 İlk 5 Paylaş'}</button>
+        ${selCount ? '<button class="btn sm gray" data-sbulk="clear">Temizle</button>' : ''}
+      </div>
+    </div>
+    ${slice.map((h, i) => `
+      <div class="sitem">
+        <div class="sh">
+          <input type="checkbox" class="sck" data-sck="${i}" ${selected.has(i) ? 'checked' : ''} aria-label="Seç">
+          <div class="st" data-sopen="${i}">
+            <small>${h.no}. Sayı${h.date ? ' · ' + esc(h.date) : ''}${h.subtitle ? ' · ' + esc(h.subtitle) : ''}</small>
+            <b>${highlightTerm(h.title, term)}</b>
+          </div>
+        </div>
+        <p data-sopen="${i}">${highlightTerm(h.para, term)}</p>
+        <div class="sact">
+          <button class="pri" data-sshare="${i}">📤 Paylaş</button>
+          <button data-scard="${i}">🎨 Kart</button>
+          <button data-scopy="${i}">📋 Kopyala</button>
+          <button data-sopen="${i}">📖 Aç</button>
+        </div>
+      </div>`).join('')}
+    ${hits.length > shown ? `<button class="btn gray" style="width:100%" data-sbulk="more">Daha fazla göster (${hits.length - shown} sonuç daha)</button>` : ''}
+  </div>`;
+}
+
+/* ---------------- Diziler & Kategoriler sekmesi ---------------- */
+function seriesKeyOf(t, idx) {
+  const sub = clean(t.sub || '');
+  if (t.title === 'Sunuş') return 'Sunuş Yazıları';
+  if (/^Dizi Yazı\s*-\s*/i.test(sub)) return sub.replace(/^Dizi Yazı\s*-\s*/i, '').trim();
+  if (/İsmail Yavuz|Başyazı/i.test(sub) || (idx === 1 && !sub)) return 'Başyazılar (İsmail Yavuz)';
+  return sub || 'Diğer Makaleler';
+}
+function buildSeriesMap() {
+  const map = new Map();
+  for (const iss of issues) {
+    if (!iss.downloaded || !iss.toc) continue;
+    const readSet = new Set((progressMap.get(iss.no)?.read) || []);
+    iss.toc.forEach((t, idx) => {
+      const k = seriesKeyOf(t, idx);
+      if (!map.has(k)) map.set(k, { name: k, items: [], readCount: 0 });
+      const g = map.get(k);
+      const isRead = readSet.has(idx);
+      if (isRead) g.readCount++;
+      g.items.push({ no: iss.no, date: dateOf(iss), idx, id: t.id, title: t.title, read: isRead });
+    });
+  }
+  return [...map.values()].sort((a, b) => b.items.length - a.items.length);
+}
+function renderSeries() {
+  const dlCount = issues.filter(i => i.downloaded).length;
+  const availCount = issues.filter(i => i.ready !== false).length;
+  const list = buildSeriesMap();
+  if (!list.length) {
+    $('#serOut').innerHTML = `<p class="empty">Henüz indirilen sayı yok.<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir</button></p>`;
+    return;
+  }
+  if (activeSeries) {
+    const grp = list.find(g => g.name === activeSeries);
+    if (!grp) { activeSeries = null; return renderSeries(); }
+    const items = [...grp.items].sort((a, b) => seriesAsc ? a.no - b.no : b.no - a.no);
+    $('#serOut').innerHTML = `
+      <div class="shead" style="margin-bottom:10px">
+        <button class="btn sm gray" data-ser-back="1">← Diziler</button>
+        <b style="flex:1;margin:0 6px">${esc(grp.name)} (${items.length})</b>
+        <button class="btn sm gray" data-ser-sort="1">${seriesAsc ? '↑ Eskiden Yeniye' : '↓ Yeniden Eskiye'}</button>
+      </div>
+      <div class="sergrid">${items.map(it => `
+        <button class="sercard" data-ser-open="${it.no}:${it.idx}">
+          <div class="sic" style="font-size:13px">${it.no}</div>
+          <div class="si"><b>${esc(it.title)}</b><small>${it.no}. Sayı · ${esc(it.date)}${it.read ? ' · ✓ Okundu' : ''}</small></div>
+          <span style="color:var(--g2);font-size:18px">›</span>
+        </button>`).join('')}</div>`;
+    return;
+  }
+  $('#serOut').innerHTML = `
+    ${dlCount < availCount ? `<div class="shead" style="margin-bottom:10px"><span>İndirilen <b>${dlCount}</b> sayıdan diziler listeleniyor</span><button class="btn sm" data-dl="start">⬇ Tümünü İndir</button></div>` : ''}
+    <div class="sergrid">${list.map(g => {
+      const pct = Math.round(g.readCount / g.items.length * 100);
+      return `<button class="sercard" data-ser="${esc(g.name)}">
+        <div class="sic">📖</div>
+        <div class="si"><b>${esc(g.name)}</b><small>${g.items.length} yazı · ${g.readCount} okundu${pct ? ' (%' + pct + ')' : ''}</small>
+        ${pct ? `<div class="pb"><i style="width:${pct}%"></i></div>` : ''}</div>
+        <span style="color:var(--mut);font-size:18px">›</span>
+      </button>`;
+    }).join('')}</div>`;
+}
+
+/* ---------------- Notlarım & Yer İmleri sekmesi ---------------- */
+async function renderNotesTab() {
+  let list = await DB.all('bookmarks');
+  list.sort((a, b) => b.at - a.at);
+  if (bmFilter === 'hl') list = list.filter(b => b.color);
+  else if (bmFilter === 'note') list = list.filter(b => b.note);
+  else if (bmFilter === 'bm') list = list.filter(b => b.type === 'bm');
+  if (!list.length) {
+    $('#notesOut').innerHTML = '<p class="empty">Bu kategoride kayıtlı öğe yok.<br><small>Okurken herhangi bir paragrafa dokunarak renkli vurgulama, not veya yer imi ekleyebilirsiniz.</small></p>';
+    return;
+  }
+  $('#notesOut').innerHTML = `<div class="bmlist">${list.map(b => `
+    <div class="bmitem ${b.color || ''}">
+      <div class="bmh"><span>${b.no}. Sayı · ${esc(b.artTitle)}</span><button class="btn sm gray" data-bm-del="${esc(b.id)}">Sil</button></div>
+      <div class="bmt" data-bm-jump="${b.no}:${b.idx}:${b.pi}">${esc(b.excerpt)}</div>
+      ${b.note ? `<div class="bmn">📝 ${esc(b.note)}</div>` : ''}
+      <div class="sact">
+        <button class="pri" data-bm-jump="${b.no}:${b.idx}:${b.pi}">📖 Aç</button>
+        <button data-bm-card="${esc(b.id)}">🎨 Kart</button>
+        <button data-bm-share="${esc(b.id)}">📤 Paylaş</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+/* ---------------- Paylaşım & Görsel Alıntı Kartı (PNG) ---------------- */
 function formatCitation(no, title, artId, para, dateStr = '') {
   const iss = issues.find(x => x.no === no);
   const d = dateStr || (iss ? dateOf(iss) : '');
@@ -705,105 +1084,89 @@ async function copyText(text) {
   try { await navigator.clipboard.writeText(text); toast('Panoya kopyalandı 📋'); }
   catch (e) { openShareSheet('Kopyala', text); }
 }
-function pctOf(i) {
-  const p = progressMap.get(i.no);
-  if (!p || !i.toc || !i.toc.length) return 0;
-  return Math.max(1, Math.min(100, Math.round((p.idx + (p.ratio || 0)) / i.toc.length * 100)));
+
+/* Görsel Alıntı Kartı Stüdyosu (1080px Canvas PNG) */
+const CARD_THEMES = {
+  emerald: { name: 'Zümrüt', bg1: '#155446', bg2: '#0d362d', frame: '#d4b26a', tx: '#fbf8f1', sub: '#d4b26a' },
+  cream:   { name: 'Krem',   bg1: '#fbf5e6', bg2: '#efe3c6', frame: '#1d6b5a', tx: '#2a2216', sub: '#1d6b5a' },
+  night:   { name: 'Gece',   bg1: '#141d2e', bg2: '#0a0f1a', frame: '#c9a861', tx: '#edf0f7', sub: '#c9a861' },
+  clean:   { name: 'Sade',   bg1: '#ffffff', bg2: '#f2f4f3', frame: '#36a893', tx: '#1e1e1e', sub: '#1d6b5a' }
+};
+let cardState = { text: '', src: '', artTitle: '', theme: 'emerald', ratio: 'square' };
+
+function openCardStudio(no, artTitle, text, dateStr = '') {
+  const iss = issues.find(x => x.no === no);
+  const d = dateStr || (iss ? dateOf(iss) : '');
+  cardState = {
+    text: text.length > 520 ? text.slice(0, 517).trim() + '…' : text,
+    src: `Hakikat Dergisi · ${no}. Sayı${d ? ' · ' + d : ''}`,
+    artTitle: artTitle || '',
+    theme: cardState.theme || 'emerald',
+    ratio: cardState.ratio || 'square'
+  };
+  openSheet(`<h3><span>🎨 Görsel Alıntı Kartı</span><button class="ib" data-act="close">✕</button></h3>
+    <canvas id="qCanvas" width="1080" height="1080"></canvas>
+    <div class="row"><label>Tema</label><div class="seg">${Object.entries(CARD_THEMES).map(([k, v]) => `<button data-cth="${k}" class="${cardState.theme === k ? 'on' : ''}">${v.name}</button>`).join('')}</div></div>
+    <div class="row"><label>Boyut</label><div class="seg">
+      <button data-crat="square" class="${cardState.ratio === 'square' ? 'on' : ''}">Kare (1:1)</button>
+      <button data-crat="story" class="${cardState.ratio === 'story' ? 'on' : ''}">Dikey (4:5)</button>
+    </div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" data-act="sharecard">📤 Görseli Paylaş</button>
+      <button class="btn gray" data-act="dlcard">⬇ PNG İndir</button>
+    </div>`);
+  drawQuoteCard();
 }
-function cardInner(i) {
-  const pct = pctOf(i);
-  const st = downloading.has(i.no) ? `<span class="badge dl" data-pct="${i.no}">İndiriliyor…</span>`
-    : i.downloaded ? `<span class="badge ok">${pct >= 100 ? '✓ Okundu' : pct ? '%' + pct : '✓'}</span>` : '<span class="badge">⬇</span>';
-  return `<div class="cv"><div class="ph">${i.no}</div>${i.cover ? `<img loading="lazy" src="${esc(thumb(i.cover))}" alt="" onerror="this.remove()">` : ''}${st}${i.isNew ? '<span class="new">YENİ</span>' : ''}</div>
-    <div class="ct">${i.no}. Sayı</div><div class="cd">${esc(dateOf(i)) || '&nbsp;'}</div>
-    ${pct ? `<div class="pb"><i style="width:${pct}%"></i></div>` : ''}`;
-}
-function highlightTerm(text, term) {
-  if (!term) return esc(text);
-  const re = buildAccentRegex(term);
-  let out = '', last = 0, m;
-  while ((m = re.exec(text))) {
-    out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
-    last = m.index + m[0].length;
-    if (!m[0].length) break;
-  }
-  return out + esc(text.slice(last));
-}
-function drawSearchResults() {
-  const { term, hits, totalMatches, totalIssues, shown, selected } = lastSearch;
-  const dlCount = issues.filter(i => i.downloaded).length;
-  const availCount = issues.filter(i => i.ready !== false).length;
-  if (!hits.length) {
-    $('#grid').innerHTML = `<p class="empty">"${esc(term)}" indirilen ${dlCount} sayıda bulunamadı.${dlCount < availCount ? '<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir ve Hepsinde Ara</button>' : ''}</p>`;
-    return;
-  }
-  const slice = hits.slice(0, shown);
-  const selCount = selected.size;
-  $('#grid').innerHTML = `<div class="sres">
-    <div class="shead">
-      <span><b>${totalMatches}</b> eşleşme · <b>${totalIssues}</b> sayıda <small style="color:var(--mut)">(${dlCount}/${availCount} sayı tarandı)</small></span>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn sm" data-sbulk="share">${selCount ? `📤 Seçilenleri Paylaş (${selCount})` : '📤 İlk 5 Sonucu Paylaş'}</button>
-        ${selCount ? '<button class="btn sm gray" data-sbulk="clear">Temizle</button>' : ''}
-      </div>
-    </div>
-    ${slice.map((h, i) => `
-      <div class="sitem">
-        <div class="sh">
-          <input type="checkbox" class="sck" data-sck="${i}" ${selected.has(i) ? 'checked' : ''} aria-label="Seç">
-          <div class="st" data-sopen="${i}">
-            <small>${h.no}. Sayı${h.date ? ' · ' + esc(h.date) : ''}${h.subtitle ? ' · ' + esc(h.subtitle) : ''}</small>
-            <b>${highlightTerm(h.title, term)}</b>
-          </div>
-        </div>
-        <p data-sopen="${i}">${highlightTerm(h.para, term)}</p>
-        <div class="sact">
-          <button class="pri" data-sshare="${i}">📤 Paylaş</button>
-          <button data-scopy="${i}">📋 Kopyala</button>
-          <button data-sopen="${i}">📖 Yazıda Aç</button>
-        </div>
-      </div>`).join('')}
-    ${hits.length > shown ? `<button class="btn gray" style="width:100%" data-sbulk="more">Daha fazla göster (${hits.length - shown} sonuç daha)</button>` : ''}
-  </div>`;
-}
-async function renderLibrary() {
-  if (filter === 'txt') {
-    const term = query.trim();
-    const dlCount = issues.filter(i => i.downloaded).length;
-    const availCount = issues.filter(i => i.ready !== false).length;
-    if (term.length < 2) {
-      $('#grid').innerHTML = `<p class="empty">İndirilen <b>${dlCount}</b> sayının tüm yazılarında aramak için<br>yukarıdaki kutuya aramak istediğiniz kelimeyi yazın.<br><small>Şapkalı harfleri (â, î, û) yazmanıza gerek yoktur (ör. "islam" → "İslâm").</small>${dlCount < availCount ? '<br><br><button class="btn sm" data-dl="start">⬇ Tüm Sayıları İndir (' + (availCount - dlCount) + ')</button>' : ''}</p>`;
-      return;
+function drawQuoteCard() {
+  const cv = $('#qCanvas'); if (!cv) return;
+  const W = 1080, H = cardState.ratio === 'story' ? 1350 : 1080;
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), th = CARD_THEMES[cardState.theme] || CARD_THEMES.emerald;
+  // Arka plan gradyan
+  const gr = ctx.createLinearGradient(0, 0, W, H);
+  gr.addColorStop(0, th.bg1); gr.addColorStop(1, th.bg2);
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  // Zarif çift çerçeve
+  ctx.strokeStyle = th.frame; ctx.lineWidth = 4; ctx.strokeRect(48, 48, W - 96, H - 96);
+  ctx.globalAlpha = 0.45; ctx.lineWidth = 2; ctx.strokeRect(62, 62, W - 124, H - 124); ctx.globalAlpha = 1;
+  // Üst başlık
+  ctx.fillStyle = th.sub; ctx.textAlign = 'center';
+  ctx.font = 'bold 28px system-ui, sans-serif';
+  ctx.fillText('HAKİKAT DERGİSİ', W / 2, 130);
+  // Dekoratif çizgi
+  ctx.fillRect(W / 2 - 60, 152, 120, 3);
+  // Alıntı metni: sığacak en ideal puntoyu bul
+  const maxW = W - 210, maxH = H - 410;
+  const quote = '“' + cardState.text + '”';
+  let fontSize = 48, lines = [], lineH = 66;
+  for (fontSize = 50; fontSize >= 26; fontSize -= 2) {
+    ctx.font = `italic ${fontSize}px Georgia, "Noto Serif", serif`;
+    lineH = Math.round(fontSize * 1.45);
+    const words = quote.split(/\s+/);
+    lines = []; let curL = '';
+    for (const w of words) {
+      const test = curL ? curL + ' ' + w : w;
+      if (ctx.measureText(test).width > maxW && curL) { lines.push(curL); curL = w; }
+      else curL = test;
     }
-    $('#grid').innerHTML = `<p class="empty">${dlCount} sayıdaki tüm yazılar taranıyor…</p>`;
-    const r = await DB.searchArticles(term, 300);
-    if (filter !== 'txt' || query.trim() !== term) return;
-    lastSearch = { term, hits: r.hits, totalMatches: r.totalMatches, totalIssues: r.totalIssues, scannedArticles: r.scannedArticles, shown: 30, selected: new Set() };
-    drawSearchResults();
-    return;
+    if (curL) lines.push(curL);
+    if (lines.length * lineH <= maxH) break;
   }
-  const q = normTr(query.trim());
-  const list = issues.filter(i => (filter === 'all' || i.downloaded) && (!q || String(i.no).includes(q) || normTr(i.title).includes(q)));
-  $('#grid').innerHTML = list.map(i => `<button class="card" data-no="${i.no}">${cardInner(i)}</button>`).join('')
-    || `<p class="empty">${issues.length ? 'Sonuç yok.' : 'Sayı listesi henüz yüklenmedi.<br>İnternet bağlantınızı kontrol edip ⟳ tuşuna basın.'}</p>`;
+  ctx.fillStyle = th.tx;
+  const startY = 195 + (maxH - lines.length * lineH) / 2 + fontSize * 0.8;
+  lines.forEach((ln, idx) => ctx.fillText(ln, W / 2, startY + idx * lineH));
+  // Alt kaynak bilgisi
+  ctx.fillStyle = th.sub;
+  ctx.fillRect(W / 2 - 45, H - 195, 90, 2);
+  ctx.font = 'bold 27px system-ui, sans-serif';
+  ctx.fillText(cardState.src, W / 2, H - 145);
+  ctx.globalAlpha = 0.85;
+  ctx.font = '23px system-ui, sans-serif';
+  const subTitle = cardState.artTitle.length > 58 ? cardState.artTitle.slice(0, 55) + '…' : cardState.artTitle;
+  ctx.fillText(subTitle, W / 2, H - 104);
+  ctx.globalAlpha = 1;
 }
-function updateCard(no) {
-  const el = document.querySelector(`.card[data-no="${no}"]`), i = issues.find(x => x.no === no);
-  if (el && i) el.innerHTML = cardInner(i);
-}
-function setCardProgress(no, f) {
-  let b = document.querySelector(`[data-pct="${no}"]`);
-  if (!b) { updateCard(no); b = document.querySelector(`[data-pct="${no}"]`); }
-  if (b) b.textContent = 'İndiriliyor %' + Math.round(f * 100);
-}
-async function renderContinue() {
-  const no = await DB.get('meta', 'lastRead'), el = $('#cont');
-  const i = issues.find(x => x.no === no), p = progressMap.get(no);
-  if (!i || !i.downloaded || !p) { el.hidden = true; return; }
-  el.hidden = false; el.dataset.no = no;
-  el.innerHTML = `${i.cover ? `<img src="${esc(thumb(i.cover))}" alt="">` : ''}<div class="ci"><small>OKUMAYA DEVAM ET</small><b>${i.no}. Sayı · ${esc(dateOf(i))}</b>
-    <div class="ca">${esc(p.title || '')}</div><div class="pb"><i style="width:${pctOf(i)}%"></i></div></div><span style="font-size:24px;color:var(--g2)">▶</span>`;
-}
+function canvasToBlob(cv) { return new Promise(res => cv.toBlob(res, 'image/png')); }
 
 /* ---------------- Sayı açma ---------------- */
 async function openIssue(no, opts = null) {
@@ -825,28 +1188,35 @@ async function openIssue(no, opts = null) {
 }
 
 /* ---------------- Okuyucu ---------------- */
-let cur = null, userScrolled = false, saveT = 0, curWords = 0, selPara = null, readSec = 0, readTimer = 0;
+let cur = null, userScrolled = false, saveT = 0, curWords = 0, selPara = null, readSec = 0, readTimer = 0, lastScrollY = 0;
 async function openReader(iss, idx, p, findTerm = '') {
-  cur = { iss, idx: 0 };
-  $('#library').hidden = true; $('#reader').hidden = false;
+  const sameArticle = cur && cur.iss.no === iss.no && cur.idx === idx && TTS.open;
+  $('#shell').hidden = true; $('#reader').hidden = false; $('#miniTts').hidden = true;
   if (!(history.state && history.state.reader)) history.pushState({ reader: 1 }, '');
+  if (sameArticle) { updateWakeLock(); return; }
+  if (TTS.open) TTS.stop(true);
+  cur = { iss, idx: 0 };
   await DB.put('meta', iss.no, 'lastRead');
   await showArticle(Math.max(0, Math.min(idx, iss.toc.length - 1)), p);
   if (p && p.at && !findTerm) toast('Kaldığınız yerden devam ediliyor');
-  if (findTerm) { openFind(findTerm); }
+  if (findTerm) openFind(findTerm);
   startReadTimer();
   updateWakeLock();
 }
 function closeReader() {
   if (!cur) return;
-  TTS.stop(true);
+  const keepAudio = TTS.open && (TTS.playing || TTS.paused);
+  if (!keepAudio) TTS.stop(true);
   AutoScroll.stop();
   closeFind();
   hidePbar();
   setFocus(false);
   stopReadTimer();
-  saveProgress(); cur = null; closeSheet();
-  $('#reader').hidden = true; $('#library').hidden = false;
+  saveProgress();
+  if (!keepAudio) cur = null;
+  closeSheet();
+  $('#reader').hidden = true; $('#shell').hidden = false;
+  TTS.updateMini();
   updateWakeLock();
   refreshLibrary();
 }
@@ -863,12 +1233,10 @@ function startReadTimer() {
   }, 15000);
 }
 function stopReadTimer() { clearInterval(readTimer); }
-
 function setFocus(on) {
   $('#reader').classList.toggle('focus', on);
   $('#exitFocus').hidden = !on;
 }
-
 function articleHtml(a, idx, mins) {
   const toc = cur.iss.toc, nx = toc[idx + 1];
   return `<article>
@@ -896,11 +1264,10 @@ async function showArticle(idx, p, keepTts = false) {
   $('#rSub').textContent = t.title;
   const body = $('#rbody');
   body.innerHTML = a ? articleHtml(a, idx, mins) : '<article><p>Yazı bulunamadı. Bu sayıyı silip yeniden indirin.</p></article>';
-  // Paragraflara indeks ver (yer imi, vurgulama, sesli okuma için)
   anchorEls(body).forEach((el, i) => { el.dataset.pi = i; });
   await renderArticleAnnotations();
   $('#rPrev').disabled = idx === 0; $('#rNext').disabled = idx === iss.toc.length - 1;
-  userScrolled = false;
+  userScrolled = false; lastScrollY = 0;
   if (p && p.idx === idx) { restorePos(p); } else { body.scrollTop = 0; saveProgress(); }
   updateBar();
 }
@@ -938,18 +1305,32 @@ async function saveProgress() {
   const b = $('#rbody'), max = b.scrollHeight - b.clientHeight, ratio = max > 0 ? Math.min(1, b.scrollTop / max) : 1;
   const a = getAnchor(), old = progressMap.get(cur.iss.no) || {};
   const read = new Set(old.read || []); if (ratio > 0.92) read.add(cur.idx);
-  const p = { no: cur.iss.no, idx: cur.idx, ratio, pi: a.pi, off: a.off, at: Date.now(), title: cur.iss.toc[cur.idx].title, read: [...read] };
+  const ttsLine = TTS.open && TTS.lines.length ? TTS.lIdx : (old.idx === cur.idx ? old.ttsLine : undefined);
+  const p = { no: cur.iss.no, idx: cur.idx, ratio, pi: a.pi, off: a.off, ttsLine, at: Date.now(), title: cur.iss.toc[cur.idx].title, read: [...read] };
   progressMap.set(p.no, p);
   try { await DB.put('progress', p); } catch (e) {}
 }
 function go(d) { if (!cur) return; const n = cur.idx + d; if (n >= 0 && n < cur.iss.toc.length) { saveProgress(); showArticle(n); } }
 
 /* =========================================================
-   SESLİ OKUMA (TTS - Metinden Sese, Satır Satır)
-   - Her cümle / satır ayrı <span class="tts-seg"> olarak vurgulanır
-   - İleri (⏭) ve Geri (⏮) tuşları satır bazında çalışır
-   - Hız, ses tonu, Türkçe ses seçimi, uyku zamanlayıcısı, otomatik sonraki yazı
+   SESLİ OKUMA (TTS - Satır Satır + Doğal Telaffuz + Kalıcı Mini Oynatıcı)
    ========================================================= */
+function cleanForSpeech(text) {
+  if (!settings.ttsNatural) return text;
+  return text
+    .replace(/[-–—]\s*(kuddise\s+sırruh|sallallahu\s+aleyhi\s+ve\s+sellem|radiyallahu\s+anh[aü]?m?|aleyhissel[âa]m|celle\s+cel[âa]l[üu]h[üu]?)\s*[-–—]/gi, ', $1, ')
+    .replace(/\bs\.a\.v\.?/gi, 'sallallahu aleyhi ve sellem')
+    .replace(/\bk\.s\.?/gi, 'kuddise sırruh')
+    .replace(/\br\.a\.?/gi, 'radiyallahu anh')
+    .replace(/\br\.\s*anhüm\b/gi, 'radiyallahu anhüm')
+    .replace(/\bc\.c\.?/gi, 'celle celalühü')
+    .replace(/\bHz\./g, 'Hazreti')
+    .replace(/\bA\.S\.?/g, 'aleyhisselam')
+    .replace(/\(([A-ZÇĞİÖŞÜa-zçğıöşüÂÎÛâîû'\s-]+?)\s*[:;]\s*(\d+(?:\s*[-–]\s*\d+)?)\)/g, ', $1 suresi $2. ayet.')
+    .replace(/[•*▪▫►◄◆◇]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
 const RATES = [0.75, 0.9, 1.0, 1.15, 1.25, 1.5, 1.75, 2.0];
 const TTS = {
   open: false, playing: false, paused: false,
@@ -972,8 +1353,7 @@ const TTS = {
       || vs.find(v => /^tr\b/i.test(v.lang)) || null;
   },
   unwrapLines() {
-    const rb = $('#rbody');
-    if (!rb) return;
+    const rb = $('#rbody'); if (!rb) return;
     rb.querySelectorAll('span.tts-seg').forEach(sp => {
       const p = sp.parentNode;
       if (p) { while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); }
@@ -994,10 +1374,7 @@ const TTS = {
       const endsSent = /[.!?…][”"’'»)\]]*$/.test(trimmed) && !abbrRe.test(trimmed) && !/^\s*\(/.test(nextTk);
       const endsClause = /[,;:][”"’'»)\]]*$/.test(trimmed) && accLen >= 42 && restLen >= 16;
       const tooLong = accLen >= 68 && restLen >= 18;
-      if (endsSent || endsClause || tooLong) {
-        out.push({ text: buf, brk: true });
-        buf = ''; accLen = 0;
-      }
+      if (endsSent || endsClause || tooLong) { out.push({ text: buf, brk: true }); buf = ''; accLen = 0; }
     }
     if (buf) out.push({ text: buf, brk: false });
     return out;
@@ -1028,14 +1405,10 @@ const TTS = {
         const cleaned = clean(curLine.text);
         if (cleaned && /[a-zA-ZçğıöşüÇĞİÖŞÜ0-9]/.test(cleaned) && curLine.spans.length) {
           const prev = rawLines[rawLines.length - 1];
-          // "buyurmuştu.", "dedi." gibi küçük harfle başlayan kısa kuyrukları önceki satırla birleştir
           if (prev && prev.pi === curLine.pi && cleaned.length < 24 && /^[a-zçğıöşü(]/.test(cleaned)) {
             prev.spans.push(...curLine.spans);
             prev.text = clean(prev.text + ' ' + cleaned);
-          } else {
-            curLine.text = cleaned;
-            rawLines.push(curLine);
-          }
+          } else { curLine.text = cleaned; rawLines.push(curLine); }
         }
         curLine = { spans: [], text: '', pi: blk.pi };
       };
@@ -1080,12 +1453,14 @@ const TTS = {
       li = this.lines.findIndex(l => l.pi >= startFromPi);
       if (li < 0) li = 0;
     } else {
+      const saved = cur && progressMap.get(cur.iss.no);
       const rb = $('#rbody'), st = rb.scrollTop;
-      const f = this.lines.findIndex(l => {
-        const sp = l.spans[0];
-        return sp && (elTop(rb, sp) + sp.offsetHeight > st + 8);
-      });
-      if (f >= 0) li = f;
+      if (saved && saved.idx === cur.idx && typeof saved.ttsLine === 'number' && saved.ttsLine < this.lines.length && st < 20) {
+        li = saved.ttsLine;
+      } else {
+        const f = this.lines.findIndex(l => { const sp = l.spans[0]; return sp && (elTop(rb, sp) + sp.offsetHeight > st + 8); });
+        if (f >= 0) li = f;
+      }
     }
     this.lIdx = li;
     this.updateUI();
@@ -1097,47 +1472,39 @@ const TTS = {
     if (!this.lines.length) return;
     this.playing = true; this.paused = false;
     this.speakCurrent();
-    this.updateUI();
-    this.updateMediaSession();
-    updateWakeLock();
+    this.updateUI(); this.updateMini(); this.updateMediaSession(); updateWakeLock();
   },
   pause() {
     this.runId++;
     this.playing = false; this.paused = true;
     try { speechSynthesis.cancel(); } catch (e) {}
-    this.updateUI();
-    this.updateMediaSession();
-    updateWakeLock();
+    saveProgress();
+    this.updateUI(); this.updateMini(); this.updateMediaSession(); updateWakeLock();
   },
-  toggle() {
-    if (!this.open) return this.openBar(null, true);
-    if (this.playing) this.pause(); else this.play();
-  },
+  toggle() { if (!this.open) return this.openBar(null, true); if (this.playing) this.pause(); else this.play(); },
   stop(hideBar = false) {
     this.runId++;
     this.playing = false; this.paused = false;
     try { speechSynthesis.cancel(); } catch (e) {}
     this.clearHighlight();
     if (hideBar) {
-      this.open = false;
-      this.setSleep(0);
-      this.unwrapLines();
-      $('#ttsBar').hidden = true;
-      $('#rTts').classList.remove('on');
+      this.open = false; this.setSleep(0); this.unwrapLines();
+      $('#ttsBar').hidden = true; $('#rTts').classList.remove('on');
+      if ($('#reader').hidden) cur = null;
     } else this.updateUI();
-    updateWakeLock();
+    this.updateMini(); updateWakeLock();
   },
-  clearHighlight() {
-    $('#rbody')?.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
-  },
+  clearHighlight() { $('#rbody')?.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active')); },
   highlightCurrent() {
     this.clearHighlight();
     const line = this.lines[this.lIdx];
     if (!line || !line.spans.length) return;
     line.spans.forEach(sp => sp.classList.add('tts-active'));
-    const sp = line.spans[0], rb = $('#rbody'), top = elTop(rb, sp);
-    if (top < rb.scrollTop + 45 || top > rb.scrollTop + rb.clientHeight - 130) {
-      rb.scrollTo({ top: Math.max(0, top - 110), behavior: 'smooth' });
+    if (!$('#reader').hidden) {
+      const sp = line.spans[0], rb = $('#rbody'), top = elTop(rb, sp);
+      if (top < rb.scrollTop + 45 || top > rb.scrollTop + rb.clientHeight - 130) {
+        rb.scrollTo({ top: Math.max(0, top - 110), behavior: 'smooth' });
+      }
     }
   },
   speakCurrent() {
@@ -1147,82 +1514,51 @@ const TTS = {
     if (this.lIdx >= this.lines.length) { this.onArticleDone(); return; }
     const line = this.lines[this.lIdx];
     if (!line || !line.text) { this.advance(); return; }
-
-    this.highlightCurrent();
-    this.updateUI();
-
-    const u = new SpeechSynthesisUtterance(line.text);
+    this.highlightCurrent(); this.updateUI(); this.updateMini();
+    const spoken = cleanForSpeech(line.text);
+    const u = new SpeechSynthesisUtterance(spoken || line.text);
     const v = this.pickVoice();
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'tr-TR';
-    u.rate = settings.ttsRate;
-    u.pitch = settings.ttsPitch;
-    u.onend = () => {
-      if (myRun !== this.runId || !this.playing) return;
-      this.advance();
-    };
-    u.onerror = (ev) => {
-      if (myRun !== this.runId || !this.playing) return;
-      if (ev.error === 'canceled' || ev.error === 'interrupted') return;
-      this.advance();
-    };
+    u.rate = settings.ttsRate; u.pitch = settings.ttsPitch;
+    u.onend = () => { if (myRun !== this.runId || !this.playing) return; this.advance(); };
+    u.onerror = (ev) => { if (myRun !== this.runId || !this.playing) return; if (ev.error === 'canceled' || ev.error === 'interrupted') return; this.advance(); };
     speechSynthesis.speak(u);
   },
-  advance() {
-    this.lIdx++;
-    if (this.lIdx % 3 === 0) saveProgress();
-    this.speakCurrent();
-  },
+  advance() { this.lIdx++; if (this.lIdx % 3 === 0) saveProgress(); this.speakCurrent(); },
   jump(delta) {
     if (!this.lines.length) this.buildLines();
     if (!this.lines.length) return;
     this.lIdx = Math.max(0, Math.min(this.lines.length - 1, this.lIdx + delta));
-    if (this.playing) this.speakCurrent();
-    else { this.highlightCurrent(); this.updateUI(); }
+    if (this.playing) this.speakCurrent(); else { this.highlightCurrent(); this.updateUI(); this.updateMini(); }
     saveProgress();
   },
   jumpTo(si) {
     if (!this.lines.length) return;
     this.lIdx = Math.max(0, Math.min(this.lines.length - 1, si));
-    if (this.playing) this.speakCurrent();
-    else { this.highlightCurrent(); this.updateUI(); }
+    if (this.playing) this.speakCurrent(); else { this.highlightCurrent(); this.updateUI(); this.updateMini(); }
     saveProgress();
   },
   async onArticleDone() {
     saveProgress();
-    if (this.sleepMode === 'end') {
-      this.setSleep(0); this.pause();
-      toast('Uyku zamanlayıcısı: yazı bitti, okuma durduruldu');
-      return;
-    }
+    if (this.sleepMode === 'end') { this.setSleep(0); this.pause(); toast('Uyku zamanlayıcısı: yazı bitti'); return; }
     if (settings.ttsAutoNext && cur && cur.idx + 1 < cur.iss.toc.length) {
       toast('Sonraki yazıya geçiliyor…');
       await showArticle(cur.idx + 1, null, true);
-      this.buildLines();
-      this.lIdx = 0;
-      this.play();
-    } else {
-      this.pause();
-      toast('Sesli okuma tamamlandı');
-    }
+      this.buildLines(); this.lIdx = 0; this.play();
+    } else { this.pause(); toast('Sesli okuma tamamlandı'); }
   },
   cycleRate() {
     const i = RATES.findIndex(r => r >= settings.ttsRate - 0.01);
-    settings.ttsRate = RATES[(i + 1) % RATES.length];
-    saveSettings();
-    this.updateUI();
+    settings.ttsRate = RATES[(i + 1) % RATES.length]; saveSettings(); this.updateUI();
     if (this.playing) this.speakCurrent();
   },
   setSleep(val) {
-    clearInterval(this.sleepInt);
-    this.sleepMode = val; this.sleepEnd = 0;
+    clearInterval(this.sleepInt); this.sleepMode = val; this.sleepEnd = 0;
     if (typeof val === 'number' && val > 0) {
       this.sleepEnd = Date.now() + val * 60000;
       this.sleepInt = setInterval(() => {
-        if (Date.now() >= this.sleepEnd) {
-          this.setSleep(0);
-          if (this.playing) this.pause();
-          toast('Uyku zamanlayıcısı doldu, sesli okuma durduruldu');
-        } else this.updateUI();
+        if (Date.now() >= this.sleepEnd) { this.setSleep(0); if (this.playing) this.pause(); toast('Uyku zamanlayıcısı doldu'); }
+        else this.updateUI();
       }, 1000);
     }
     this.updateUI();
@@ -1241,13 +1577,20 @@ const TTS = {
     const v = this.pickVoice();
     $('#ttsStat').innerHTML = `<b>${status}</b> · Satır ${Math.min(this.lIdx + 1, total)}/${total}${v ? ' · ' + esc(v.name.split(' ')[0]) : ''}`;
   },
+  updateMini() {
+    const m = $('#miniTts');
+    const show = Boolean(this.open && cur && $('#reader').hidden);
+    m.hidden = !show;
+    if (!show) return;
+    $('#miniTtsTitle').textContent = `${cur.iss.no}. Sayı · ${cur.iss.toc[cur.idx].title}`;
+    $('#miniTtsSub').textContent = `${this.playing ? '🔊 Okunuyor' : '⏸ Duraklatıldı'} · Satır ${Math.min(this.lIdx + 1, this.lines.length)}/${this.lines.length}`;
+    $('#miniPlay').textContent = this.playing ? '⏸' : '▶';
+  },
   updateMediaSession() {
     if (!('mediaSession' in navigator) || !cur) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: cur.iss.toc[cur.idx].title,
-        artist: `Hakikat Dergisi · ${cur.iss.no}. Sayı`,
-        album: dateOf(cur.iss),
+        title: cur.iss.toc[cur.idx].title, artist: `Hakikat Dergisi · ${cur.iss.no}. Sayı`, album: dateOf(cur.iss),
         artwork: cur.iss.cover ? [{ src: thumb(cur.iss.cover), sizes: '300x415', type: 'image/jpeg' }] : []
       });
       navigator.mediaSession.playbackState = this.playing ? 'playing' : 'paused';
@@ -1262,9 +1605,7 @@ const TTS = {
 if (TTS.supported()) { TTS.loadVoices(); speechSynthesis.onvoiceschanged = () => TTS.loadVoices(); }
 
 function openTtsSettings() {
-  const vs = TTS.loadVoices();
-  const trVs = vs.filter(v => /^tr\b/i.test(v.lang));
-  const list = trVs.length ? trVs : vs;
+  const vs = TTS.loadVoices(), trVs = vs.filter(v => /^tr\b/i.test(v.lang)), list = trVs.length ? trVs : vs;
   openSheet(`<h3><span>Sesli Okuma Ayarları</span><button class="ib" data-act="close">✕</button></h3>
     <div class="row"><label>Okuma Hızı: <b id="trv">${settings.ttsRate.toFixed(2)}x</b></label>
       <input type="range" min="0.5" max="2.0" step="0.05" value="${settings.ttsRate}" data-set="ttsRate"></div>
@@ -1273,6 +1614,8 @@ function openTtsSettings() {
     <div class="row"><label>Ses (${trVs.length ? trVs.length + ' Türkçe ses' : list.length + ' ses'})</label>
       <select data-set="ttsVoice"><option value="">Otomatik (En iyi Türkçe)</option>
       ${list.map(v => `<option value="${esc(v.voiceURI)}" ${settings.ttsVoice === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>
+    <div class="row"><label>Doğal telaffuz (s.a.v., k.s., ayetler)</label>
+      <div class="seg"><button data-bool="ttsNatural:1" class="${settings.ttsNatural ? 'on' : ''}">Açık</button><button data-bool="ttsNatural:0" class="${!settings.ttsNatural ? 'on' : ''}">Kapalı</button></div></div>
     <div class="row"><label>Yazı bitince sonraki yazıya geç</label>
       <div class="seg"><button data-bool="ttsAutoNext:1" class="${settings.ttsAutoNext ? 'on' : ''}">Açık</button><button data-bool="ttsAutoNext:0" class="${!settings.ttsAutoNext ? 'on' : ''}">Kapalı</button></div></div>
     <h3>Uyku Zamanlayıcısı</h3>
@@ -1280,11 +1623,11 @@ function openTtsSettings() {
       ${[[0,'Kapalı'],[10,'10 dk'],[15,'15 dk'],[30,'30 dk'],[45,'45 dk'],[60,'60 dk'],['end','Yazı bitince']].map(([v,l]) =>
         `<button class="btn sm ${TTS.sleepMode === v ? '' : 'gray'}" data-sleep="${v}">${l}</button>`).join('')}
     </div>
-    <p class="note">İpucu: Sesli okuma sırasında ekran otomatik açık tutulur. Okurken herhangi bir paragrafa dokunup <b>"Buradan oku"</b> diyebilirsiniz.</p>`);
+    <p class="note">Sesli okuma açıkken geri tuşuna bassanız bile altta mini oynatıcı olarak çalmaya devam eder.</p>`);
 }
 
 /* =========================================================
-   OTOMATİK KAYDIRMA (Teleprompter)
+   OTOMATİK KAYDIRMA, YAZI İÇİ ARAMA, NOTLAR, YEDEKLEME
    ========================================================= */
 const AutoScroll = {
   active: false, paused: false, raf: 0, last: 0, acc: 0, touchPause: false,
@@ -1295,54 +1638,34 @@ const AutoScroll = {
       if (!this.active) return;
       if (!this.paused && !this.touchPause && this.last) {
         const dt = Math.min(100, ts - this.last);
-        const pxPerSec = 10 + settings.asSpeed * 9; // 19..100 px/s
-        this.acc += (pxPerSec * dt) / 1000;
+        this.acc += ((10 + settings.asSpeed * 9) * dt) / 1000;
         if (this.acc >= 1) {
           const d = Math.floor(this.acc); this.acc -= d;
-          const b = $('#rbody');
-          b.scrollTop += d;
+          const b = $('#rbody'); b.scrollTop += d;
           if (b.scrollTop + b.clientHeight >= b.scrollHeight - 2) { this.paused = true; this.updateUI(); toast('Yazının sonuna gelindi'); }
         }
       }
-      this.last = ts;
-      this.raf = requestAnimationFrame(step);
+      this.last = ts; this.raf = requestAnimationFrame(step);
     };
     this.raf = requestAnimationFrame(step);
   },
-  stop() {
-    this.active = false; this.paused = false; cancelAnimationFrame(this.raf);
-    $('#asBar').hidden = true; updateWakeLock();
-  },
+  stop() { this.active = false; this.paused = false; cancelAnimationFrame(this.raf); $('#asBar').hidden = true; updateWakeLock(); },
   toggle() { if (!this.active) this.start(); else { this.paused = !this.paused; this.updateUI(); } },
   adj(d) { settings.asSpeed = Math.max(1, Math.min(10, settings.asSpeed + d)); saveSettings(); this.updateUI(); },
-  updateUI() {
-    $('#asToggle').textContent = this.paused ? '▶' : '⏸';
-    $('#asStat').textContent = `Otomatik kaydırma · Hız ${settings.asSpeed}/10`;
-  }
+  updateUI() { $('#asToggle').textContent = this.paused ? '▶' : '⏸'; $('#asStat').textContent = `Otomatik kaydırma · Hız ${settings.asSpeed}/10`; }
 };
 
-/* =========================================================
-   YAZI İÇİ ARAMA (Find in Article)
-   ========================================================= */
 let findMarks = [], findIdx = -1;
 function openFind(initial = '') {
   if (TTS.open) TTS.stop(true);
-  $('#findBar').hidden = false;
-  $('#rFind').classList.add('on');
-  $('#findIn').value = initial;
-  $('#findIn').focus();
+  $('#findBar').hidden = false; $('#rFind').classList.add('on');
+  $('#findIn').value = initial; $('#findIn').focus();
   if (initial) runFind(initial);
 }
-function closeFind() {
-  clearFindMarks();
-  $('#findBar').hidden = true;
-  $('#rFind').classList.remove('on');
-  $('#findCount').textContent = '';
-}
+function closeFind() { clearFindMarks(); $('#findBar').hidden = true; $('#rFind').classList.remove('on'); $('#findCount').textContent = ''; }
 function clearFindMarks() {
   $('#rbody').querySelectorAll('mark.srch').forEach(m => {
-    const p = m.parentNode;
-    if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
+    const p = m.parentNode; if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
   });
   findMarks = []; findIdx = -1;
 }
@@ -1361,40 +1684,29 @@ function runFind(term) {
     while ((m = re.exec(txt))) {
       if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
       const mk = document.createElement('mark'); mk.className = 'srch'; mk.textContent = m[0];
-      frag.appendChild(mk); findMarks.push(mk);
-      last = m.index + m[0].length;
+      frag.appendChild(mk); findMarks.push(mk); last = m.index + m[0].length;
     }
     if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
     node.parentNode.replaceChild(frag, node);
   });
-  if (findMarks.length) jumpFind(0);
-  else $('#findCount').textContent = '0 / 0';
+  if (findMarks.length) jumpFind(0); else $('#findCount').textContent = '0 / 0';
 }
 function jumpFind(nextIdx) {
   if (!findMarks.length) return;
   if (findIdx >= 0 && findMarks[findIdx]) findMarks[findIdx].classList.remove('cur');
   findIdx = (nextIdx + findMarks.length) % findMarks.length;
-  const mk = findMarks[findIdx];
-  mk.classList.add('cur');
+  const mk = findMarks[findIdx]; mk.classList.add('cur');
   mk.scrollIntoView({ behavior: 'smooth', block: 'center' });
   $('#findCount').textContent = `${findIdx + 1} / ${findMarks.length}`;
 }
 
-/* =========================================================
-   YER İMLERİ, VURGULAMA VE NOTLAR
-   ========================================================= */
 function selectPara(el) {
   hidePbar();
   if (!el || el.dataset.pi === undefined) return;
   selPara = { el, pi: +el.dataset.pi, text: clean(el.textContent) };
-  el.classList.add('p-sel');
-  $('#pbar').hidden = false;
+  el.classList.add('p-sel'); $('#pbar').hidden = false;
 }
-function hidePbar() {
-  if (selPara && selPara.el) selPara.el.classList.remove('p-sel');
-  selPara = null;
-  $('#pbar').hidden = true;
-}
+function hidePbar() { if (selPara && selPara.el) selPara.el.classList.remove('p-sel'); selPara = null; $('#pbar').hidden = true; }
 async function renderArticleAnnotations() {
   if (!cur) return;
   const body = $('#rbody');
@@ -1406,8 +1718,7 @@ async function renderArticleAnnotations() {
     const el = els[b.pi]; if (!el) continue;
     if (b.color) el.classList.add('hl-' + b.color);
     if (b.note || b.type === 'bm') {
-      const box = document.createElement('div');
-      box.className = 'inote';
+      const box = document.createElement('div'); box.className = 'inote';
       box.innerHTML = `<small>${b.type === 'bm' && !b.note ? '🔖 Yer imi' : '📝 Not'}</small>${esc(b.note || '')}`;
       el.insertAdjacentElement('afterend', box);
     }
@@ -1430,16 +1741,37 @@ async function openNoteEditor(pi, text) {
       ${existing ? `<button class="btn red" data-act="delbm" data-id="${esc(existing.id)}">Kaldır</button>` : ''}
     </div>`);
 }
-async function openBookmarksSheet(onlyCur = false) {
-  let list = onlyCur && cur ? await DB.byIndex('bookmarks', 'art', cur.iss.no + ':' + cur.idx) : await DB.all('bookmarks');
-  list.sort((a, b) => b.at - a.at);
-  openSheet(`<h3><span>${onlyCur ? 'Bu Yazıdaki Yer İmleri' : 'Yer İmleri ve Notlarım'} (${list.length})</span><button class="ib" data-act="close">✕</button></h3>
-    ${list.length ? `<div class="bmlist">${list.map(b => `
-      <div class="bmitem ${b.color || ''}">
-        <div class="bmh"><span>${b.no}. Sayı · ${esc(b.artTitle)}</span><button class="btn sm gray" data-act="delbm" data-id="${esc(b.id)}">Sil</button></div>
-        <div class="bmt" data-jump-bm="${b.no}:${b.idx}:${b.pi}">${esc(b.excerpt)}</div>
-        ${b.note ? `<div class="bmn">📝 ${esc(b.note)}</div>` : ''}
-      </div>`).join('')}</div>` : '<p class="note" style="padding:18px 0">Henüz kayıtlı yer imi veya not yok. Okurken herhangi bir paragrafa dokunarak yer imi, vurgulama veya not ekleyebilirsiniz.</p>'}`);
+
+/* Yedekle / Geri Yükle */
+async function exportBackup() {
+  const data = {
+    app: 'hakikat-okuyucu', version: 3, exportedAt: new Date().toISOString(),
+    settings,
+    progress: await DB.all('progress'),
+    bookmarks: await DB.all('bookmarks'),
+    readMins: (await DB.get('meta', 'readMins')) || 0,
+    lastRead: await DB.get('meta', 'lastRead')
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `hakikat-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('Yedek dosyası indirildi ✓');
+}
+async function importBackup(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== 'hakikat-okuyucu') throw new Error('Geçersiz yedek dosyası');
+    if (data.settings) { settings = Object.assign(settings, data.settings); saveSettings(); }
+    if (Array.isArray(data.progress) && data.progress.length) await DB.putMany('progress', data.progress);
+    if (Array.isArray(data.bookmarks) && data.bookmarks.length) await DB.putMany('bookmarks', data.bookmarks);
+    if (typeof data.readMins === 'number') await DB.put('meta', data.readMins, 'readMins');
+    if (data.lastRead) await DB.put('meta', data.lastRead, 'lastRead');
+    await refreshLibrary();
+    toast(`Yedek yüklendi ✓ (${(data.bookmarks || []).length} not, ${(data.progress || []).length} ilerleme)`);
+  } catch (e) { toast('Yedek yüklenemedi: ' + e.message); }
 }
 
 /* ---------------- Alt sayfalar ---------------- */
@@ -1451,7 +1783,7 @@ function openToc() {
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button class="btn sm" data-act="startas">↕ Otomatik Kaydır</button>
       <button class="btn sm gray" data-act="focus">⤢ Tam Ekran</button>
-      <button class="btn sm gray" data-act="curbm">🔖 Notlarım</button>
+      <button class="btn sm gray" data-act="curbm">🔖 Bu Yazının Notları</button>
     </div>
     <ul class="toc">${cur.iss.toc.map((t, i) => `<li data-go="${i}" class="${i === cur.idx ? 'cur' : ''}"><span class="n">${i + 1}</span>
       <span class="tx">${esc(t.title)}${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</span>${read.has(i) ? '<span class="rd">✓</span>' : ''}</li>`).join('')}</ul>
@@ -1462,6 +1794,7 @@ function openToc() {
 function fontPanel() {
   return `<div class="row"><label>Yazı boyutu: <b id="fsv">${settings.fs}</b></label><button class="btn gray" data-act="fs-">A−</button><button class="btn gray" data-act="fs+">A+</button></div>
     <div class="row"><label>Satır aralığı</label><input type="range" min="1.3" max="2.2" step="0.1" value="${settings.lh}" data-set="lh"></div>
+    <div class="row"><label>Gece Karartma: <b id="dimv">${Math.round((settings.dim || 0) * 100)}%</b></label><input type="range" min="0" max="0.65" step="0.05" value="${settings.dim || 0}" data-set="dim"></div>
     <div class="row"><label>Tema</label><div class="seg">${[['light','Açık'],['sepia','Sepya'],['dark','Koyu'],['amoled','AMOLED']].map(([k, v]) => `<button data-theme-set="${k}" class="${settings.theme === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
     <div class="row"><label>Yazı tipi</label><div class="seg">${[['serif','Tırnaklı'],['sans','Düz']].map(([k, v]) => `<button data-font-set="${k}" class="${settings.font === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
     <div class="row"><label>Metin hizalama</label><div class="seg">${[['left','Sola'],['justify','İki yana']].map(([k, v]) => `<button data-align-set="${k}" class="${settings.align === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
@@ -1473,8 +1806,8 @@ function openFont() {
     ${fontPanel()}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn sm" data-act="startas">↕ Otomatik Kaydırma</button>
-      <button class="btn sm gray" data-act="focus">⤢ Odak Modu (Tam Ekran)</button>
-      <button class="btn sm gray" data-act="ttsopts">🔊 Sesli Okuma Ayarları</button>
+      <button class="btn sm gray" data-act="focus">⤢ Odak Modu</button>
+      <button class="btn sm gray" data-act="ttsopts">🔊 Sesli Okuma</button>
     </div>`);
 }
 async function openSettings() {
@@ -1493,7 +1826,13 @@ async function openSettings() {
     </div>
     ${fontPanel()}
     <h3>Sesli Okuma</h3>
-    <div style="margin-bottom:8px"><button class="btn gray" data-act="ttsopts">🔊 Ses, Hız ve Uyku Zamanlayıcısı</button></div>
+    <div style="margin-bottom:8px"><button class="btn gray" data-act="ttsopts">🔊 Ses, Hız, Telaffuz ve Uyku Zamanlayıcısı</button></div>
+    <h3>Yedekleme (Notlar & İlerleme)</h3>
+    <p class="note">Okuma konumunuzu, vurgulamalarınızı ve kişisel notlarınızı tek dosyayla yedekleyip başka cihaza aktarabilirsiniz.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <button class="btn" data-act="export">⬇ Yedek İndir</button>
+      <button class="btn gray" data-act="import">⬆ Yedekten Yükle</button>
+    </div>
     <h3>Depolama</h3>
     <p class="note">${dl} / ${issues.length} sayı cihazda. ${used}<br>Kalıcı depolama: <b>${persisted ? 'AÇIK ✓' : 'kapalı'}</b></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1501,14 +1840,13 @@ async function openSettings() {
       <button class="btn" data-act="dlall">Tüm sayıları indir</button>
       <button class="btn red" data-act="clear">İndirilenleri sil</button></div>
     <h3>Bağlantı</h3>
-    <p class="note">Kendi proxy adresiniz (örn. Cloudflare Worker: <code>https://xxx.workers.dev/?url=</code>). Boş bırakılırsa otomatik yöntemler denenir.<br>
-      Çalışan yöntem: <code>${esc(w)}</code></p>
-    <div class="row"><input type="text" id="proxyIn" placeholder="https://xxx.workers.dev/?url=" value="${esc(settings.proxy)}">
+    <p class="note">Çalışan kaynak: <code>${esc(w)}</code></p>
+    <div class="row"><input type="text" id="proxyIn" placeholder="İsteğe bağlı özel proxy URL…" value="${esc(settings.proxy)}">
       <button class="btn" data-act="saveproxy">Kaydet ve test et</button></div>
-    <p class="note" style="margin-top:14px">Hakikat Dergisi Okuyucu · içerik © Hakikat Yayıncılık — www.hakikat.com</p>`);
+    <p class="note" style="margin-top:14px">Hakikat Dergisi Okuyucu v3 · içerik © Hakikat Yayıncılık — www.hakikat.com</p>`);
 }
 
-/* ---------------- Tümünü indir (4 paralel, bellek dostu, kaldığı yerden devam) ---------------- */
+/* ---------------- Tümünü indir ---------------- */
 let stopAll = false, allRunning = false;
 async function downloadAll() {
   if (allRunning) return;
@@ -1527,7 +1865,7 @@ async function downloadAll() {
     renderDlBar(done, todo.length, i.no);
   });
   allRunning = false;
-  banner(stopAll ? `İndirme durduruldu (${done}/${todo.length} indirildi).` : `Tüm sayılar indirildi ✓ (${done - fail} sayı)${fail ? ` · ${fail} alınamadı` : ''}`, 'ok', 6000);
+  banner(stopAll ? `İndirme durduruldu (${done}/${todo.length}).` : `Tüm sayılar indirildi ✓ (${done - fail} sayı)${fail ? ` · ${fail} alınamadı` : ''}`, 'ok', 6000);
   await refreshLibrary();
 }
 
@@ -1545,21 +1883,45 @@ let tTimer = 0;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => { el.hidden = true; }, 2600); }
 
 /* ---------------- Olaylar ---------------- */
+$('#bnav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) switchTab(b.dataset.tab); });
+$('#btnView').addEventListener('click', () => { settings.view = settings.view === 'grid' ? 'list' : 'grid'; saveSettings(); renderLibrary(); });
+$('#btnRefresh').addEventListener('click', () => checkUpdates(true));
+$('#btnSettings').addEventListener('click', openSettings);
+$('#importFile').addEventListener('change', e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
+
+$('#cont').addEventListener('click', () => openIssue(+$('#cont').dataset.no));
+$('#q').addEventListener('input', e => { query = e.target.value; renderLibrary(); });
+document.querySelectorAll('#tab-lib [data-f]').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('#tab-lib [data-f]').forEach(x => x.classList.toggle('on', x === b));
+  renderLibrary();
+}));
+$('#yearChips').addEventListener('click', e => {
+  const c = e.target.closest('[data-yr]'); if (!c) return;
+  yearFilter = c.dataset.yr; renderYearChips(); renderLibrary();
+});
 $('#dlBar').addEventListener('click', e => {
   const b = e.target.closest('[data-dl]'); if (!b) return;
-  if (b.dataset.dl === 'start') downloadAll();
-  else if (b.dataset.dl === 'stop') { stopAll = true; toast('Durduruluyor…'); }
+  if (b.dataset.dl === 'start') downloadAll(); else if (b.dataset.dl === 'stop') { stopAll = true; toast('Durduruluyor…'); }
 });
-$('#grid').addEventListener('click', e => {
-  const dl = e.target.closest('[data-dl]');
-  if (dl) { if (dl.dataset.dl === 'start') downloadAll(); return; }
+$('#grid').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openIssue(+c.dataset.no); });
+
+/* Arama sekmesi olayları */
+let sqT = 0;
+$('#sq').addEventListener('input', () => { clearTimeout(sqT); sqT = setTimeout(() => executeSearch(false), 320); });
+$('#sq').addEventListener('keydown', e => { if (e.key === 'Enter') executeSearch(true); });
+$('#sGo').addEventListener('click', () => executeSearch(true));
+$('#sYear').addEventListener('change', () => executeSearch(false));
+$('#sCat').addEventListener('change', () => executeSearch(false));
+$('#sHist').addEventListener('click', e => {
+  const c = e.target.closest('[data-shist]');
+  if (c) { $('#sq').value = c.dataset.shist; executeSearch(false); return; }
+  if (e.target.closest('[data-shist-clr]')) { searchHist = []; localStorage.removeItem('hk_shist'); renderSearchMeta(); }
+});
+$('#sOut').addEventListener('click', e => {
+  const dl = e.target.closest('[data-dl]'); if (dl) return downloadAll();
   const ck = e.target.closest('[data-sck]');
-  if (ck) {
-    const i = +ck.dataset.sck;
-    if (ck.checked) lastSearch.selected.add(i); else lastSearch.selected.delete(i);
-    drawSearchResults();
-    return;
-  }
+  if (ck) { const i = +ck.dataset.sck; if (ck.checked) lastSearch.selected.add(i); else lastSearch.selected.delete(i); drawSearchResults(); return; }
   const sb = e.target.closest('[data-sbulk]');
   if (sb) {
     const act = sb.dataset.sbulk;
@@ -1573,41 +1935,51 @@ $('#grid').addEventListener('click', e => {
     }
   }
   const sh = e.target.closest('[data-sshare]');
-  if (sh) {
-    const h = lastSearch.hits[+sh.dataset.sshare];
-    if (h) shareText(h.title, formatCitation(h.no, h.title, h.id, h.para, h.date));
-    return;
-  }
+  if (sh) { const h = lastSearch.hits[+sh.dataset.sshare]; if (h) shareText(h.title, formatCitation(h.no, h.title, h.id, h.para, h.date)); return; }
+  const cd = e.target.closest('[data-scard]');
+  if (cd) { const h = lastSearch.hits[+cd.dataset.scard]; if (h) openCardStudio(h.no, h.title, h.para, h.date); return; }
   const cp = e.target.closest('[data-scopy]');
-  if (cp) {
-    const h = lastSearch.hits[+cp.dataset.scopy];
-    if (h) copyText(formatCitation(h.no, h.title, h.id, h.para, h.date));
-    return;
-  }
+  if (cp) { const h = lastSearch.hits[+cp.dataset.scopy]; if (h) copyText(formatCitation(h.no, h.title, h.id, h.para, h.date)); return; }
   const op = e.target.closest('[data-sopen]');
-  if (op) {
-    const h = lastSearch.hits[+op.dataset.sopen];
-    if (h) openIssue(h.no, { artId: h.id, findTerm: lastSearch.term });
-    return;
-  }
-  const c = e.target.closest('.card');
-  if (c) return openIssue(+c.dataset.no);
+  if (op) { const h = lastSearch.hits[+op.dataset.sopen]; if (h) openIssue(h.no, { artId: h.id, findTerm: lastSearch.term }); }
 });
-$('#cont').addEventListener('click', () => openIssue(+$('#cont').dataset.no));
-$('#q').addEventListener('input', e => {
-  query = e.target.value;
-  clearTimeout(srchT);
-  srchT = setTimeout(renderLibrary, filter === 'txt' ? 260 : 0);
+
+/* Diziler sekmesi olayları */
+$('#serOut').addEventListener('click', e => {
+  if (e.target.closest('[data-dl]')) return downloadAll();
+  if (e.target.closest('[data-ser-back]')) { activeSeries = null; renderSeries(); return; }
+  if (e.target.closest('[data-ser-sort]')) { seriesAsc = !seriesAsc; renderSeries(); return; }
+  const s = e.target.closest('[data-ser]'); if (s) { activeSeries = s.dataset.ser; renderSeries(); return; }
+  const o = e.target.closest('[data-ser-open]');
+  if (o) { const [no, idx] = o.dataset.serOpen.split(':').map(Number); openIssue(no, { idx }); }
 });
-document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
-  filter = b.dataset.f;
-  document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b));
-  $('#q').placeholder = filter === 'txt' ? 'İndirilen tüm yazılarda ara…' : 'Sayı no veya yıl ara…';
-  renderLibrary();
-}));
-$('#btnBookmarks').addEventListener('click', () => openBookmarksSheet(false));
-$('#btnRefresh').addEventListener('click', () => checkUpdates(true));
-$('#btnSettings').addEventListener('click', openSettings);
+
+/* Notlarım sekmesi olayları */
+$('#bmFilter').addEventListener('click', e => {
+  const b = e.target.closest('[data-bmf]'); if (!b) return;
+  bmFilter = b.dataset.bmf;
+  document.querySelectorAll('#bmFilter .chip').forEach(x => x.classList.toggle('on', x === b));
+  renderNotesTab();
+});
+$('#notesOut').addEventListener('click', async e => {
+  const j = e.target.closest('[data-bm-jump]');
+  if (j) { const [no, idx, pi] = j.dataset.bmJump.split(':').map(Number); return openIssue(no, { idx, pi }); }
+  const d = e.target.closest('[data-bm-del]');
+  if (d) { await DB.del('bookmarks', d.dataset.bmDel); toast('Silindi'); renderNotesTab(); return; }
+  const c = e.target.closest('[data-bm-card]');
+  if (c) { const b = await DB.get('bookmarks', c.dataset.bmCard); if (b) openCardStudio(b.no, b.artTitle, b.excerpt); return; }
+  const s = e.target.closest('[data-bm-share]');
+  if (s) { const b = await DB.get('bookmarks', s.dataset.bmShare); if (b) shareText(b.artTitle, formatCitation(b.no, b.artTitle, '', b.excerpt) + (b.note ? '\n\n📝 Not: ' + b.note : '')); }
+});
+
+/* Kalıcı Mini TTS Çubuğu olayları */
+$('#miniTtsOpen').addEventListener('click', () => { if (cur) openReader(cur.iss, cur.idx); });
+$('#miniPrev').addEventListener('click', () => TTS.jump(-1));
+$('#miniPlay').addEventListener('click', () => TTS.toggle());
+$('#miniNext').addEventListener('click', () => TTS.jump(1));
+$('#miniClose').addEventListener('click', () => TTS.stop(true));
+
+/* Okuyucu olayları */
 $('#rBack').addEventListener('click', () => history.back());
 $('#rPrev').addEventListener('click', () => go(-1));
 $('#rNext').addEventListener('click', () => go(1));
@@ -1617,15 +1989,13 @@ $('#rTts').addEventListener('click', () => TTS.open ? TTS.stop(true) : TTS.openB
 $('#rFind').addEventListener('click', () => $('#findBar').hidden ? openFind() : closeFind());
 $('#exitFocus').addEventListener('click', () => setFocus(false));
 
-/* Find bar events */
 $('#findIn').addEventListener('input', e => runFind(e.target.value));
 $('#findIn').addEventListener('keydown', e => { if (e.key === 'Enter') jumpFind(findIdx + (e.shiftKey ? -1 : 1)); if (e.key === 'Escape') closeFind(); });
 $('#findPrev').addEventListener('click', () => jumpFind(findIdx - 1));
 $('#findNext').addEventListener('click', () => jumpFind(findIdx + 1));
 $('#findShare').addEventListener('click', () => {
   if (!cur) return;
-  const mk = findMarks[findIdx];
-  const p = mk ? mk.closest('[data-pi]') || mk.parentElement : null;
+  const mk = findMarks[findIdx], p = mk ? mk.closest('[data-pi]') || mk.parentElement : null;
   const txt = p ? clean(p.textContent) : '';
   if (!txt) return toast('Önce paylaşılacak bir eşleşme bulun');
   const t = cur.iss.toc[cur.idx];
@@ -1633,7 +2003,6 @@ $('#findShare').addEventListener('click', () => {
 });
 $('#findClose').addEventListener('click', closeFind);
 
-/* TTS bar events */
 $('#ttsPlay').addEventListener('click', () => TTS.toggle());
 $('#ttsPrev').addEventListener('click', () => TTS.jump(-1));
 $('#ttsNext').addEventListener('click', () => TTS.jump(1));
@@ -1642,32 +2011,28 @@ $('#ttsSleep').addEventListener('click', openTtsSettings);
 $('#ttsOpts').addEventListener('click', openTtsSettings);
 $('#ttsClose').addEventListener('click', () => TTS.stop(true));
 
-/* AutoScroll events */
 $('#asToggle').addEventListener('click', () => AutoScroll.toggle());
 $('#asSlow').addEventListener('click', () => AutoScroll.adj(-1));
 $('#asFast').addEventListener('click', () => AutoScroll.adj(1));
 $('#asClose').addEventListener('click', () => AutoScroll.stop());
 
-/* Paragraf çubuğu olayları */
 $('#pbar').addEventListener('click', async e => {
   const btn = e.target.closest('[data-pa]'); if (!btn || !selPara) return;
-  const act = btn.dataset.pa, { pi, text } = selPara;
+  const act = btn.dataset.pa, { pi, text } = selPara, t = cur.iss.toc[cur.idx];
   if (act === 'close') return hidePbar();
   if (act === 'tts') { hidePbar(); TTS.openBar(pi, true); return; }
+  if (act === 'card') { hidePbar(); openCardStudio(cur.iss.no, t.title, text); return; }
   if (act === 'hl') { hidePbar(); openNoteEditor(pi, text); return; }
   if (act === 'bm') {
     const id = `${cur.iss.no}:${cur.idx}:${pi}`;
-    await DB.put('bookmarks', { id, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: cur.iss.toc[cur.idx].title, excerpt: text.slice(0, 180), note: '', color: '', type: 'bm', at: Date.now() });
-    hidePbar(); await renderArticleAnnotations(); toast('Yer imi eklendi 🔖');
-    return;
+    await DB.put('bookmarks', { id, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: t.title, excerpt: text.slice(0, 220), note: '', color: '', type: 'bm', at: Date.now() });
+    hidePbar(); await renderArticleAnnotations(); toast('Yer imi eklendi 🔖'); return;
   }
-  const t = cur.iss.toc[cur.idx];
   const cite = formatCitation(cur.iss.no, t.title, t.id, text);
   if (act === 'copy') { hidePbar(); return copyText(cite); }
   if (act === 'share') { hidePbar(); return shareText(t.title, cite); }
 });
 
-/* Okuyucu alanı etkileşimleri (kaydırma, paragraf seçimi, yatay kaydırma) */
 const rb = $('#rbody');
 let swX = 0, swY = 0;
 rb.addEventListener('touchstart', e => {
@@ -1679,9 +2044,7 @@ rb.addEventListener('touchend', e => {
   if (!cur || !swX || e.changedTouches.length !== 1) return;
   const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY;
   swX = 0;
-  if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 2.4 && !window.getSelection().toString()) {
-    go(dx < 0 ? 1 : -1);
-  }
+  if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 2.4 && !window.getSelection().toString()) go(dx < 0 ? 1 : -1);
 }, { passive: true });
 ['wheel', 'mousedown', 'keydown'].forEach(ev => rb.addEventListener(ev, () => { userScrolled = true; }, { passive: true }));
 rb.addEventListener('scroll', () => {
@@ -1694,18 +2057,12 @@ rb.addEventListener('click', e => {
   if (e.target.closest('a,button,.inote')) return;
   if (window.getSelection().toString().trim()) return;
   const seg = TTS.open && e.target.closest('span.tts-seg');
-  if (seg && seg.dataset.si !== undefined) {
-    TTS.jumpTo(+seg.dataset.si);
-    return;
-  }
+  if (seg && seg.dataset.si !== undefined) { TTS.jumpTo(+seg.dataset.si); return; }
   const p = e.target.closest('[data-pi]');
-  if (p) {
-    if (selPara && selPara.el === p) hidePbar();
-    else selectPara(p);
-  } else hidePbar();
+  if (p) { if (selPara && selPara.el === p) hidePbar(); else selectPara(p); } else hidePbar();
 });
 
-window.addEventListener('popstate', () => { if (!$('#sheet').hidden) { closeSheet(); if (cur) history.pushState({ reader: 1 }, ''); return; } if (cur) closeReader(); });
+window.addEventListener('popstate', () => { if (!$('#sheet').hidden) { closeSheet(); if (!$('#reader').hidden) history.pushState({ reader: 1 }, ''); return; } if (!$('#reader').hidden) closeReader(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveProgress();
   else { updateWakeLock(); if (Date.now() - lastCheck > 3 * 3600e3) checkUpdates(); }
@@ -1713,7 +2070,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => { saveProgress(); TTS.stop(false); });
 window.addEventListener('online', () => checkUpdates());
 document.addEventListener('keydown', e => {
-  if (!cur || !$('#sheet').hidden || document.activeElement.tagName === 'INPUT') return;
+  if ($('#reader').hidden || !$('#sheet').hidden || document.activeElement.tagName === 'INPUT') return;
   if (e.key === 'ArrowRight') { if (TTS.open) TTS.jump(1); else go(1); }
   if (e.key === 'ArrowLeft') { if (TTS.open) TTS.jump(-1); else go(-1); }
   if (e.key === ' ') { e.preventDefault(); TTS.toggle(); }
@@ -1722,31 +2079,34 @@ document.addEventListener('keydown', e => {
 /* Alt sayfa (sheet) olayları */
 $('#sheet').addEventListener('click', async e => {
   if (e.target.id === 'sheet') return closeSheet();
-  const t = e.target.closest('[data-act],[data-go],[data-theme-set],[data-font-set],[data-align-set],[data-pad-set],[data-bool],[data-sleep],[data-sw],[data-jump-bm]');
+  const t = e.target.closest('[data-act],[data-go],[data-theme-set],[data-font-set],[data-align-set],[data-pad-set],[data-bool],[data-sleep],[data-sw],[data-cth],[data-crat]');
   if (!t) return;
   if (t.dataset.go !== undefined) { closeSheet(); saveProgress(); return showArticle(+t.dataset.go); }
-  if (t.dataset.jumpBm) {
-    const [no, idx, pi] = t.dataset.jumpBm.split(':').map(Number);
-    closeSheet(); return openIssue(no, { idx, pi });
-  }
   if (t.dataset.sw) {
     t.parentNode.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === t));
-    const sb = $('#sheetIn [data-act=savenote]'); if (sb) sb.dataset.col = t.dataset.sw;
-    return;
+    const sb = $('#sheetIn [data-act=savenote]'); if (sb) sb.dataset.col = t.dataset.sw; return;
+  }
+  if (t.dataset.cth) {
+    cardState.theme = t.dataset.cth;
+    t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t));
+    drawQuoteCard(); return;
+  }
+  if (t.dataset.crat) {
+    cardState.ratio = t.dataset.crat;
+    t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t));
+    drawQuoteCard(); return;
   }
   if (t.dataset.sleep !== undefined) {
     const v = t.dataset.sleep === 'end' ? 'end' : +t.dataset.sleep;
     TTS.setSleep(v); openTtsSettings();
-    toast(v === 0 ? 'Uyku zamanlayıcısı kapatıldı' : v === 'end' ? 'Yazı bitince duracak 🌙' : `${v} dakika sonra duracak 🌙`);
-    return;
+    toast(v === 0 ? 'Uyku zamanlayıcısı kapatıldı' : v === 'end' ? 'Yazı bitince duracak 🌙' : `${v} dakika sonra duracak 🌙`); return;
   }
   if (t.dataset.bool) {
     const [k, v] = t.dataset.bool.split(':');
     settings[k] = v === '1'; saveSettings(); updateWakeLock();
-    t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t));
-    return;
+    t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return;
   }
-  const keepPos = () => { if (cur) { const a = getAnchor(); requestAnimationFrame(() => { userScrolled = false; restorePos(a); }); } };
+  const keepPos = () => { if (cur && !$('#reader').hidden) { const a = getAnchor(); requestAnimationFrame(() => { userScrolled = false; restorePos(a); }); } };
   if (t.dataset.themeSet) { settings.theme = t.dataset.themeSet; saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
   if (t.dataset.fontSet) { settings.font = t.dataset.fontSet; keepPos(); saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
   if (t.dataset.alignSet) { settings.align = t.dataset.alignSet; keepPos(); saveSettings(); t.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === t)); return; }
@@ -1756,39 +2116,51 @@ $('#sheet').addEventListener('click', async e => {
   if (act === 'close') closeSheet();
   else if (act === 'natshare') { if (navigator.share) navigator.share({ title: shareDraft.title, text: shareDraft.text }).catch(() => {}); closeSheet(); }
   else if (act === 'copyshare') { copyText(shareDraft.text); closeSheet(); }
+  else if (act === 'dlcard') {
+    const blob = await canvasToBlob($('#qCanvas'));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `hakikat-alinti-${Date.now().toString().slice(-6)}.png`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Görsel kart indirildi ✓');
+  }
+  else if (act === 'sharecard') {
+    const blob = await canvasToBlob($('#qCanvas'));
+    const file = new File([blob], 'hakikat-alinti.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Hakikat Dergisi', text: cardState.src }); closeSheet(); return; } catch (err) { if (err.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hakikat-alinti.png'; a.click();
+    toast('Görsel indirildi — galeriden paylaşabilirsiniz');
+  }
   else if (act === 'fs+' || act === 'fs-') { settings.fs = Math.max(13, Math.min(32, settings.fs + (act === 'fs+' ? 1 : -1))); keepPos(); saveSettings(); $('#fsv').textContent = settings.fs; }
   else if (act === 'ttsopts') openTtsSettings();
   else if (act === 'startas') { closeSheet(); AutoScroll.start(); }
   else if (act === 'focus') { closeSheet(); setFocus(true); toast('Odak modu açıldı'); }
-  else if (act === 'curbm') openBookmarksSheet(true);
+  else if (act === 'curbm' && cur) { closeSheet(); closeReader(); switchTab('notes'); }
+  else if (act === 'export') exportBackup();
+  else if (act === 'import') { closeSheet(); $('#importFile').click(); }
   else if (act === 'savenote' && cur) {
-    const pi = +t.dataset.pi, col = t.dataset.col || 'y';
-    const note = ($('#noteTxt')?.value || '').trim();
-    const el = anchorEls($('#rbody'))[pi];
-    const id = t.dataset.id || `${cur.iss.no}:${cur.idx}:${pi}`;
-    await DB.put('bookmarks', { id, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: cur.iss.toc[cur.idx].title, excerpt: clean(el?.textContent || '').slice(0, 180), note, color: col, type: 'hl', at: Date.now() });
+    const pi = +t.dataset.pi, col = t.dataset.col || 'y', note = ($('#noteTxt')?.value || '').trim();
+    const el = anchorEls($('#rbody'))[pi], id = t.dataset.id || `${cur.iss.no}:${cur.idx}:${pi}`;
+    await DB.put('bookmarks', { id, no: cur.iss.no, idx: cur.idx, pi, artId: `${cur.iss.no}:${cur.idx}`, artTitle: cur.iss.toc[cur.idx].title, excerpt: clean(el?.textContent || '').slice(0, 220), note, color: col, type: 'hl', at: Date.now() });
     closeSheet(); await renderArticleAnnotations(); toast('Kaydedildi ✓');
   }
-  else if (act === 'delbm') {
-    await DB.del('bookmarks', t.dataset.id);
-    if (cur) await renderArticleAnnotations();
-    toast('Kaldırıldı');
-    if ($('#sheetIn .bmlist')) openBookmarksSheet(false); else closeSheet();
-  }
-  else if (act === 'persist') { const ok = await navigator.storage.persist(); toast(ok ? 'Kalıcı depolama açıldı ✓' : 'Tarayıcı izin vermedi (uygulamayı ana ekrana ekleyin)'); openSettings(); }
-  else if (act === 'dlall') { if (confirm('Tüm sayılar indirilsin mi? (Wi-Fi önerilir, uzun sürebilir)')) downloadAll(); }
+  else if (act === 'delbm') { await DB.del('bookmarks', t.dataset.id); if (cur) await renderArticleAnnotations(); toast('Kaldırıldı'); closeSheet(); }
+  else if (act === 'persist') { const ok = await navigator.storage.persist(); toast(ok ? 'Kalıcı depolama açıldı ✓' : 'Tarayıcı izin vermedi'); openSettings(); }
+  else if (act === 'dlall') downloadAll();
   else if (act === 'clear') { if (confirm('İndirilen tüm sayılar silinsin mi? (Okuma konumları ve notlar korunur)')) { for (const i of issues.filter(x => x.downloaded)) await deleteIssue(i.no); toast('Silindi'); openSettings(); } }
   else if (act === 'saveproxy') {
     settings.proxy = $('#proxyIn').value.trim(); saveSettings(); localStorage.removeItem('hk_working');
     toast('Test ediliyor…');
     try { await fetchText(LIST_URL); toast('Bağlantı başarılı ✓'); openSettings(); checkUpdates(true); } catch (err) { toast('Bağlantı başarısız: ' + err.message); }
   }
-  else if (act === 'del' && cur) { const no = cur.iss.no; if (confirm(`${no}. sayı cihazdan silinsin mi?`)) { history.back(); await deleteIssue(no); toast('Silindi'); } }
+  else if (act === 'del' && cur) { const no = cur.iss.no; if (confirm(`${no}. sayı cihazdan silinsin mi?`)) { TTS.stop(true); history.back(); await deleteIssue(no); toast('Silindi'); } }
   else if (act === 'redl' && cur) { const no = cur.iss.no; closeSheet(); toast('Yeniden indiriliyor…'); try { await DB.delArticlesOf(no); cur.iss = await downloadIssue(no); showArticle(Math.min(cur.idx, cur.iss.toc.length - 1)); toast('Güncellendi ✓'); } catch (err) { toast('Hata: ' + err.message); } }
 });
 $('#sheet').addEventListener('input', e => {
   const k = e.target.dataset.set; if (!k) return;
   if (k === 'lh') { settings.lh = +e.target.value; saveSettings(); }
+  else if (k === 'dim') { settings.dim = +e.target.value; saveSettings(); $('#dimv').textContent = Math.round(settings.dim * 100) + '%'; }
   else if (k === 'ttsRate') { settings.ttsRate = +e.target.value; saveSettings(); $('#trv').textContent = settings.ttsRate.toFixed(2) + 'x'; TTS.updateUI(); if (TTS.playing) TTS.speakCurrent(); }
   else if (k === 'ttsPitch') { settings.ttsPitch = +e.target.value; saveSettings(); $('#tpv').textContent = settings.ttsPitch.toFixed(2); if (TTS.playing) TTS.speakCurrent(); }
 });
