@@ -442,6 +442,8 @@ const PAGES_BASE = 'https://sametegeli-oss.github.io/HakikatDergi/';
 const REPO_URL = 'https://github.com/sametegeli-oss/HakikatDergi';
 const APK_URL = REPO_URL + '/releases/download/apk-latest/HakikatDergisi.apk';
 const AUDIO_ACTION_URL = REPO_URL + '/actions/workflows/audio.yml';
+const isAdmin = () => localStorage.getItem('hk_admin') === '1';
+let verTaps = 0, verTapTimer = 0;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -685,17 +687,17 @@ function getAudioTrack(no, idx) {
 }
 const hasIssueMp3 = no => Boolean(audioMap[String(no)] && audioMap[String(no)].tracks?.length);
 function renderMp3ArchiveHtml() {
-  const { entries, count, tracks } = mp3Stats();
+  const { entries, count, tracks } = mp3Stats(), adm = isAdmin();
   const top = `<div class="shead" style="margin-bottom:10px">
     <span>🎧 <b>${count}</b> sayı · <b>${tracks}</b> sesli MP3 hazır</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="btn sm gray" data-mp3-ref="1">⟳ Yenile</button>
-      <a class="btn sm" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">＋ Yeni MP3 Yap</a>
+      ${adm ? `<a class="btn sm" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">＋ Yeni MP3 Yap</a>` : ''}
     </div></div>`;
   if (!entries.length) {
-    return `${top}<p class="empty">Henüz oluşturulmuş MP3 dosyası yok (veya GitHub'da üretim devam ediyor).<br><br>
+    return `${top}<p class="empty">Sesli MP3 arşivi hazırlanıyor.<br><small>Birazdan <b>⟳ Yenile</b> tuşuna basarak kontrol edebilirsiniz.</small><br><br>
       <button class="btn sm gray" data-mp3-ref="1">⟳ Listeyi Kontrol Et</button>
-      <a class="btn sm" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 MP3 Oluşturma Sayfası</a></p>`;
+      ${adm ? `<a class="btn sm" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 MP3 Oluştur (Yönetici)</a>` : ''}</p>`;
   }
   return top + `<div class="sres">${entries.map(m => {
     const totalMb = (m.tracks.reduce((s, t) => s + (t.size || 0), 0) / 1048576).toFixed(1);
@@ -704,7 +706,7 @@ function renderMp3ArchiveHtml() {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
         <div><small>${m.no}. Sayı${iss ? ' · ' + esc(dateOf(iss)) : ''} · ${esc(m.voice || 'Türkçe')}</small>
           <b>${m.tracks.length} MP3 Dosyası (Toplam ${totalMb} MB)</b></div>
-        <a class="btn sm gray" target="_blank" rel="noopener" href="${REPO_URL}/releases/tag/audio-${m.no}">📦 GitHub</a>
+        ${adm ? `<a class="btn sm gray" target="_blank" rel="noopener" href="${REPO_URL}/releases/tag/audio-${m.no}">📦 GitHub</a>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px">${m.tracks.map(t => `
         <div style="display:flex;align-items:center;gap:6px;padding:7px 8px;background:var(--bg);border-radius:9px">
@@ -1888,9 +1890,7 @@ function openTtsSettings() {
     <div class="row"><label>Yazı bitince sonraki yazıya geç</label><div class="seg"><button data-bool="ttsAutoNext:1" class="${settings.ttsAutoNext ? 'on' : ''}">Açık</button><button data-bool="ttsAutoNext:0" class="${!settings.ttsAutoNext ? 'on' : ''}">Kapalı</button></div></div>
     <h3>Uyku Zamanlayıcısı</h3>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${[[0,'Kapalı'],[10,'10 dk'],[15,'15 dk'],[30,'30 dk'],[45,'45 dk'],[60,'60 dk'],['end','Yazı bitince']].map(([v,l]) => `<button class="btn sm ${TTS.sleepMode === v ? '' : 'gray'}" data-sleep="${v}">${l}</button>`).join('')}</div>
-    <h3>🎧 Gerçek İnsan Sesinde MP3 Üret</h3>
-    <p class="note">İstediğiniz herhangi bir sayıyı Microsoft Neural Türkçe sesiyle (Ahmet/Emel) stüdyo MP3'e çevirmek için GitHub'da tek tıkla başlatabilirsiniz:</p>
-    <a class="btn sm" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 GitHub'da Sayı MP3'ü Oluştur</a>`);
+    ${isAdmin() ? `<h3>🛠 Yönetici: Stüdyo MP3 Üret</h3><a class="btn sm" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 Yeni Sayı MP3 Oluştur</a>` : ''}`);
 }
 
 /* ---------------- Otomatik Kaydırma, Arama, Notlar, Yedekleme ---------------- */
@@ -1997,7 +1997,7 @@ function openToc() {
       <button class="btn sm gray" data-toc-q="${i}" title="Dinleme listesine ekle">＋</button>
     </li>`).join('')}</ul>
     <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
-      <a class="btn sm gray" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 Sayıyı MP3 Yap</a>
+      ${isAdmin() ? `<a class="btn sm gray" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 Sayıyı MP3 Yap</a>` : ''}
       <button class="btn sm gray" data-act="redl">Yeniden indir</button>
       <button class="btn sm red" data-act="del">Cihazdan sil</button></div>`);
 }
@@ -2037,9 +2037,15 @@ async function openSettings() {
     <h3>🎧 Oluşturulan MP3 Listesi (${ms.count} sayı · ${ms.tracks} dosya)</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
       <button class="btn" data-act="mp3list">📋 MP3 Listesini Gör & İndir</button>
-      <a class="btn gray" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">＋ Yeni MP3 Oluştur</a>
       <button class="btn gray" data-act="ttsopts">🔊 Ses Ayarları</button>
     </div>
+    ${isAdmin() ? `<h3>🛠 Yönetici Paneli</h3>
+    <p class="note">Yalnızca sizin cihazınızda görünür. Yeni sayıları MP3'e çevirmek veya sürümleri yönetmek için:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <a class="btn" target="_blank" rel="noopener" href="${AUDIO_ACTION_URL}">🎧 Yeni Sayı MP3 Üret</a>
+      <a class="btn gray" target="_blank" rel="noopener" href="${REPO_URL}/releases">📦 Releases</a>
+      <button class="btn red sm" data-act="adminoff">🔒 Yönetici Modunu Kapat</button>
+    </div>` : ''}
     <div class="row"><label>Günlük okuma hedefi: <b id="dgv">${settings.dailyGoal} dk</b></label><div class="seg">${[10,15,30,45].map(g => `<button data-goal="${g}" class="${settings.dailyGoal===g?'on':''}">${g}</button>`).join('')}</div></div>
     ${fontPanel()}
     <h3>Yedekleme (Notlar, Liste & İlerleme)</h3>
@@ -2056,7 +2062,7 @@ async function openSettings() {
     <h3>Bağlantı</h3>
     <p class="note">Kaynak: <code>${esc(localStorage.getItem('hk_working') || '—')}</code></p>
     <div class="row"><input type="text" id="proxyIn" placeholder="İsteğe bağlı özel proxy URL…" value="${esc(settings.proxy)}"><button class="btn" data-act="saveproxy">Kaydet ve test et</button></div>
-    <p class="note" style="margin-top:14px">Hakikat Dergisi Okuyucu Pro v4 · içerik © Hakikat Yayıncılık — www.hakikat.com</p>`);
+    <p class="note" data-act="vertap" style="margin-top:14px;cursor:pointer;user-select:none">Hakikat Dergisi Okuyucu Pro v4 · içerik © Hakikat Yayıncılık — www.hakikat.com</p>`);
 }
 
 /* ---------------- Tümünü indir ---------------- */
@@ -2304,6 +2310,16 @@ $('#sheet').addEventListener('click', async e => {
 
   const act = t.dataset.act;
   if (act === 'close') closeSheet();
+  else if (act === 'vertap') {
+    clearTimeout(verTapTimer); verTaps++;
+    if (verTaps >= 5) {
+      verTaps = 0; const next = !isAdmin();
+      localStorage.setItem('hk_admin', next ? '1' : '0');
+      toast(next ? '🛠 Yönetici Modu açıldı' : '🔒 Yönetici Modu kapatıldı');
+      renderLibrary(); openSettings();
+    } else { verTapTimer = setTimeout(() => { verTaps = 0; }, 3000); }
+  }
+  else if (act === 'adminoff') { localStorage.setItem('hk_admin', '0'); toast('🔒 Yönetici Modu kapatıldı'); renderLibrary(); openSettings(); }
   else if (act === 'copyapk') copyText(APK_URL);
   else if (act === 'mp3list') { await loadAudioCatalog(); openMp3ListSheet(); }
   else if (act === 'natshare') { if (navigator.share) navigator.share({ title: shareDraft.title, text: shareDraft.text }).catch(() => {}); closeSheet(); }
