@@ -61,6 +61,7 @@ jobs:
           python3 src/mp3_uret.py \
             --issues "$IN_ISSUES" \
             --auto \
+            --backfill 1 \
             --voice "$IN_VOICE" \
             --piper-model /tmp/piper/tr.onnx \
             --data-dir site/data \
