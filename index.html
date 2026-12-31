@@ -177,6 +177,9 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 .fin{opacity:.6;font-size:.85em}
 .tts-seg{border-radius:4px;transition:background .15s}
 .tts-active{background:var(--ttsbg)!important;border-bottom:2px solid var(--g2);padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.w-tok{border-radius:4px;transition:background .08s,color .08s}
+.w-cur{background:#ffd54f!important;color:#111!important;padding:0 2px;box-shadow:0 0 0 1px #e5b20066}
+[data-theme=dark] .w-cur,[data-theme=amoled] .w-cur{background:#2ea88e!important;color:#fff!important;box-shadow:0 0 0 1px #4de0c066}
 .hl-y{background:var(--hly);padding:3px 6px;border-radius:5px}
 .hl-g{background:var(--hlg);padding:3px 6px;border-radius:5px}
 .hl-b{background:var(--hlb);padding:3px 6px;border-radius:5px}
@@ -1534,6 +1537,164 @@ function drawQuoteCard() {
 const canvasToBlob = cv => new Promise(res => cv.toBlob(res, 'image/png'));
 
 /* =========================================================
+   KELİME KELİME SENKRONİZASYON MOTORU (MP3 + TTS)
+   - MP3: WordBoundary milisaniye zamanlaması (yoksa süre/karakter tahmini) + kelimeye dokununca o saniyeye atlama
+   - TTS: Yerel onboundary + bulut sesler için hız uyumlu otomatik zamanlayıcı
+   ========================================================= */
+const normWord = s => normTr(s).replace(/[^a-zçğıöşü0-9]/g, '');
+
+const WordSync = {
+  active: false, words: [], times: [], lastWi: -1, raf: 0, exact: false,
+  unwrap() {
+    cancelAnimationFrame(this.raf);
+    this.active = false; this.words = []; this.times = []; this.lastWi = -1; this.exact = false;
+    $('#rbody')?.querySelectorAll('span.w-tok').forEach(sp => {
+      const p = sp.parentNode;
+      if (p) { while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); }
+    });
+  },
+  wrapArticle() {
+    closeFind();
+    this.unwrap();
+    const rb = $('#rbody'), arr = [];
+    const roots = [rb.querySelector('.a-title'), rb.querySelector('.a-body')].filter(Boolean);
+    for (const root of roots) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = []; let n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue || !n.nodeValue.trim()) continue;
+        const p = n.parentElement;
+        if (p && (p.closest('.inote,.mp3-card') || p.tagName === 'SCRIPT' || p.tagName === 'STYLE')) continue;
+        nodes.push(n);
+      }
+      for (const node of nodes) {
+        const parts = node.nodeValue.split(/(\s+)/), frag = document.createDocumentFragment();
+        for (const pt of parts) {
+          const nw = normWord(pt);
+          if (!nw) { frag.appendChild(document.createTextNode(pt)); continue; }
+          const sp = document.createElement('span');
+          sp.className = 'w-tok'; sp.dataset.wi = arr.length; sp.textContent = pt;
+          frag.appendChild(sp);
+          arr.push({ el: sp, w: nw, len: pt.length });
+        }
+        if (node.parentNode) node.parentNode.replaceChild(frag, node);
+      }
+    }
+    this.words = arr;
+    this.active = arr.length > 0;
+  },
+  estimateTimes(durMs) {
+    if (!this.words.length || !durMs || durMs < 500) return;
+    const introMs = Math.min(3500, durMs * 0.04), avail = Math.max(500, durMs - introMs);
+    const totalW = this.words.reduce((s, w) => s + w.len + 1.5, 0) || 1;
+    let acc = 0;
+    this.times = this.words.map(w => {
+      const t = introMs + (acc / totalW) * avail;
+      acc += w.len + 1.5;
+      return Math.round(t);
+    });
+    this.exact = false;
+  },
+  alignExact(rawTimings) {
+    if (!this.words.length || !Array.isArray(rawTimings) || !rawTimings.length) return false;
+    const N = this.words.length, times = new Array(N).fill(-1);
+    let di = 0, matched = 0;
+    for (let ti = 0; ti < rawTimings.length && di < N; ti++) {
+      const ms = rawTimings[ti][0], nw = normWord(rawTimings[ti][1]);
+      if (!nw) continue;
+      const win = Math.min(14, N - di);
+      for (let d = 0; d < win; d++) {
+        const dw = this.words[di + d].w;
+        if (dw === nw || (nw.length >= 3 && dw.length >= 3 && (dw.startsWith(nw) || nw.startsWith(dw)))) {
+          times[di + d] = ms;
+          di = di + d + 1;
+          matched++;
+          break;
+        }
+      }
+    }
+    if (matched < Math.min(5, N)) return false;
+    // Eşleşmeyen aradaki kısaltma/noktalama kelimelerini doğrusal doldur
+    let first = times.findIndex(x => x >= 0);
+    for (let i = 0; i < first; i++) times[i] = Math.max(0, times[first] - (first - i) * 180);
+    let prev = first;
+    for (let i = first + 1; i < N; i++) {
+      if (times[i] >= 0) {
+        const gap = i - prev;
+        if (gap > 1) {
+          const dt = (times[i] - times[prev]) / gap;
+          for (let k = 1; k < gap; k++) times[prev + k] = Math.round(times[prev] + dt * k);
+        }
+        prev = i;
+      }
+    }
+    for (let i = prev + 1; i < N; i++) times[i] = times[prev] + (i - prev) * 260;
+    this.times = times;
+    this.exact = true;
+    return true;
+  },
+  async attachForMp3(track) {
+    if (!cur || cur.iss.no !== MP3.no || cur.idx !== MP3.idx) return;
+    this.wrapArticle();
+    if (!this.words.length) return;
+    if (mp3El.duration) this.estimateTimes(mp3El.duration * 1000);
+    if (track && track.timings) {
+      const raw = await fetchStaticJson(track.timings);
+      if (this.active && raw && this.alignExact(raw)) {
+        const st = $('#mp3Stat');
+        if (st && !st.textContent.includes('Kelime')) st.innerHTML += ' · ✨ Kelime takibi';
+      }
+    }
+    this.startLoop();
+  },
+  findIndex(ms) {
+    const t = this.times; if (!t.length) return -1;
+    let lo = 0, hi = t.length - 1, ans = 0;
+    if (ms < t[0]) return 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (t[mid] <= ms) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    return ans;
+  },
+  highlight(wi, allowScroll = true) {
+    if (wi === this.lastWi) return;
+    if (this.lastWi >= 0 && this.words[this.lastWi]) this.words[this.lastWi].el.classList.remove('w-cur');
+    this.lastWi = wi;
+    const item = this.words[wi];
+    if (!item) return;
+    item.el.classList.add('w-cur');
+    if (allowScroll && !$('#reader').hidden) {
+      const rb = $('#rbody'), top = elTop(rb, item.el);
+      if (top < rb.scrollTop + 50 || top > rb.scrollTop + rb.clientHeight - 135) {
+        rb.scrollTo({ top: Math.max(0, top - 130), behavior: 'smooth' });
+      }
+    }
+  },
+  seekToWord(wi) {
+    if (!this.active || wi < 0 || wi >= this.times.length) return;
+    const ms = this.times[wi];
+    if (typeof ms === 'number' && ms >= 0) {
+      mp3El.currentTime = ms / 1000;
+      this.highlight(wi, false);
+    }
+  },
+  startLoop() {
+    cancelAnimationFrame(this.raf);
+    const tick = () => {
+      if (!this.active || !MP3.open) return;
+      if (!this.times.length && mp3El.duration) this.estimateTimes(mp3El.duration * 1000);
+      if (this.times.length && !$('#reader').hidden) {
+        const wi = this.findIndex(mp3El.currentTime * 1000);
+        if (wi >= 0) this.highlight(wi, !mp3El.paused);
+      }
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+};
+
+/* =========================================================
    STÜDYO MP3 PODCAST OYNATICI (Gerçek <audio>, ekran kapalıyken de çalar!)
    ========================================================= */
 const mp3El = $('#mp3El');
@@ -1550,6 +1711,7 @@ const MP3 = {
     if (mp3El.src !== tr.url) { mp3El.src = tr.url; mp3El.playbackRate = settings.ttsRate; }
     mp3El.play().catch(e => toast('Ses başlatılamadı: ' + e.message));
     this.updateUI(); this.updateMediaSession();
+    WordSync.attachForMp3(tr);
   },
   toggle() { if (!this.open) return; if (mp3El.paused) mp3El.play().catch(() => {}); else mp3El.pause(); },
   seekBy(sec) { if (!this.open || !mp3El.duration) return; mp3El.currentTime = Math.max(0, Math.min(mp3El.duration, mp3El.currentTime + sec)); },
@@ -1561,6 +1723,7 @@ const MP3 = {
   stop(hide = true) {
     mp3El.pause();
     if (hide) {
+      WordSync.unwrap();
       this.open = false; this.playing = false; this.track = null; this.queuePos = -1;
       $('#mp3Bar').hidden = true; $('#rTts').classList.remove('on');
       if ($('#reader').hidden && !TTS.open) cur = null;
@@ -1594,7 +1757,11 @@ const MP3 = {
     } catch (e) {}
   }
 };
-['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => mp3El.addEventListener(ev, () => { if (MP3.open) MP3.updateUI(); }));
+['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(ev => mp3El.addEventListener(ev, () => {
+  if (!MP3.open) return;
+  if (ev === 'loadedmetadata' && WordSync.active && !WordSync.exact && mp3El.duration) WordSync.estimateTimes(mp3El.duration * 1000);
+  MP3.updateUI();
+}));
 mp3El.addEventListener('ended', async () => {
   MP3.updateUI();
   if (MP3.queuePos >= 0) return playQueueAt(MP3.queuePos + 1);
@@ -1837,7 +2004,7 @@ const TTS = {
     if (autoPlay) this.play(); else this.highlightCurrent();
   },
   play() { if (!this.supported() || !cur) return; if (!this.lines.length) this.buildLines(); if (!this.lines.length) return; this.playing = true; this.paused = false; this.speakCurrent(); this.updateUI(); updateMiniPlayer(); this.updateMediaSession(); updateWakeLock(); },
-  pause() { this.runId++; this.playing = false; this.paused = true; try { speechSynthesis.cancel(); } catch (e) {} saveProgress(); this.updateUI(); updateMiniPlayer(); this.updateMediaSession(); updateWakeLock(); },
+  pause() { this.runId++; clearInterval(this.wordTimer); this.playing = false; this.paused = true; try { speechSynthesis.cancel(); } catch (e) {} saveProgress(); this.updateUI(); updateMiniPlayer(); this.updateMediaSession(); updateWakeLock(); },
   toggle() { if (!this.open) return this.openBar(null, true); if (this.playing) this.pause(); else this.play(); },
   stop(hideBar = false) {
     this.runId++; this.playing = false; this.paused = false; this.queuePos = -1;
@@ -1847,7 +2014,34 @@ const TTS = {
     else this.updateUI();
     updateMiniPlayer(); updateWakeLock();
   },
-  clearHighlight() { $('#rbody')?.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active')); },
+  clearWordHighlight() {
+    clearInterval(this.wordTimer); this.wordTimer = 0;
+    $('#rbody')?.querySelectorAll('span.tts-seg span.w-tok').forEach(sp => {
+      const p = sp.parentNode;
+      if (p) { while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); }
+    });
+    this.curWords = [];
+  },
+  wrapLineWords(line) {
+    this.clearWordHighlight();
+    const list = [];
+    for (const seg of line.spans) {
+      const parts = seg.textContent.split(/(\s+)/), frag = document.createDocumentFragment();
+      for (const pt of parts) {
+        if (!pt.trim() || !/[a-zA-ZçğıöşüÇĞİÖŞÜ0-9]/.test(pt)) { frag.appendChild(document.createTextNode(pt)); continue; }
+        const sp = document.createElement('span'); sp.className = 'w-tok'; sp.textContent = pt;
+        frag.appendChild(sp); list.push({ el: sp, len: pt.length });
+      }
+      seg.textContent = ''; seg.appendChild(frag);
+    }
+    this.curWords = list;
+  },
+  setActiveWord(idx) {
+    if (!this.curWords || !this.curWords.length) return;
+    const clamped = Math.max(0, Math.min(this.curWords.length - 1, idx));
+    this.curWords.forEach((w, i) => w.el.classList.toggle('w-cur', i === clamped));
+  },
+  clearHighlight() { this.clearWordHighlight(); $('#rbody')?.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active')); },
   highlightCurrent() {
     this.clearHighlight(); const line = this.lines[this.lIdx]; if (!line || !line.spans.length) return;
     line.spans.forEach(sp => sp.classList.add('tts-active'));
@@ -1858,12 +2052,40 @@ const TTS = {
     if (this.lIdx >= this.lines.length) { this.onArticleDone(); return; }
     const line = this.lines[this.lIdx]; if (!line || !line.text) { this.advance(); return; }
     this.highlightCurrent(); this.updateUI(); updateMiniPlayer();
-    const u = new SpeechSynthesisUtterance(cleanForSpeech(line.text) || line.text);
+    this.wrapLineWords(line);
+    const spoken = cleanForSpeech(line.text) || line.text;
+    // DOM kelimelerinin konuşulan metindeki orantılı karakter konumlarını hesapla
+    const totalDom = this.curWords.reduce((s, w) => s + w.len + 1, 0) || 1;
+    let acc = 0;
+    const starts = this.curWords.map(w => { const st = Math.round((acc / totalDom) * spoken.length); acc += w.len + 1; return st; });
+    if (this.curWords.length) this.setActiveWord(0);
+
+    let gotBoundary = false, startedAt = Date.now();
+    const u = new SpeechSynthesisUtterance(spoken);
     const v = this.pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'tr-TR';
     u.rate = settings.ttsRate; u.pitch = settings.ttsPitch;
-    u.onend = () => { if (myRun !== this.runId || !this.playing) return; this.advance(); };
-    u.onerror = ev => { if (myRun !== this.runId || !this.playing) return; if (ev.error === 'canceled' || ev.error === 'interrupted') return; this.advance(); };
+    u.onstart = () => { startedAt = Date.now(); };
+    u.onboundary = ev => {
+      if (myRun !== this.runId || !this.playing) return;
+      if (typeof ev.charIndex !== 'number') return;
+      gotBoundary = true;
+      clearInterval(this.wordTimer);
+      let wi = 0;
+      for (let i = 0; i < starts.length; i++) { if (starts[i] <= ev.charIndex) wi = i; else break; }
+      this.setActiveWord(wi);
+    };
+    u.onend = () => { if (myRun !== this.runId || !this.playing) return; clearInterval(this.wordTimer); this.advance(); };
+    u.onerror = ev => { if (myRun !== this.runId || !this.playing) return; clearInterval(this.wordTimer); if (ev.error === 'canceled' || ev.error === 'interrupted') return; this.advance(); };
     speechSynthesis.speak(u);
+    // onboundary göndermeyen mobil bulut sesler için hız uyumlu akıcı kelime takibi
+    clearInterval(this.wordTimer);
+    this.wordTimer = setInterval(() => {
+      if (myRun !== this.runId || !this.playing || gotBoundary) { clearInterval(this.wordTimer); return; }
+      const estChar = ((Date.now() - startedAt) / 1000) * 14.2 * settings.ttsRate;
+      let wi = 0;
+      for (let i = 0; i < starts.length; i++) { if (starts[i] <= estChar) wi = i; else break; }
+      this.setActiveWord(wi);
+    }, 85);
   },
   advance() { this.lIdx++; if (this.lIdx % 3 === 0) saveProgress(); this.speakCurrent(); },
   jump(delta) { if (!this.lines.length) this.buildLines(); if (!this.lines.length) return; this.lIdx = Math.max(0, Math.min(this.lines.length - 1, this.lIdx + delta)); if (this.playing) this.speakCurrent(); else { this.highlightCurrent(); this.updateUI(); updateMiniPlayer(); } saveProgress(); },
@@ -1944,7 +2166,7 @@ const AutoScroll = {
 };
 
 let findMarks = [], findIdx = -1;
-function openFind(initial = '') { if (TTS.open) TTS.stop(true); $('#findBar').hidden = false; $('#rFind').classList.add('on'); $('#findIn').value = initial; $('#findIn').focus(); if (initial) runFind(initial); }
+function openFind(initial = '') { if (TTS.open) TTS.stop(true); if (WordSync.active) WordSync.unwrap(); $('#findBar').hidden = false; $('#rFind').classList.add('on'); $('#findIn').value = initial; $('#findIn').focus(); if (initial) runFind(initial); }
 function closeFind() { clearFindMarks(); $('#findBar').hidden = true; $('#rFind').classList.remove('on'); $('#findCount').textContent = ''; }
 function clearFindMarks() { $('#rbody').querySelectorAll('mark.srch').forEach(m => { const p = m.parentNode; if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); } }); findMarks = []; findIdx = -1; }
 function runFind(term) {
@@ -2310,6 +2532,8 @@ rb.addEventListener('click', e => {
   if (window.getSelection().toString().trim()) return;
   const seg = TTS.open && e.target.closest('span.tts-seg');
   if (seg && seg.dataset.si !== undefined) { TTS.jumpTo(+seg.dataset.si); return; }
+  const wtok = MP3.open && WordSync.active && e.target.closest('span.w-tok');
+  if (wtok && wtok.dataset.wi !== undefined) { WordSync.seekToWord(+wtok.dataset.wi); return; }
   const p = e.target.closest('[data-pi]');
   if (p) { if (selPara && selPara.el === p) hidePbar(); else selectPara(p); } else hidePbar();
 });

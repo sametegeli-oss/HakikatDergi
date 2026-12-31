@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-Hakikat Dergisi -> Hızlı, Parçalı, Çok Çekirdekli MP3 Dönüştürücü
-1. Önce 1 saniyelik testle Microsoft Neural TTS (edge-tts) kontrol edilir; açıksa 4 paralel parçada çok hızlı üretir.
-2. Kapalıysa anında yerel çevrimdışı Türkçe Neural modele (Piper DFKI) geçer ve 4 CPU çekirdeğinde parçalı üretir.
+Hakikat Dergisi -> Hızlı, Parçalı, Kelime Zamanlamalı (WordBoundary) MP3 Dönüştürücü
+1. Microsoft Neural TTS (edge-tts): MP3 + her kelimenin milisaniye zamanlamasını (timings JSON) üretir.
+2. Yerel çevrimdışı yedek (Piper DFKI): edge-tts erişilemezse 4 çekirdekte hızlı MP3 üretir.
 """
 import argparse
 import asyncio
 import concurrent.futures
+import glob
 import html as htmllib
+import inspect
 import json
 import os
 import re
@@ -84,21 +86,71 @@ def load_issue_json(no, data_dir):
         return json.loads(r.read().decode("utf-8"))
 
 
+def mp3_duration_ms(mp3_bytes, fallback_ms=0):
+    """ffprobe ile MP3 parçasının tam milisaniye süresini ölçer (parçalar arası kayma olmaz)."""
+    if not shutil.which("ffprobe"):
+        return fallback_ms
+    with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tf:
+        tf.write(mp3_bytes)
+        p = tf.name
+    try:
+        r = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15
+        )
+        val = r.stdout.decode("utf-8", "replace").strip()
+        return int(round(float(val) * 1000)) if val else fallback_ms
+    except Exception:
+        return fallback_ms
+    finally:
+        if os.path.exists(p):
+            os.remove(p)
+
+
 async def _edge_chunk(ch, voice, rate):
     import edge_tts
-    comm = edge_tts.Communicate(ch, voice=voice, rate=rate)
+    sig = inspect.signature(edge_tts.Communicate.__init__)
+    kw = {"voice": voice, "rate": rate}
+    if "boundary" in sig.parameters:
+        kw["boundary"] = "WordBoundary"
+    comm = edge_tts.Communicate(ch, **kw)
     buf = bytearray()
+    words = []
+    last_end = 0
     async for msg in comm.stream():
-        if msg["type"] == "audio":
+        mtype = msg.get("type")
+        if mtype == "audio":
             buf.extend(msg["data"])
+        elif mtype == "WordBoundary":
+            off_ms = int(msg.get("offset", 0) // 10000)
+            dur_ms = int(msg.get("duration", 0) // 10000)
+            w = (msg.get("text") or "").strip()
+            if w:
+                words.append([off_ms, w])
+            last_end = max(last_end, off_ms + dur_ms)
+        elif mtype == "SentenceBoundary" and not words:
+            # Sadece cümle sınırı gelirse kelimelere orantılı dağıt
+            off_ms = int(msg.get("offset", 0) // 10000)
+            dur_ms = max(100, int(msg.get("duration", 0) // 10000))
+            stxt = (msg.get("text") or "").strip()
+            toks = [x for x in stxt.split() if x]
+            tot = sum(len(x) + 1 for x in toks) or 1
+            acc = 0
+            for x in toks:
+                words.append([off_ms + int(dur_ms * acc / tot), x])
+                acc += len(x) + 1
+            last_end = max(last_end, off_ms + dur_ms)
     if len(buf) < 100:
         raise RuntimeError("Boş ses")
-    return bytes(buf)
+    data = bytes(buf)
+    dur = mp3_duration_ms(data, last_end + 150)
+    return data, words, dur
 
 
 async def probe_edge(voice):
     try:
-        data = await asyncio.wait_for(_edge_chunk("Bismillahirrahmanirrahim.", voice, "+0%"), timeout=12)
+        data, words, _ = await asyncio.wait_for(_edge_chunk("Bismillahirrahmanirrahim.", voice, "+0%"), timeout=12)
+        print(f"edge-tts hazır (WordBoundary sayısı: {len(words)})", flush=True)
         return len(data) > 200
     except Exception as e:
         print(f"edge-tts erişilemedi ({e}) -> Yerel Piper Neural kullanılacak.", flush=True)
@@ -113,7 +165,8 @@ async def synth_edge_parallel(text, out_path, voice, rate):
         async with sem:
             for att in range(3):
                 try:
-                    return idx, await asyncio.wait_for(_edge_chunk(ch, voice, rate), timeout=25)
+                    data, words, dur = await asyncio.wait_for(_edge_chunk(ch, voice, rate), timeout=25)
+                    return idx, data, words, dur
                 except Exception:
                     if att == 2:
                         raise
@@ -121,10 +174,15 @@ async def synth_edge_parallel(text, out_path, voice, rate):
 
     parts = await asyncio.gather(*(do_ch(i, c) for i, c in enumerate(chunks)))
     parts.sort(key=lambda x: x[0])
+    all_words = []
+    cur_ms = 0
     with open(out_path, "wb") as out:
-        for _, data in parts:
+        for _, data, words, dur in parts:
             out.write(data)
-    return os.path.getsize(out_path)
+            for off_ms, w in words:
+                all_words.append([cur_ms + off_ms, w])
+            cur_ms += dur
+    return os.path.getsize(out_path), all_words
 
 
 def _piper_chunk_to_mp3(args):
@@ -189,7 +247,9 @@ async def process_issue(no, data_dir, out_dir, voice, rate, repo, piper_model, u
     t0 = time.time()
     issue = load_issue_json(no, data_dir)
     iss_out = os.path.join(out_dir, str(no))
+    tim_out = os.path.join(out_dir, "timings")
     os.makedirs(iss_out, exist_ok=True)
+    os.makedirs(tim_out, exist_ok=True)
     date_str = ",".join((issue.get("title") or "").split(",")[1:]).strip()
     articles = issue.get("articles") or []
     tracks = []
@@ -197,14 +257,17 @@ async def process_issue(no, data_dir, out_dir, voice, rate, repo, piper_model, u
 
     for idx, art in enumerate(articles):
         fname = f"hakikat-{no}-{idx + 1:02d}.mp3"
+        tname = f"{no}-{idx + 1:02d}.json"
         fpath = os.path.join(iss_out, fname)
+        tpath = os.path.join(tim_out, tname)
         speech = html_to_speech_text(art.get("title", ""), no, date_str, art.get("html", ""))
         used_voice = voice
+        words = []
         at0 = time.time()
         try:
             if use_edge:
                 try:
-                    sz = await synth_edge_parallel(speech, fpath, voice, rate)
+                    sz, words = await synth_edge_parallel(speech, fpath, voice, rate)
                 except Exception as e:
                     print(f"    (edge-tts yarıda hata, Piper'a geçildi: {e})", flush=True)
                     use_edge = False
@@ -213,11 +276,19 @@ async def process_issue(no, data_dir, out_dir, voice, rate, repo, piper_model, u
             else:
                 sz = await asyncio.to_thread(synth_piper_parallel, speech, fpath, piper_model, workers)
                 used_voice = "Türkçe Neural (DFKI)"
-            print(f"  ✓ [{idx+1}/{len(articles)}] {fname} ({sz // 1024} KB, {time.time()-at0:.1f}s, {used_voice})", flush=True)
+
+            timings_rel = ""
+            if words:
+                with open(tpath, "w", encoding="utf-8") as tf:
+                    json.dump(words, tf, ensure_ascii=False, separators=(",", ":"))
+                timings_rel = f"data/timings/{tname}"
+
+            print(f"  ✓ [{idx+1}/{len(articles)}] {fname} ({sz // 1024} KB, {len(words)} kelime, {time.time()-at0:.1f}s)", flush=True)
             url = f"https://github.com/{repo}/releases/download/audio-{no}/{fname}"
             tracks.append({
                 "idx": idx, "id": art.get("id", ""), "title": art.get("title", ""),
                 "file": fname, "size": sz, "url": url, "voice": used_voice,
+                "timings": timings_rel,
             })
         except Exception as e:
             print(f"  ✗ [{idx+1}/{len(articles)}] {fname} atlandı: {e}", file=sys.stderr, flush=True)
@@ -241,20 +312,19 @@ async def process_issue(no, data_dir, out_dir, voice, rate, repo, piper_model, u
 async def main_async():
     ap = argparse.ArgumentParser()
     ap.add_argument("--issues", default="")
-    ap.add_argument("--auto", action="store_true", help="Son sayı veya sıradaki eski eksik sayıyı otomatik seç")
-    ap.add_argument("--backfill", type=int, default=1, help="Otomatik modda en fazla kaç sayı çevrilsin")
+    ap.add_argument("--auto", action="store_true")
+    ap.add_argument("--backfill", type=int, default=1)
     ap.add_argument("--voice", default="tr-TR-AhmetNeural")
     ap.add_argument("--rate", default="+0%")
     ap.add_argument("--piper-model", default="")
     ap.add_argument("--data-dir", default="data")
     ap.add_argument("--out-dir", default="mp3_out")
     ap.add_argument("--gh-output", default="")
-    ap.add_argument("--update-index", default="", help="audio.json dosyasını mp3_out/*/meta.json ile güncelle")
+    ap.add_argument("--update-index", default="")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", "sametegeli-oss/HakikatDergi"))
     args = ap.parse_args()
 
     if args.update_index:
-        import glob
         idx = json.load(open(args.update_index, encoding="utf-8")) if os.path.isfile(args.update_index) else {}
         for mp in glob.glob(os.path.join(args.out_dir, "*", "meta.json")):
             m = json.load(open(mp, encoding="utf-8"))
@@ -270,14 +340,19 @@ async def main_async():
         audio_p = os.path.join(args.data_dir, "audio.json")
         existing = json.load(open(audio_p, encoding="utf-8")) if os.path.isfile(audio_p) else {}
         lst = json.load(open(os.path.join(args.data_dir, "list.json"), encoding="utf-8"))
+        # Önce zamanlaması eksik mevcut son sayıyı (ör. 399) tamamla, yoksa sıradaki eksik sayıyı seç
         for it in lst:
-            if it.get("ready") and str(it["no"]) not in existing:
+            if not it.get("ready"):
+                continue
+            key = str(it["no"])
+            has_timings = key in existing and any(t.get("timings") for t in (existing[key].get("tracks") or []))
+            if key not in existing or not has_timings:
                 nos.append(it["no"])
                 if len(nos) >= max(1, args.backfill):
                     break
 
     if not nos:
-        print("Tüm hazır sayılar zaten MP3 yapılmış.")
+        print("Tüm hazır sayılar zaten zamanlamalı MP3 yapılmış.")
         return
 
     use_edge = await probe_edge(args.voice)
@@ -286,7 +361,7 @@ async def main_async():
     os.makedirs(args.out_dir, exist_ok=True)
     done_nos = []
     for no in nos:
-        print(f"=== {no}. Sayı MP3 başlatılıyor ===", flush=True)
+        print(f"=== {no}. Sayı MP3 + kelime zamanlaması başlatılıyor ===", flush=True)
         await process_issue(no, args.data_dir, args.out_dir, args.voice, args.rate, args.repo, args.piper_model, use_edge)
         done_nos.append(no)
 
