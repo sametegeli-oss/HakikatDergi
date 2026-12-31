@@ -402,6 +402,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
   <div id="mp3Bar" hidden>
     <div class="tts-top">
       <div class="tts-stat" id="mp3Stat"><b>🎧 Stüdyo MP3</b></div>
+      <button class="ib" id="mp3Opts" style="font-size:15px;padding:3px 7px" title="Hız ve senkron ayarları">⚙</button>
       <button class="ib" id="mp3ToTts" style="font-size:13px;padding:3px 7px" title="Satır satır TTS'e geç">TTS</button>
       <button class="ib" id="mp3Close" style="font-size:15px;padding:3px 7px" title="Kapat">✕</button>
     </div>
@@ -527,9 +528,13 @@ function buildAccentRegex(term) {
 let settings = Object.assign({
   fs: 19, lh: 1.7, pad: 18, align: 'left', theme: 'light', font: 'serif', proxy: '',
   dim: 0, view: 'grid', dailyGoal: 15,
-  ttsRate: 1.0, ttsPitch: 1.0, ttsVoice: '', ttsAutoNext: true, ttsNatural: true, syncOffsetMs: 80,
+  ttsRate: 1.0, ttsPitch: 1.0, ttsVoice: '', ttsAutoNext: true, ttsNatural: true, syncOffsetMs: 0,
   wakeLock: false, asSpeed: 3
 }, JSON.parse(localStorage.getItem('hk_settings') || '{}'));
+if (!localStorage.getItem('hk_sync_v2')) {
+  if (settings.syncOffsetMs === 80) settings.syncOffsetMs = 0;
+  localStorage.setItem('hk_sync_v2', '1');
+}
 
 function applySettings() {
   const r = document.documentElement;
@@ -1678,15 +1683,23 @@ const WordSync = {
     this.baseAudioMs = (mp3El.currentTime || 0) * 1000;
     this.basePerf = performance.now();
   },
+  trackLeadMs() {
+    // edge-tts WordBoundary zamanları gerçek MP3 ses başlangıcından ~290ms önce gelir (dalga formu ölçümüyle doğrulandı)
+    if (!this.exact) return 0;
+    const v = (MP3.track?.voice || '').toLowerCase();
+    return v.includes('dfki') || v.includes('piper') ? 50 : 290;
+  },
   currentAudioMs() {
     const rawMs = (mp3El.currentTime || 0) * 1000;
-    if (mp3El.paused || mp3El.ended) return rawMs;
-    if (Math.abs(rawMs - this.baseAudioMs) > 25) {
+    const lead = this.trackLeadMs();
+    const userOff = settings.syncOffsetMs || 0;
+    if (mp3El.paused || mp3El.ended) return rawMs - lead + userOff;
+    if (Math.abs(rawMs - this.baseAudioMs) > 20) {
       this.baseAudioMs = rawMs;
       this.basePerf = performance.now();
     }
-    const dt = Math.min(300, (performance.now() - this.basePerf) * (mp3El.playbackRate || 1));
-    return this.baseAudioMs + dt + (settings.syncOffsetMs || 0);
+    const dt = mp3El.readyState >= 3 ? Math.min(120, (performance.now() - this.basePerf) * (mp3El.playbackRate || 1)) : 0;
+    return this.baseAudioMs + dt - lead + userOff;
   },
   async attachForMp3(track) {
     if (!cur || cur.iss.no !== MP3.no || cur.idx !== MP3.idx) return;
@@ -1733,7 +1746,7 @@ const WordSync = {
     if (!this.active || wi < 0 || wi >= this.times.length) return;
     const ms = this.times[wi];
     if (typeof ms === 'number' && ms >= 0) {
-      mp3El.currentTime = Math.max(0, ms / 1000);
+      mp3El.currentTime = Math.max(0, (ms + this.trackLeadMs() - (settings.syncOffsetMs || 0)) / 1000);
       this.syncClock();
       this.highlight(wi, false);
     }
@@ -2189,7 +2202,7 @@ const TTS = {
 
     let gotBoundary = false, started = false, startedAt = performance.now();
     // Cihazın gerçek Türkçe okuma hızını öğren (kalibrasyon)
-    if (!this.cps) this.cps = Math.max(11, Math.min(26, +(localStorage.getItem('hk_tts_cps') || 17.5)));
+    if (!this.cps) this.cps = Math.max(10, Math.min(24, +(localStorage.getItem('hk_tts_cps_v2') || 15.0)));
     const u = new SpeechSynthesisUtterance(spoken);
     const v = this.pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'tr-TR';
     u.rate = settings.ttsRate; u.pitch = settings.ttsPitch;
@@ -2201,19 +2214,21 @@ const TTS = {
       clearInterval(this.wordTimer);
       let wi = 0;
       for (let i = 0; i < starts.length; i++) { if (starts[i] <= ev.charIndex) wi = i; else break; }
-      this.setActiveWord(wi);
+      const bDelay = Math.max(0, 110 - (settings.syncOffsetMs || 0));
+      if (bDelay > 15) setTimeout(() => { if (myRun === this.runId && this.playing) this.setActiveWord(wi); }, bDelay);
+      else this.setActiveWord(wi);
     };
     u.onend = () => {
       if (myRun !== this.runId || !this.playing) return;
       clearInterval(this.wordTimer);
       // Gerçek okuma süresinden cihaz hızını otomatik kalibre et
       if (started && !gotBoundary && totalW >= 25) {
-        const sec = (performance.now() - startedAt) / 1000;
+        const sec = (performance.now() - startedAt - 140) / 1000;
         if (sec > 0.6 && sec < 40) {
           const measured = (totalW / sec) / (settings.ttsRate || 1);
-          if (measured >= 10 && measured <= 28) {
+          if (measured >= 9 && measured <= 26) {
             this.cps = this.cps * 0.55 + measured * 0.45;
-            localStorage.setItem('hk_tts_cps', this.cps.toFixed(2));
+            localStorage.setItem('hk_tts_cps_v2', this.cps.toFixed(2));
           }
         }
       }
@@ -2227,9 +2242,9 @@ const TTS = {
     this.wordTimer = setInterval(() => {
       if (myRun !== this.runId || !this.playing || gotBoundary) { clearInterval(this.wordTimer); return; }
       // onstart hiç tetiklenmezse 350ms sonra başlat
-      if (!started && performance.now() - speakSentAt > 350) { started = true; startedAt = speakSentAt + 220; }
+      if (!started && performance.now() - speakSentAt > 350) { started = true; startedAt = speakSentAt + 240; }
       if (!started) return;
-      const elapsedSec = Math.max(0, (performance.now() - startedAt + (settings.syncOffsetMs || 0)) / 1000);
+      const elapsedSec = Math.max(0, (performance.now() - startedAt - 140 + (settings.syncOffsetMs || 0)) / 1000);
       const estW = elapsedSec * this.cps * (settings.ttsRate || 1);
       let wi = 0;
       for (let i = 0; i < wStarts.length; i++) { if (wStarts[i] <= estW) wi = i; else break; }
@@ -2285,7 +2300,7 @@ function openTtsSettings() {
   openSheet(`<h3><span>Sesli Okuma & MP3 Ayarları</span><button class="ib" data-act="close">✕</button></h3>
     <div class="row"><label>Okuma Hızı: <b id="trv">${settings.ttsRate.toFixed(2)}x</b></label><input type="range" min="0.5" max="2.0" step="0.05" value="${settings.ttsRate}" data-set="ttsRate"></div>
     <div class="row"><label>Ses Tonu: <b id="tpv">${settings.ttsPitch.toFixed(2)}</b></label><input type="range" min="0.7" max="1.3" step="0.05" value="${settings.ttsPitch}" data-set="ttsPitch"></div>
-    <div class="row"><label>Kelime Senkron Ayarı: <b id="sov">${(settings.syncOffsetMs >= 0 ? '+' : '') + (settings.syncOffsetMs || 0)} ms</b><div class="hint" style="font-size:11px;color:var(--mut)">Vurgu sesten sonra geliyorsa (+), önce geliyorsa (-) kaydırın</div></label><input type="range" min="-500" max="500" step="20" value="${settings.syncOffsetMs || 0}" data-set="syncOffsetMs"></div>
+    <div class="row"><label>Kelime Senkron Ayarı: <b id="sov">${(settings.syncOffsetMs >= 0 ? '+' : '') + (settings.syncOffsetMs || 0)} ms</b><div class="hint" style="font-size:11px;color:var(--mut)">Kelime önden gidiyorsa sola (-), geriden geliyorsa sağa (+) kaydırın</div></label><input type="range" min="-1000" max="1000" step="20" value="${settings.syncOffsetMs || 0}" data-set="syncOffsetMs"></div>
     <div class="row"><label>Ses (${trVs.length ? trVs.length + ' Türkçe' : list.length})</label><select data-set="ttsVoice"><option value="">Otomatik (En iyi Türkçe)</option>${list.map(v => `<option value="${esc(v.voiceURI)}" ${settings.ttsVoice === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>
     <div class="row"><label>Doğal telaffuz (s.a.v., k.s., ayetler)</label><div class="seg"><button data-bool="ttsNatural:1" class="${settings.ttsNatural ? 'on' : ''}">Açık</button><button data-bool="ttsNatural:0" class="${!settings.ttsNatural ? 'on' : ''}">Kapalı</button></div></div>
     <div class="row"><label>Yazı bitince sonraki yazıya geç</label><div class="seg"><button data-bool="ttsAutoNext:1" class="${settings.ttsAutoNext ? 'on' : ''}">Açık</button><button data-bool="ttsAutoNext:0" class="${!settings.ttsAutoNext ? 'on' : ''}">Kapalı</button></div></div>
@@ -2632,6 +2647,7 @@ $('#mp3Back15').addEventListener('click', () => MP3.seekBy(-15));
 $('#mp3Fwd15').addEventListener('click', () => MP3.seekBy(15));
 $('#mp3Rate').addEventListener('click', () => MP3.cycleRate());
 $('#mp3Range').addEventListener('input', e => { if (mp3El.duration) mp3El.currentTime = (+e.target.value / 100) * mp3El.duration; });
+$('#mp3Opts').addEventListener('click', () => openTtsSettings());
 $('#mp3ToTts').addEventListener('click', () => { MP3.stop(true); TTS.openBar(null, true); });
 $('#mp3Close').addEventListener('click', () => MP3.stop(true));
 
