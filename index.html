@@ -536,6 +536,7 @@ article blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--g2)
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 <input type="file" id="circleFile" accept=".json,application/json" hidden>
+<input type="file" id="vidMp3File" accept="audio/*" hidden>
 <div id="toast" hidden></div>
 
 <script>
@@ -1624,15 +1625,37 @@ const CARD_THEMES = {
   night:   { name: 'Gece',   bg1: '#141d2e', bg2: '#0a0f1a', frame: '#c9a861', tx: '#edf0f7', sub: '#c9a861' },
   clean:   { name: 'Sade',   bg1: '#ffffff', bg2: '#f2f4f3', frame: '#36a893', tx: '#1e1e1e', sub: '#1d6b5a' }
 };
-let cardState = { text: '', src: '', artTitle: '', theme: 'emerald', ratio: 'square' };
+let cardState = { text: '', src: '', artTitle: '', theme: 'emerald', ratio: 'square', audioMode: 'pad', customAudioFile: null, lastVidBlob: null, lastVidExt: 'webm' };
 function openCardStudio(no, artTitle, text, dateStr = '') {
   const iss = issues.find(x => x.no === no), d = dateStr || (iss ? dateOf(iss) : '');
-  cardState = { text: text.length > 520 ? text.slice(0, 517).trim() + '…' : text, src: `Hakikat Dergisi · ${no}. Sayı${d ? ' · ' + d : ''}`, artTitle: artTitle || '', theme: cardState.theme || 'emerald', ratio: cardState.ratio || 'square' };
-  openSheet(`<h3><span>🎨 Görsel Alıntı Kartı</span><button class="ib" data-act="close">✕</button></h3>
+  cardState = {
+    text: text.length > 520 ? text.slice(0, 517).trim() + '…' : text,
+    src: `Hakikat Dergisi · ${no}. Sayı${d ? ' · ' + d : ''}`,
+    artTitle: artTitle || '',
+    theme: cardState.theme || 'emerald',
+    ratio: cardState.ratio || 'square',
+    audioMode: cardState.audioMode || 'pad',
+    customAudioFile: null, lastVidBlob: null, lastVidExt: 'webm'
+  };
+  openSheet(`<h3><span>🎨 Görsel Alıntı Kartı & 🎬 Video</span><button class="ib" data-act="close">✕</button></h3>
     <canvas id="qCanvas" width="1080" height="1080"></canvas>
+    <div id="vidPrevWrap" hidden style="margin:8px 0;text-align:center">
+      <video id="vidPrev" controls playsinline style="width:100%;max-width:340px;border-radius:12px;background:#000;box-shadow:0 4px 16px #0003"></video>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+        <button class="btn sm" data-act="sharevid">📤 Videoyu Paylaş</button>
+        <button class="btn sm gray" data-act="dlvid">⬇ Videoyu İndir</button>
+      </div>
+    </div>
     <div class="row"><label>Tema</label><div class="seg">${Object.entries(CARD_THEMES).map(([k, v]) => `<button data-cth="${k}" class="${cardState.theme === k ? 'on' : ''}">${v.name}</button>`).join('')}</div></div>
-    <div class="row"><label>Boyut</label><div class="seg"><button data-crat="square" class="${cardState.ratio === 'square' ? 'on' : ''}">Kare (1:1)</button><button data-crat="story" class="${cardState.ratio === 'story' ? 'on' : ''}">Dikey (4:5)</button></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="sharecard">📤 Görseli Paylaş</button><button class="btn gray" data-act="dlcard">⬇ PNG İndir</button><button class="btn" style="background:var(--gold);color:#111" data-act="vidcard" id="btnVidCard">🎬 Sesli Video</button></div>
+    <div class="row"><label>Boyut</label><div class="seg"><button data-crat="square" class="${cardState.ratio === 'square' ? 'on' : ''}">Kare (1:1)</button><button data-crat="story" class="${cardState.ratio === 'story' ? 'on' : ''}">Dikey (9:16)</button></div></div>
+    <div class="row"><label>Video Sesi</label><div class="seg"><button data-vaud="pad" class="${cardState.audioMode === 'pad' ? 'on' : ''}">🎵 Huzurlu Fon</button><button data-vaud="mic" class="${cardState.audioMode === 'mic' ? 'on' : ''}">🎙️ Kendi Sesim</button><button data-vaud="file" class="${cardState.audioMode === 'file' ? 'on' : ''}">🎧 MP3 Seç</button></div></div>
+    <p class="note" id="vidAudInfo" style="margin:2px 0 6px;font-size:11.5px">${cardState.audioMode === 'mic' ? 'Mikrofonla kendi sesinizi okuyarak kaydedin (erken bitirmek için ⏹ Durdur).' : cardState.audioMode === 'file' ? 'Cihazınıza indirdiğiniz MP3 dosyasından ses ekler.' : 'Çevrimdışı huzurlu fon sesi + canlı kelime vurgusuyla video üretir.'}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" data-act="sharecard">📤 Görsel Paylaş</button>
+      <button class="btn gray" data-act="dlcard">⬇ PNG</button>
+      <button class="btn" style="background:var(--gold);color:#111" data-act="vidcard" id="btnVidCard">🎬 Sesli Video Oluştur</button>
+      <button class="btn red" data-act="vidstop" id="btnVidStop" hidden>⏹ Kaydı Bitir</button>
+    </div>
     <p class="note" id="vidStat" style="margin-top:6px;text-align:center" hidden></p>`);
   drawQuoteCard();
 }
@@ -2615,7 +2638,7 @@ async function openNoteEditor(pi, text) {
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-act="savenote" data-pi="${pi}" data-col="${col}" data-id="${esc(existing?.id || '')}">Kaydet</button>${existing ? `<button class="btn red" data-act="delbm" data-id="${esc(existing.id)}">Kaldır</button>` : ''}</div>`);
 }
 async function exportBackup() {
-  const data = { app: 'hakikat-okuyucu', version: 4, exportedAt: new Date().toISOString(), settings, progress: await DB.all('progress'), bookmarks: await DB.all('bookmarks'), queue: (await DB.get('meta', 'queue')) || [], dailyLog: (await DB.get('meta', 'dailyLog')) || {}, readMins: (await DB.get('meta', 'readMins')) || 0, journeys: await getJourneys(), remind: (await DB.get('meta', 'remind')) || {}, circle: await getCircle(), lastRead: await DB.get('meta', 'lastRead') };
+  const data = { app: 'hakikat-okuyucu', version: 5, exportedAt: new Date().toISOString(), settings, progress: await DB.all('progress'), bookmarks: await DB.all('bookmarks'), queue: (await DB.get('meta', 'queue')) || [], dailyLog: (await DB.get('meta', 'dailyLog')) || {}, readMins: (await DB.get('meta', 'readMins')) || 0, journeys: await getJourneys(), remind: (await DB.get('meta', 'remind')) || {}, circle: await getCircle(), lastRead: await DB.get('meta', 'lastRead'), customGlossary: loadCustomGlossary() };
   triggerDownload(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `hakikat-yedek-${todayKey()}.json`);
   toast('Yedek dosyası indirildi ✓');
 }
@@ -2629,6 +2652,7 @@ async function importBackup(file) {
     if (data.dailyLog) await DB.put('meta', data.dailyLog, 'dailyLog');
     if (typeof data.readMins === 'number') await DB.put('meta', data.readMins, 'readMins');
     if (data.lastRead) await DB.put('meta', data.lastRead, 'lastRead');
+    if (Array.isArray(data.customGlossary)) saveCustomGlossary(data.customGlossary);
     for (const k of ['journeys', 'remind', 'circle']) if (data[k] && typeof data[k] === 'object') await DB.put('meta', data[k], k);
     await refreshLibrary(); toast('Yedek başarıyla yüklendi ✓');
   } catch (e) { toast('Yedek yüklenemedi: ' + e.message); }
@@ -3032,6 +3056,9 @@ $('#sheet').addEventListener('click', async e => {
   else if (act === 'copyshare') { copyText(shareDraft.text); closeSheet(); }
   else if (act === 'dlcard') { triggerDownload(await canvasToBlob($('#qCanvas')), `hakikat-alinti-${Date.now().toString().slice(-6)}.png`); toast('Görsel kart indirildi ✓'); }
   else if (act === 'vidcard') { VideoStudio.record(); }
+  else if (act === 'vidstop') { VideoStudio.stopEarly(); }
+  else if (act === 'dlvid') { VideoStudio.downloadLast(); }
+  else if (act === 'sharevid') { VideoStudio.shareLast(); }
   else if (act === 'sharecard') {
     const blob = await canvasToBlob($('#qCanvas')), file = new File([blob], 'hakikat-alinti.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Hakikat Dergisi', text: cardState.src }); closeSheet(); return; } catch (err) { if (err.name === 'AbortError') return; } }
@@ -3549,13 +3576,28 @@ const GLOSSARY = [
   ['rububiyet','Ar.','Allah’ın bütün âlemleri yaratıp terbiye ve idare etmesi sıfatı.'],
   ['ulûhiyet','Ar.','Allah’ın ibadete layık yegâne ilah olması.']
 ];
-const GLOSSARY_MAP = GLOSSARY.map(([w, org, def]) => ({ w, org, def, k: normWord(w) }));
+const GLOSSARY_BASE = GLOSSARY.map(([w, org, def]) => ({ w, org, def, k: normWord(w), custom: false }));
+function loadCustomGlossary() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('hk_custom_glossary') || '[]');
+    return Array.isArray(arr) ? arr.filter(x => x && x.w && x.def) : [];
+  } catch (e) { return []; }
+}
+function saveCustomGlossary(arr) {
+  try { localStorage.setItem('hk_custom_glossary', JSON.stringify(arr)); } catch (e) {}
+}
+function getAllGlossary() {
+  const custom = loadCustomGlossary().map(x => ({ id: x.id || normWord(x.w), w: x.w, org: x.org || 'Kullanıcı', def: x.def, k: normWord(x.w), custom: true }));
+  const customKeys = new Set(custom.map(x => x.k));
+  return [...custom, ...GLOSSARY_BASE.filter(g => !customKeys.has(g.k))];
+}
 function lookupGlossaryWord(raw) {
   const nw = normWord(raw);
   if (!nw || nw.length < 3) return null;
-  let hit = GLOSSARY_MAP.find(g => g.k === nw);
-  if (!hit) hit = GLOSSARY_MAP.find(g => g.k.length >= 4 && nw.startsWith(g.k) && nw.length <= g.k.length + 5);
-  if (!hit && nw.length >= 5) hit = GLOSSARY_MAP.find(g => g.k.startsWith(nw));
+  const all = getAllGlossary();
+  let hit = all.find(g => g.k === nw);
+  if (!hit) hit = all.find(g => g.k.length >= 4 && nw.startsWith(g.k) && nw.length <= g.k.length + 5);
+  if (!hit && nw.length >= 5) hit = all.find(g => g.k.startsWith(nw));
   return hit || null;
 }
 function findGlossaryInText(text) {
@@ -3568,36 +3610,69 @@ function findGlossaryInText(text) {
 }
 function openGlossaryWordSheet(item) {
   openSheet(`<h3><span>📖 Lügat: ${esc(item.w)}</span><button class="ib" data-act="close">✕</button></h3>
-    <div class="gl-card"><b>${esc(item.w)}</b><small>(${esc(item.org)})</small><p>${esc(item.def)}</p></div>
+    <div class="gl-card"><b>${esc(item.w)}</b><small>(${esc(item.org)})${item.custom ? ' · ★ Özel' : ''}</small><p>${esc(item.def)}</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn" data-gl-search="${esc(item.w)}">🔍 Bu kavramı 323 sayıda ara</button>
-      <button class="btn gray" data-gl-all="1">📚 Tüm Lügati Aç</button>
+      <button class="btn" data-gl-search="${esc(item.w)}">🔍 323 sayıda ara</button>
+      ${item.custom ? `<button class="btn gray" data-gl-edit="${esc(item.id)}">✏️ Düzenle</button><button class="btn red sm" data-gl-del="${esc(item.id)}">🗑️ Sil</button>` : ''}
+      <button class="btn gray" data-gl-add="">＋ Yeni Kelime</button>
+      <button class="btn gray" data-gl-all="1">📚 Tüm Lügat</button>
     </div>`);
+}
+function openGlossaryEditor(prefill = '', editId = '') {
+  const existing = editId ? loadCustomGlossary().find(x => x.id === editId) : null;
+  const wVal = existing ? existing.w : prefill;
+  const orgVal = existing ? (existing.org || 'Osmanlıca') : 'Osmanlıca';
+  const defVal = existing ? existing.def : '';
+  openSheet(`<h3><span>${existing ? '✏️ Kelimeyi Düzenle' : '＋ Lügate Yeni Kelime Ekle'}</span><button class="ib" data-act="close">✕</button></h3>
+    <div class="row" style="border:0"><label style="width:100%">Kelime / Kavram</label><input type="text" id="glNewW" value="${esc(wVal)}" placeholder="ör. Mürşid-i Kâmil, Tecellî, Fenâ…" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid #8885;background:var(--bg);color:var(--tx)"></div>
+    <div class="row" style="border:0"><label style="width:100%">Köken / Kategori (isteğe bağlı)</label><input type="text" id="glNewOrg" value="${esc(orgVal)}" placeholder="Ar., Far., Osmanlıca, Tasavvuf…" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid #8885;background:var(--bg);color:var(--tx)"></div>
+    <div class="row" style="border:0"><label style="width:100%">Anlamı / Açıklama</label><textarea id="glNewDef" rows="4" placeholder="Kelimenin anlamını veya dergideki manasını yazın…" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid #8885;background:var(--bg);color:var(--tx);font-family:inherit;font-size:14px">${esc(defVal)}</textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" data-gl-save="${esc(editId)}">💾 Kaydet</button>
+      <button class="btn gray" data-act="close">Vazgeç</button>
+    </div>`);
+  setTimeout(() => $('#glNewW')?.focus(), 80);
 }
 function openParaGlossary(text) {
   const found = findGlossaryInText(text);
+  const sel = (window.getSelection && window.getSelection().toString().trim().split(/\s+/)[0]) || '';
   openSheet(`<h3><span>📖 Paragraftaki Kavramlar (${found.length})</span><button class="ib" data-act="close">✕</button></h3>
-    ${found.length ? found.map(g => `<div class="gl-card"><b>${esc(g.w)}</b><small>(${esc(g.org)})</small><p>${esc(g.def)}</p>
-      <button class="btn sm gray" style="margin-top:6px" data-gl-search="${esc(g.w)}">🔍 Arşivde ara</button></div>`).join('')
-      : '<p class="note">Bu paragrafta kayıtlı özel bir Osmanlıca/tasavvuf kavramı eşleşmedi. Aşağıdan tüm lügatte arama yapabilirsiniz:</p>'}
+    ${found.length ? found.map(g => `<div class="gl-card"><b>${esc(g.w)}</b><small>(${esc(g.org)})${g.custom ? ' · ★ Özel' : ''}</small><p>${esc(g.def)}</p>
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm gray" data-gl-search="${esc(g.w)}">🔍 Arşivde ara</button>${g.custom ? `<button class="btn sm gray" data-gl-edit="${esc(g.id)}">✏️</button>` : ''}</div></div>`).join('')
+      : '<p class="note">Bu paragrafta kayıtlı özel bir kavram eşleşmedi. Aşağıdan arayabilir veya yeni kelime ekleyebilirsiniz:</p>'}
+    <div style="display:flex;gap:8px;margin:8px 0">
+      <button class="btn sm" data-gl-add="${esc(sel)}">＋ Yeni Kelime Ekle${sel ? ` ("${esc(sel)}")` : ''}</button>
+      <button class="btn sm gray" data-gl-all="1">📚 Tüm Lügat</button>
+    </div>
     <div class="row" style="border:0"><input type="search" id="glSheetQ" placeholder="Lügat ara (ör. ihlâs, tecellî, müceddid)…" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid #8885;background:var(--bg);color:var(--tx)"></div>
     <div id="glSheetRes"></div>`);
 }
 function renderGlossaryListHtml(q = '') {
-  const nq = normWord(q);
-  const list = nq ? GLOSSARY_MAP.filter(g => g.k.includes(nq) || normTr(g.def).includes(normTr(q))) : GLOSSARY_MAP;
-  return list.slice(0, 60).map(g => `<div class="gl-card"><b>${esc(g.w)}</b><small>(${esc(g.org)})</small><p>${esc(g.def)}</p>
-    <button class="btn sm gray" style="margin-top:6px" data-gl-search="${esc(g.w)}">🔍 Arşivde ara</button></div>`).join('')
-    || '<p class="empty">Eşleşen kavram bulunamadı.</p>';
+  const nq = normWord(q), all = getAllGlossary();
+  const list = nq ? all.filter(g => g.k.includes(nq) || normTr(g.def).includes(normTr(q))) : all;
+  return list.slice(0, 80).map(g => `<div class="gl-card"><b>${esc(g.w)}</b><small>(${esc(g.org)})${g.custom ? ' · ★ Özel' : ''}</small><p>${esc(g.def)}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn sm gray" data-gl-search="${esc(g.w)}">🔍 Arşivde ara</button>
+      ${g.custom ? `<button class="btn sm gray" data-gl-edit="${esc(g.id)}">✏️ Düzenle</button><button class="btn sm red" data-gl-del="${esc(g.id)}">🗑️ Sil</button>` : ''}
+    </div></div>`).join('')
+    || `<p class="empty">"${esc(q)}" lügatte bulunamadı.<br><br><button class="btn sm" data-gl-add="${esc(q)}">＋ "${esc(q)}" Kelimesini Lügate Ekle</button></p>`;
 }
-// Okuyucuda herhangi bir kelimeye çift dokununca anında lügat kartı aç
+// Okuyucuda herhangi bir kelimeye çift dokununca anında lügat kartı aç (yoksa hızlı ekleme öner)
 $('#rbody').addEventListener('dblclick', e => {
   if (!cur) return;
   let txt = (window.getSelection && window.getSelection().toString().trim()) || '';
   if (!txt && e.target.classList?.contains('w-tok')) txt = e.target.textContent;
-  if (!txt) return;
-  const hit = lookupGlossaryWord(txt.split(/\s+/)[0]);
-  if (hit) { hidePbar(); openGlossaryWordSheet(hit); }
+  const word = txt.split(/\s+/)[0].replace(/^[^a-zA-ZçğıöşüÇĞİÖŞÜÂÎÛâîû]+|[^a-zA-ZçğıöşüÇĞİÖŞÜÂÎÛâîû]+$/g, '');
+  if (!word || word.length < 3) return;
+  const hit = lookupGlossaryWord(word);
+  hidePbar();
+  if (hit) openGlossaryWordSheet(hit);
+  else openSheet(`<h3><span>📖 Lügat: ${esc(word)}</span><button class="ib" data-act="close">✕</button></h3>
+    <p class="note"><b>${esc(word)}</b> henüz lügatte kayıtlı değil. Kendi anlamınızı ekleyebilir veya tüm arşivde arayabilirsiniz:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" data-gl-add="${esc(word)}">＋ "${esc(word)}" Lügate Ekle</button>
+      <button class="btn gray" data-gl-search="${esc(word)}">🔍 Arşivde Ara</button>
+    </div>`);
 });
 
 /* ---------- 2. Hicrî Takvim, Mübarek Günler & Günlük Hatırlatıcı ---------- */
@@ -3755,10 +3830,13 @@ async function renderHadithGlossaryTab() {
   const out = $('#serOut');
   const head = `<div class="seg" style="width:100%;margin-bottom:10px">
     <button data-hsub="hadith" class="${hadithSubMode === 'hadith' ? 'on' : ''}" style="flex:1">📜 Hadis-i Şerif Fihristi</button>
-    <button data-hsub="lugat" class="${hadithSubMode === 'lugat' ? 'on' : ''}" style="flex:1">📖 Osmanlıca & Tasavvuf Lügati (${GLOSSARY.length})</button>
+    <button data-hsub="lugat" class="${hadithSubMode === 'lugat' ? 'on' : ''}" style="flex:1">📖 Lügat (${getAllGlossary().length})</button>
   </div>`;
   if (hadithSubMode === 'lugat') {
-    out.innerHTML = head + `<input type="search" id="glTabQ" placeholder="Kavram ara (ör. ihlâs, tecellî, müceddid, fenâ)…" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #8885;background:var(--card);color:var(--tx);margin-bottom:10px">
+    out.innerHTML = head + `<div style="display:flex;gap:8px;margin-bottom:10px">
+      <input type="search" id="glTabQ" placeholder="Kavram ara (ör. ihlâs, tecellî)…" style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid #8885;background:var(--card);color:var(--tx)">
+      <button class="btn sm" data-gl-add="">＋ Ekle</button>
+    </div>
       <div id="glTabList">${renderGlossaryListHtml('')}</div>`;
     return;
   }
@@ -3852,9 +3930,40 @@ const ReadRuler = {
 $('.rwrap').addEventListener('pointermove', e => { if (settings.ruler && e.pointerType !== 'touch') ReadRuler.move(e.clientY); });
 $('.rwrap').addEventListener('touchmove', e => { if (settings.ruler && e.touches[0]) ReadRuler.move(e.touches[0].clientY); }, { passive: true });
 
-/* ---------- 5. Sesli Alıntı Videosu (WhatsApp Durum / Reels — .webm) ---------- */
+/* ---------- 5. Sesli Alıntı Videosu (Gerçek Sesli .mp4/.webm + Önizleme) ---------- */
 const VideoStudio = {
-  busy: false,
+  busy: false, _stopReq: false,
+  buildAmbientPad(ac, dest, durSec) {
+    // Yumuşak, huzurlu Hicaz / Ney esintili çevrimdışı fon sesi (tamamen duyulur, sert bip yok)
+    const master = ac.createGain();
+    master.gain.setValueAtTime(0.001, ac.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.22, ac.currentTime + 1.2);
+    master.gain.setValueAtTime(0.22, ac.currentTime + Math.max(1.5, durSec - 1.2));
+    master.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + durSec + 0.3);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    master.connect(lp); lp.connect(dest);
+    // D3 + A3 sıcak dem (drone)
+    [146.83, 220.0].forEach((hz, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = i === 0 ? 'sine' : 'triangle'; o.frequency.value = hz;
+      g.gain.value = i === 0 ? 0.35 : 0.14;
+      o.connect(g); g.connect(master);
+      o.start(ac.currentTime); o.stop(ac.currentTime + durSec + 0.4);
+    });
+    // Hicaz makamında sakin melodik dokunuşlar (D4, Eb4, F#4, G4, A4)
+    const scale = [293.66, 311.13, 369.99, 392.0, 440.0, 392.0, 369.99, 311.13];
+    let t = ac.currentTime + 0.4, ni = 0;
+    while (t < ac.currentTime + durSec - 0.6) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = scale[ni % scale.length];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.24, t + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.1);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 2.2);
+      t += 1.65; ni++;
+    }
+  },
   drawFrame(cv, words, activeIdx, progress) {
     const W = 720, H = cardState.ratio === 'story' ? 1280 : 720;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -3898,7 +4007,6 @@ const VideoStudio = {
         x += it.ww + spW;
       }
     });
-    // İlerleme çizgisi & kaynak
     ctx.fillStyle = th.frame + '55'; ctx.fillRect(90, H - 135, W - 180, 4);
     ctx.fillStyle = '#ffd54f'; ctx.fillRect(90, H - 135, (W - 180) * Math.min(1, progress), 4);
     ctx.textAlign = 'center'; ctx.fillStyle = th.sub; ctx.font = 'bold 20px system-ui, sans-serif';
@@ -3907,58 +4015,96 @@ const VideoStudio = {
     ctx.fillText(cardState.artTitle.length > 52 ? cardState.artTitle.slice(0, 49) + '…' : cardState.artTitle, W / 2, H - 68);
     ctx.globalAlpha = 1;
   },
+  stopEarly() { this._stopReq = true; },
+  downloadLast() {
+    if (!cardState.lastVidBlob) return;
+    triggerDownload(cardState.lastVidBlob, `hakikat-alinti-${Date.now().toString().slice(-6)}.${cardState.lastVidExt}`);
+    toast('Video indirildi 🎬');
+  },
+  async shareLast() {
+    if (!cardState.lastVidBlob) return;
+    const ext = cardState.lastVidExt, mime = cardState.lastVidBlob.type || (ext === 'mp4' ? 'video/mp4' : 'video/webm');
+    const fname = `hakikat-alinti-${Date.now().toString().slice(-6)}.${ext}`;
+    const file = new File([cardState.lastVidBlob], fname, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Hakikat Dergisi', text: cardState.src }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    triggerDownload(cardState.lastVidBlob, fname);
+    toast('Video indirildi — galeriden paylaşabilirsiniz 🎬');
+  },
   async record() {
     if (this.busy) return;
-    const cv = $('#qCanvas'), st = $('#vidStat'), btn = $('#btnVidCard');
+    const cv = $('#qCanvas'), st = $('#vidStat'), btn = $('#btnVidCard'), stopBtn = $('#btnVidStop');
     if (!cv || typeof MediaRecorder === 'undefined' || !cv.captureStream) {
       return toast('Bu tarayıcı video kaydını desteklemiyor (Chrome/Edge deneyin)');
     }
-    this.busy = true;
+    if (cardState.audioMode === 'file' && !cardState.customAudioFile) {
+      $('#vidMp3File').click();
+      return toast('Önce cihazınızdan MP3 ses dosyasını seçin');
+    }
+    this.busy = true; this._stopReq = false;
     if (btn) btn.disabled = true;
-    if (st) { st.hidden = false; st.textContent = '🎬 Video hazırlanıyor…'; }
+    if (stopBtn) stopBtn.hidden = false;
+    if ($('#vidPrevWrap')) $('#vidPrevWrap').hidden = true;
+    if (st) { st.hidden = false; st.textContent = '🎬 Ses ve görüntü hazırlanıyor…'; }
+
     const words = ('“' + cardState.text + '”').split(/\s+/).filter(Boolean);
-    const totalMs = Math.max(4000, Math.min(28000, words.reduce((s, w) => s + (w.length + 1.5) * 62, 0)));
+    const totalMs = Math.max(4500, Math.min(28000, words.reduce((s, w) => s + (w.length + 1.5) * 65, 0)));
     const stream = cv.captureStream(30);
-    let ac = null, hasRealAudio = false;
-    // Eğer güncel yazının önbelleklenmiş / CORS erişilebilir MP3'ü varsa gerçek sesi ekle, yoksa yumuşak huzur tonu ekle
+    let ac = null, micStream = null, audioLabel = 'Huzurlu Fon';
+
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
+      if (cardState.audioMode === 'mic') {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        micStream.getAudioTracks().forEach(t => stream.addTrack(t));
+        audioLabel = 'Mikrofon (Kendi Sesiniz)';
+      } else if (AC) {
         ac = new AC();
+        if (ac.state === 'suspended') await ac.resume();
         const dest = ac.createMediaStreamDestination();
-        const tr = cur ? getAudioTrack(cur.iss.no, cur.idx) : null;
-        if (tr && WordSync.active && WordSync.exact && WordSync.words.length) {
-          const nwFirst = normWord(cardState.text.split(/\s+/)[0] || '');
-          const wi = WordSync.words.findIndex(w => w.w === nwFirst);
-          const startSec = wi >= 0 ? Math.max(0, (WordSync.times[wi] + WordSync.trackLeadMs()) / 1000) : 0;
+        let attachedFile = false;
+        if (cardState.audioMode === 'file' && cardState.customAudioFile) {
           try {
-            const c = 'caches' in window ? await caches.open(MP3_CACHE_NAME) : null;
-            const hit = c ? await c.match(tr.url, { ignoreSearch: true }) : null;
-            const resp = hit && hit.type !== 'opaque' ? hit : await fetch(tr.url);
-            if (resp && resp.ok) {
-              const ab = await resp.arrayBuffer();
-              const buf = await ac.decodeAudioData(ab);
-              const src = ac.createBufferSource(); src.buffer = buf; src.connect(dest);
-              src.start(0, startSec, totalMs / 1000 + 0.5);
-              hasRealAudio = true;
+            const ab = await cardState.customAudioFile.arrayBuffer();
+            const buf = await ac.decodeAudioData(ab);
+            let startSec = 0;
+            if (WordSync.active && WordSync.exact && WordSync.words.length) {
+              const nwFirst = normWord(cardState.text.split(/\s+/)[0] || '');
+              const wi = WordSync.words.findIndex(w => w.w === nwFirst);
+              if (wi >= 0) startSec = Math.max(0, (WordSync.times[wi] + WordSync.trackLeadMs()) / 1000);
             }
-          } catch (e) {}
+            const src = ac.createBufferSource(); src.buffer = buf; src.connect(dest);
+            src.start(0, Math.min(startSec, Math.max(0, buf.duration - 2)), totalMs / 1000 + 0.5);
+            attachedFile = true; audioLabel = 'MP3 Sesi';
+          } catch (e) { toast('MP3 okunamadı, huzurlu fon kullanılıyor'); }
         }
-        if (!hasRealAudio) {
-          // Sessiz ses kanalı (bazı telefon galerileri ses kanalsız videoyu oynatmaz)
-          const g = ac.createGain(); g.gain.value = 0.0001;
-          const osc = ac.createOscillator(); osc.frequency.value = 220; osc.connect(g); g.connect(dest);
-          osc.start(); osc.stop(ac.currentTime + totalMs / 1000 + 0.5);
-        }
+        if (!attachedFile) this.buildAmbientPad(ac, dest, totalMs / 1000);
         dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
       }
-    } catch (e) {}
+    } catch (e) {
+      toast('Ses erişimi başarısız (' + e.message + '), sessiz devam ediliyor');
+    }
 
-    const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    // WhatsApp ve telefon galerileri için önce MP4 (H.264 + AAC), yoksa WebM (VP8/VP9 + Opus)
+    const mime = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp8,opus',
+      'video/webm;codecs=vp9,opus',
+      'video/webm'
+    ].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
     const chunks = [];
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 1800000 } : undefined);
+    let rec;
+    try {
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 1800000, audioBitsPerSecond: 128000 } : undefined);
+    } catch (e) {
+      rec = new MediaRecorder(stream);
+    }
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const doneP = new Promise(res => { rec.onstop = res; });
+    this.drawFrame(cv, words, 0, 0);
     rec.start(200);
     const t0 = performance.now();
     await new Promise(res => {
@@ -3967,28 +4113,32 @@ const VideoStudio = {
         const p = Math.min(1, el / totalMs);
         const wi = Math.min(words.length - 1, Math.floor(p * words.length));
         this.drawFrame(cv, words, wi, p);
-        if (st) st.textContent = `🎬 ${hasRealAudio ? 'Sesli' : 'Kelime takipli'} video kaydediliyor… %${Math.round(p * 100)}`;
-        if (el < totalMs) requestAnimationFrame(loop);
+        if (st) st.textContent = `🎬 Kaydediliyor (${audioLabel})… %${Math.round(p * 100)}`;
+        if (el < totalMs && !this._stopReq) requestAnimationFrame(loop);
         else res();
       };
       requestAnimationFrame(loop);
     });
-    rec.stop();
+    if (rec.state !== 'inactive') rec.stop();
     await doneP;
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
     if (ac) ac.close().catch(() => {});
-    const blob = new Blob(chunks, { type: mime || 'video/webm' });
-    const fname = `hakikat-alinti-${Date.now().toString().slice(-6)}.webm`;
-    const file = new File([blob], fname, { type: 'video/webm' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'Hakikat Dergisi', text: cardState.src }); } catch (e) { if (e.name !== 'AbortError') triggerDownload(blob, fname); }
-    } else {
-      triggerDownload(blob, fname);
-    }
+
+    const blob = new Blob(chunks, { type: rec.mimeType || mime || 'video/webm' });
+    cardState.lastVidBlob = blob;
+    cardState.lastVidExt = ext;
     drawQuoteCard();
-    if (st) st.textContent = `✓ Video hazır (${(blob.size / 1048576).toFixed(2)} MB)${hasRealAudio ? ' · MP3 sesli' : ''}`;
+    const prev = $('#vidPrev'), wrap = $('#vidPrevWrap');
+    if (prev && wrap) {
+      if (prev.src) URL.revokeObjectURL(prev.src);
+      prev.src = URL.createObjectURL(blob);
+      wrap.hidden = false;
+    }
+    if (st) st.textContent = `✓ Video hazır (${(blob.size / 1048576).toFixed(2)} MB · ${ext.toUpperCase()} · ${audioLabel}) — aşağıdan izleyip paylaşabilirsiniz`;
     if (btn) btn.disabled = false;
+    if (stopBtn) stopBtn.hidden = true;
     this.busy = false;
-    toast('Alıntı videosu indirildi 🎬');
+    toast('Sesli video hazır ✓ Önizleyip paylaşabilirsiniz');
   }
 };
 
@@ -4013,16 +4163,71 @@ $('#serOut').addEventListener('click', e => {
   const ho = e.target.closest('[data-hd-open]');
   if (ho) { const [no, id, term] = ho.dataset.hdOpen.split('|'); return openIssue(+no, { artId: id, findTerm: term }); }
   const gs = e.target.closest('[data-gl-search]');
-  if (gs) { switchTab('search'); $('#sq').value = gs.dataset.glSearch; executeSearch(false); }
+  if (gs) { switchTab('search'); $('#sq').value = gs.dataset.glSearch; executeSearch(false); return; }
+  const ga = e.target.closest('[data-gl-add]');
+  if (ga) return openGlossaryEditor(ga.dataset.glAdd || '');
+  const ge = e.target.closest('[data-gl-edit]');
+  if (ge) return openGlossaryEditor('', ge.dataset.glEdit);
+  const gd = e.target.closest('[data-gl-del]');
+  if (gd) { saveCustomGlossary(loadCustomGlossary().filter(x => x.id !== gd.dataset.glDel)); toast('Kelime silindi'); return renderHadithGlossaryTab(); }
 });
 $('#serOut').addEventListener('input', e => {
   if (e.target.id === 'glTabQ') { const el = $('#glTabList'); if (el) el.innerHTML = renderGlossaryListHtml(e.target.value); }
+});
+$('#vidMp3File').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  cardState.customAudioFile = f;
+  const info = $('#vidAudInfo'); if (info) info.textContent = `🎧 Seçilen ses: ${f.name} — şimdi "🎬 Sesli Video Oluştur"a basın.`;
+  toast(`Ses dosyası eklendi: ${f.name}`);
+  e.target.value = '';
 });
 $('#sheet').addEventListener('input', e => {
   if (e.target.id === 'glSheetQ') { const el = $('#glSheetRes'); if (el) el.innerHTML = renderGlossaryListHtml(e.target.value); }
   if (e.target.id === 'remTimeIn') { settings.remTime = e.target.value || '21:00'; saveSettings(); checkDailyReminder(); }
 });
 $('#sheet').addEventListener('click', e => {
+  const va = e.target.closest('[data-vaud]');
+  if (va) {
+    cardState.audioMode = va.dataset.vaud;
+    va.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === va));
+    const info = $('#vidAudInfo');
+    if (cardState.audioMode === 'file') {
+      if (info) info.textContent = 'Cihazınızdan bir MP3 seçin (indirdiğiniz dergi MP3’ü olabilir).';
+      $('#vidMp3File').click();
+    } else if (info) {
+      info.textContent = cardState.audioMode === 'mic'
+        ? 'Mikrofonla kendi sesinizi okuyarak kaydedin (erken bitirmek için ⏹ Kaydı Bitir).'
+        : 'Çevrimdışı huzurlu fon sesi + canlı kelime vurgusuyla video üretir.';
+    }
+    return;
+  }
+  const ga = e.target.closest('[data-gl-add]');
+  if (ga) return openGlossaryEditor(ga.dataset.glAdd || '');
+  const ge = e.target.closest('[data-gl-edit]');
+  if (ge) return openGlossaryEditor('', ge.dataset.glEdit);
+  const gd = e.target.closest('[data-gl-del]');
+  if (gd) {
+    saveCustomGlossary(loadCustomGlossary().filter(x => x.id !== gd.dataset.glDel));
+    toast('Kelime lügatten silindi');
+    closeSheet();
+    if (activeTab === 'series' && serMode === 'hadith') renderHadithGlossaryTab();
+    return;
+  }
+  const gsv = e.target.closest('[data-gl-save]');
+  if (gsv) {
+    const w = clean($('#glNewW')?.value || ''), org = clean($('#glNewOrg')?.value || '') || 'Osmanlıca', def = clean($('#glNewDef')?.value || '');
+    if (w.length < 2 || def.length < 2) return toast('Lütfen kelime ve anlamını yazın');
+    const list = loadCustomGlossary(), editId = gsv.dataset.glSave;
+    const id = editId || ('u_' + Date.now().toString(36) + '_' + normWord(w).slice(0, 8));
+    const item = { id, w, org, def, at: Date.now() };
+    const idx = editId ? list.findIndex(x => x.id === editId) : list.findIndex(x => normWord(x.w) === normWord(w));
+    if (idx >= 0) list[idx] = item; else list.unshift(item);
+    saveCustomGlossary(list);
+    toast(`"${w}" lügata eklendi ✓`);
+    closeSheet();
+    if (activeTab === 'series' && serMode === 'hadith') renderHadithGlossaryTab();
+    return;
+  }
   const gs = e.target.closest('[data-gl-search]');
   if (gs) { closeSheet(); if (!$('#reader').hidden) closeReader(); switchTab('search'); $('#sq').value = gs.dataset.glSearch; executeSearch(false); return; }
   if (e.target.closest('[data-gl-all]')) { closeSheet(); if (!$('#reader').hidden) closeReader(); switchTab('series'); serMode = 'hadith'; hadithSubMode = 'lugat'; document.querySelectorAll('#serSeg button').forEach(x => x.classList.toggle('on', x.dataset.smode === 'hadith')); return renderHadithGlossaryTab(); }
