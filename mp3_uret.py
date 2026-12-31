@@ -19,6 +19,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+import wave
 
 PAGES_BASE = "https://sametegeli-oss.github.io/HakikatDergi"
 
@@ -186,6 +187,51 @@ async def synth_edge_parallel(text, out_path, voice, rate):
     return os.path.getsize(out_path), all_words
 
 
+def _weighted_word_timings(text, start_ms, dur_ms):
+    """Cümle/parça içindeki kelimelere noktalama ve uzunluk ağırlıklı milisaniye zamanlaması dağıtır."""
+    toks = [x for x in text.split() if x]
+    if not toks:
+        return []
+    weights = []
+    for tk in toks:
+        w = len(tk) + 1.4
+        if re.search(r'[.!?…][”"’\'»)\]]*$', tk):
+            w += 7.5
+        elif re.search(r'[,;:][”"’\'»)\]]*$', tk):
+            w += 3.2
+        weights.append(w)
+    tot = sum(weights) or 1.0
+    acc = 0.0
+    out = []
+    for tk, w in zip(toks, weights):
+        out.append([int(round(start_ms + dur_ms * (acc / tot))), tk])
+        acc += w
+    return out
+
+
+def _split_piper_units(text, max_len=280):
+    """Piper için metni kısa cümle/paragraf birimlerine böler -> her cümlenin gerçek WAV süresi ölçülür!"""
+    units = []
+    for para in text.splitlines():
+        para = para.strip()
+        if not para:
+            continue
+        sents = re.findall(r'[^.!?…]+[.!?…]*[”"’\'»)\]]*\s*', para) or [para]
+        buf = ""
+        for s in sents:
+            s = s.strip()
+            if not s:
+                continue
+            if buf and len(buf) + len(s) + 1 > max_len:
+                units.append(buf)
+                buf = s
+            else:
+                buf = (buf + " " + s).strip() if buf else s
+        if buf:
+            units.append(buf)
+    return units or [text]
+
+
 def _piper_chunk_to_mp3(args):
     idx, ch, model_path, tmp_dir = args
     piper_bin = shutil.which("piper")
@@ -204,6 +250,8 @@ def _piper_chunk_to_mp3(args):
         )
         if r1.returncode != 0:
             raise RuntimeError("piper hata: " + r1.stderr.decode("utf-8", "replace")[:300])
+        with wave.open(wav_p, "rb") as wf:
+            dur_ms = int(round((wf.getnframes() / float(wf.getframerate() or 22050)) * 1000))
         r2 = subprocess.run(
             ["ffmpeg", "-y", "-i", wav_p, "-codec:a", "libmp3lame", "-b:a", "64k", "-ar", "22050", "-ac", "1", mp3_p],
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
@@ -211,35 +259,113 @@ def _piper_chunk_to_mp3(args):
         )
         if r2.returncode != 0:
             raise RuntimeError("ffmpeg hata: " + r2.stderr.decode("utf-8", "replace")[:300])
-        return idx, mp3_p
+        return idx, mp3_p, ch, dur_ms
+    finally:
+        if os.path.exists(wav_p):
+            os.remove(wav_p)
+
+
+def _piper_worker_group(args):
+    """Tek worker içinde Piper modelini bir kez yükleyip tüm cümlelerin tam WAV sürelerini ölçer."""
+    gid, units, model_path, tmp_dir = args
+    mp3_p = os.path.join(tmp_dir, f"g_{gid:04d}.mp3")
+    wav_p = os.path.join(tmp_dir, f"g_{gid:04d}.wav")
+    words_rel = []
+    cur_ms = 0
+    try:
+        from piper.voice import PiperVoice
+        voice = PiperVoice.load(model_path)
+        sr = getattr(voice.config, "sample_rate", 22050)
+        pcm_parts = []
+        for u in units:
+            if hasattr(voice, "synthesize_stream_raw"):
+                pcm = b"".join(voice.synthesize_stream_raw(u))
+            else:
+                pcm = b"".join(
+                    getattr(c, "audio_int16_bytes", c if isinstance(c, (bytes, bytearray)) else b"")
+                    for c in voice.synthesize(u)
+                )
+            if not pcm:
+                continue
+            dur_ms = int(round((len(pcm) / (sr * 2.0)) * 1000))
+            words_rel.extend(_weighted_word_timings(u, cur_ms, dur_ms))
+            pcm_parts.append(pcm)
+            cur_ms += dur_ms
+        if not pcm_parts:
+            raise RuntimeError("Piper API boş PCM döndürdü")
+        with wave.open(wav_p, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            wf.writeframes(b"".join(pcm_parts))
+        r2 = subprocess.run(
+            ["ffmpeg", "-y", "-i", wav_p, "-codec:a", "libmp3lame", "-b:a", "64k", "-ar", "22050", "-ac", "1", mp3_p],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=120
+        )
+        if r2.returncode != 0:
+            raise RuntimeError("ffmpeg hata: " + r2.stderr.decode("utf-8", "replace")[:300])
+        exact_dur = mp3_duration_ms(open(mp3_p, "rb").read(), cur_ms)
+        return gid, mp3_p, words_rel, exact_dur
     finally:
         if os.path.exists(wav_p):
             os.remove(wav_p)
 
 
 def synth_piper_parallel(text, out_path, model_path, workers=4):
-    chunks = split_chunks(text, 3500)
+    units = _split_piper_units(text, 260)
     tmp_dir = tempfile.mkdtemp(prefix="hk_mp3_")
     try:
-        tasks = [(i, ch, model_path, tmp_dir) for i, ch in enumerate(chunks)]
-        results = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
-            for res in ex.map(_piper_chunk_to_mp3, tasks):
-                results.append(res)
-        results.sort(key=lambda x: x[0])
-        if len(results) == 1:
-            shutil.move(results[0][1], out_path)
+        # Cümleleri çekirdek sayısına dengeli grupla -> her grupta model 1 kez yüklenir, her cümle tam süreli ölçülür
+        n_groups = min(max(1, workers), len(units))
+        groups = []
+        per = (len(units) + n_groups - 1) // n_groups
+        for gi in range(0, len(units), per):
+            groups.append((len(groups), units[gi:gi + per], model_path, tmp_dir))
+        try:
+            results = []
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+                for res in ex.map(_piper_worker_group, groups):
+                    results.append(res)
+            results.sort(key=lambda x: x[0])
+            all_words = []
+            cur_ms = 0
+            mp3_files = []
+            for _, mp, wrel, dur_ms in results:
+                for off_ms, w in wrel:
+                    all_words.append([cur_ms + off_ms, w])
+                cur_ms += dur_ms
+                mp3_files.append(mp)
+        except Exception as e:
+            print(f"    (Piper Python API yedeği -> CLI parça modu: {e})", flush=True)
+            chunks = split_chunks(text, 900)
+            tasks = [(i, ch, model_path, tmp_dir) for i, ch in enumerate(chunks)]
+            cli_res = []
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+                for res in ex.map(_piper_chunk_to_mp3, tasks):
+                    cli_res.append(res)
+            cli_res.sort(key=lambda x: x[0])
+            all_words = []
+            cur_ms = 0
+            mp3_files = []
+            for _, mp, ch, dur_ms in cli_res:
+                all_words.extend(_weighted_word_timings(ch, cur_ms, dur_ms))
+                cur_ms += dur_ms
+                mp3_files.append(mp)
+
+        if len(mp3_files) == 1:
+            shutil.move(mp3_files[0], out_path)
         else:
             list_p = os.path.join(tmp_dir, "list.txt")
             with open(list_p, "w", encoding="utf-8") as lf:
-                for _, mp in results:
+                for mp in mp3_files:
                     lf.write(f"file '{mp}'\n")
             subprocess.run(
                 ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_p, "-c", "copy", out_path],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 timeout=120, check=True
             )
-        return os.path.getsize(out_path)
+        return os.path.getsize(out_path), all_words
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
@@ -271,10 +397,10 @@ async def process_issue(no, data_dir, out_dir, voice, rate, repo, piper_model, u
                     sz, words = await synth_edge_parallel(speech, fpath, voice, rate)
                 except Exception as e:
                     print(f"    (bu yazıda edge-tts hata, Piper yedeği kullanıldı: {e})", flush=True)
-                    sz = await asyncio.to_thread(synth_piper_parallel, speech, fpath, piper_model, workers)
+                    sz, words = await asyncio.to_thread(synth_piper_parallel, speech, fpath, piper_model, workers)
                     used_voice = "Türkçe Neural (DFKI)"
             else:
-                sz = await asyncio.to_thread(synth_piper_parallel, speech, fpath, piper_model, workers)
+                sz, words = await asyncio.to_thread(synth_piper_parallel, speech, fpath, piper_model, workers)
                 used_voice = "Türkçe Neural (DFKI)"
 
             timings_rel = ""
@@ -345,7 +471,8 @@ async def main_async():
             if not it.get("ready"):
                 continue
             key = str(it["no"])
-            has_timings = key in existing and any(t.get("timings") for t in (existing[key].get("tracks") or []))
+            tracks_ex = (existing.get(key) or {}).get("tracks") or []
+            has_timings = bool(tracks_ex) and all(t.get("timings") for t in tracks_ex)
             if key not in existing or not has_timings:
                 nos.append(it["no"])
                 if len(nos) >= max(1, args.backfill):
